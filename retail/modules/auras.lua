@@ -295,13 +295,20 @@ function BBP.NormalizeAuraList(list)
     return normalized
 end
 
+local function IsKeyedAuraList(list)
+    for key, entry in pairs(list) do
+        if type(entry) ~= "table" or tonumber(entry.id) ~= key then return false end
+    end
+    return true
+end
+
 function BBP.EnsureAuraListsKeyed()
     local converted = false
     for _, listName in ipairs({ "auraBlacklist", "auraWhitelist" }) do
         local list = BetterBlizzPlatesDB[listName]
         if type(list) ~= "table" then
             BetterBlizzPlatesDB[listName] = {}
-        elseif #list > 0 then
+        elseif not IsKeyedAuraList(list) then
             BetterBlizzPlatesDB[listName] = BBP.NormalizeAuraList(list)
             converted = true
         end
@@ -647,6 +654,7 @@ local function ListSignature(listName, parts)
                 .. (entry.important and "i" or "")
                 .. (entry.enlarged and "e" or "")
                 .. (entry.bigCC and "c" or "")
+            if entry.ids then parts[#parts + 1] = table.concat(entry.ids, ",") end
         end
     end
 end
@@ -2770,7 +2778,7 @@ local function AuraLayer(frame, level)
         strata = badgeStrata
     end
 
-    if badgeLevel >= level then level = badgeLevel + 1 end
+    if badgeLevel + 2 > level then level = badgeLevel + 2 end
     return strata, level
 end
 

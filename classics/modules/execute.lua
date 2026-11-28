@@ -8,7 +8,7 @@ local function UpdateExecuteSkull(frame, config, show)
     local skull = frame.executeSkull
     if not skull then
         skull = frame.bbpOverlay:CreateTexture(nil, "OVERLAY")
-        skull:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Islands-AzeriteBoss.tga")
+        skull:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Islands-AzeriteBoss.png")
         frame.executeSkull = skull
     end
     local scale = config.executeSkullScale or 1

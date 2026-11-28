@@ -109,11 +109,11 @@ interruptSpellUpdate:RegisterEvent("PLAYER_TALENT_UPDATE")
 interruptSpellUpdate:SetScript("OnEvent", OnEvent)
 
 local textureTable = {
-    casting = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Standard",
-    channeling = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Channel",
-    uninterruptable = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Uninterruptable",
-    interrupted = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Interrupted",
-    default = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Standard",
+    casting = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Standard.png",
+    channeling = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Channel.png",
+    uninterruptable = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Uninterruptable.png",
+    interrupted = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Interrupted.png",
+    default = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Standard.png",
 }
 
 local castColors = {
@@ -124,6 +124,8 @@ local castColors = {
     uninterruptable = { 1.0, 0.7, 0.0 },         -- Fallback to casting color
     default = { 1.0, 0.7, 0.0 },         -- Fallback to casting color
 }
+BBP.ClassicCastbarTextures = textureTable
+BBP.ClassicCastColors = castColors
 
 -- Castbar has a fade out animation after UNIT_SPELLCAST_STOP has triggered, reset castbar settings after this fadeout
 local function ResetCastbarAfterFadeout(frame, unitToken)
@@ -410,7 +412,7 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
         castBar.BorderShield:SetTexture(nil)
     else
         --castBar.BorderShield:SetTexture(nil)
-        castBar.BorderShield:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Shield")
+        castBar.BorderShield:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Shield.png")
     -- else
     --     castBar.BorderShield:SetAtlas("nameplates-InterruptShield")
     end
@@ -826,7 +828,7 @@ local bottomAnchors = {
 
 local function GetCastbarTargetName(unit)
     local name = UnitSpellTargetName(unit)
-    local class = UnitSpellTargetClass(unit)
+    local class = UnitIsPlayer(unit .. "target") and UnitSpellTargetClass(unit)
     return name, class
 end
 
@@ -909,6 +911,7 @@ function BBP.UpdateNameplateTargetText(frame, unit)
     if not frame.TargetText then
         frame.TargetText = BBP.OverlayFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         frame.TargetText:SetJustifyH("CENTER")
+        frame.TargetText:SetTextColor(1, 1, 1)
         frame.TargetText:SetIgnoreParentScale(true)
     end
 
@@ -989,7 +992,7 @@ function BBP.UpdateNameplateTargetText(frame, unit)
     if castBarVisible then
         local name = UnitSpellTargetName(unit)
         if name then
-            local class = UnitSpellTargetClass(unit)
+            local class = UnitIsPlayer(unit .. "target") and UnitSpellTargetClass(unit)
             if class then
                 local color = BBP.GetClassColor(class)
                 if color then
@@ -1412,7 +1415,7 @@ local function ClassicCastbarAdjustments(self, event, frame)
             self.bbpBackground:SetDesaturated(true)
             self.bbpBackground:SetTexture(bgTexture)
             self.bbpBackground:SetAllPoints(self)
-            if notInterruptible and BetterBlizzPlatesDB.redBgCastColor then
+            if self.notInterruptible and BetterBlizzPlatesDB.redBgCastColor then
                 self.bbpBackground:SetVertexColor(1,0,0,1)
             else
                 self.bbpBackground:SetVertexColor(unpack(bgColor))
@@ -1420,17 +1423,74 @@ local function ClassicCastbarAdjustments(self, event, frame)
             self.bbpBgChanged = true
         elseif self.bbpBgChanged then
             self.bbpBackground:SetDesaturated(false)
-            self.bbpBackground:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Background")
+            self.bbpBackground:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Background.png")
             self.bbpBackground:SetVertexColor(1,1,1,1)
             self.bbpBgChanged = nil
         end
     end
 end
 
+local function StopTradeSkillCast(castBar)
+    if not castBar.bbpTradeSkill then return end
+    castBar.bbpTradeSkill = nil
+    if not BarHasCast(castBar) then
+        castBar:Hide()
+    end
+end
+
+local function StartTradeSkillCast(castBar, channel)
+    local unit = castBar.unit
+    if not unit or not BetterBlizzPlatesDB.showTradeSkillCasts or BarHasCast(castBar) or not castBar:ShouldShowCastBar() then return end
+    local _, text, texture, isTradeSkill, duration, direction
+    if channel then
+        _, text, texture, _, _, isTradeSkill = UnitChannelInfo(unit)
+        duration, direction = UnitChannelDuration(unit), Enum.StatusBarTimerDirection.RemainingTime
+    else
+        _, text, texture, _, _, isTradeSkill = UnitCastingInfo(unit)
+        duration, direction = UnitCastingDuration(unit), Enum.StatusBarTimerDirection.ElapsedTime
+    end
+    if not isTradeSkill then return end
+    castBar.bbpTradeSkill = unit
+    local info = CastingBarTypeInfo[CastingBarType.ApplyingCrafting]
+    if castBar.classicStyleCastBar then
+        castBar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+        castBar:SetStatusBarColor(info.classicFillColor:GetRGB())
+    else
+        castBar:SetStatusBarTexture(info.filling)
+        castBar:SetStatusBarColor(1, 1, 1)
+    end
+    castBar:SetTimerDuration(duration, Enum.StatusBarInterpolation.Immediate, direction)
+    castBar.Text:SetText(text)
+    castBar.Icon:SetTexture(texture)
+    castBar.Icon:SetShown(castBar.showIcon)
+    castBar.BorderShield:Hide()
+    castBar:HideSpark()
+    castBar:StopAnims()
+    castBar:ApplyAlpha(1)
+    castBar:Show()
+end
+
+local function SyncTradeSkillCast(castBar)
+    local unit = castBar.unit
+    if castBar.bbpTradeSkill == unit and BetterBlizzPlatesDB.showTradeSkillCasts then return end
+    StopTradeSkillCast(castBar)
+    if unit and BetterBlizzPlatesDB.showTradeSkillCasts then
+        StartTradeSkillCast(castBar, UnitChannelInfo(unit) ~= nil)
+    end
+end
+
 function BBP.HookCastbarOnEvent(frame)
+    SyncTradeSkillCast(frame.castBar)
     if not frame.hookedCastbarOnEvent then
+        hooksecurefunc(frame.castBar, "SetUnit", SyncTradeSkillCast)
         frame.castBar:HookScript("OnEvent", function(castBar, event, eventUnit, castGUID, spellID, interruptedByOrCastBarID)
             if frame and not frame:IsForbidden() then
+                if event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_CHANNEL_START" then
+                    StopTradeSkillCast(castBar)
+                    StartTradeSkillCast(castBar, event == "UNIT_SPELLCAST_CHANNEL_START")
+                elseif CastStopEvents[event] then
+                    StopTradeSkillCast(castBar)
+                end
                 if CastStopEvents[event] then
                     if event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
                         castBar.stoppedCast = true
@@ -1813,7 +1873,7 @@ hooksecurefunc(NamePlateCastingBarMixin, "ApplyStyleAndAnchoring", function(self
     if BetterBlizzPlatesDB.hideCastbarBorderShield then
         self.BorderShield:SetTexture(nil)
     else
-        self.BorderShield:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Shield")
+        self.BorderShield:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Shield.png")
     end
     self.BorderShield:SetSize(31,31)
     self.BorderShield:ClearAllPoints()
@@ -1837,7 +1897,7 @@ hooksecurefunc(CastingBarMixin, "SetLook", function(self)
     if BetterBlizzPlatesDB.hideCastbarBorderShield then
         self.BorderShield:SetTexture(nil)
     else
-        self.BorderShield:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Shield")
+        self.BorderShield:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Shield.png")
     end
     self.BorderShield:SetSize(31,31)
     self.BorderShield:ClearAllPoints()

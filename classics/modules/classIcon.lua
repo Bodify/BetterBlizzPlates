@@ -77,8 +77,6 @@ function BBP.ClassIndicator(frame, fetchedSpecID)
     local info = frame.BetterBlizzPlates.unitInfo
 
     if not config.classIndicatorInitialized or BBP.needsUpdate then
-        config.classIconArenaOnly = BetterBlizzPlatesDB.classIconArenaOnly
-        config.classIconBgOnly = BetterBlizzPlatesDB.classIconBgOnly
         config.classIndicatorFriendly = BetterBlizzPlatesDB.classIndicatorFriendly
         config.classIndicatorEnemy = BetterBlizzPlatesDB.classIndicatorEnemy
         config.classIndicatorSpecIcon = BetterBlizzPlatesDB.classIndicatorSpecIcon
@@ -119,7 +117,6 @@ function BBP.ClassIndicator(frame, fetchedSpecID)
     local xPos = (info.isFriend and config.classIndicatorFriendlyXPos) or ((info.isEnemy or info.isNeutral) and config.classIndicatorXPos) or 0
     local yPos = (info.isFriend and config.classIndicatorFriendlyYPos + (anchorPoint == "TOP" and 2 or 0)) or ((info.isEnemy or info.isNeutral) and config.classIndicatorYPos + (anchorPoint == "TOP" and 2 or 0)) or 0
     local scale = (info.isFriend and config.classIndicatorFriendlyScale + 0.3) or ((info.isEnemy or info.isNeutral) and config.classIndicatorScale + 0.3) or 1
-    local inInstance, instanceType = IsInInstance()
 
     -- Initialize Class Icon Frame
     if not frame.classIndicator then
@@ -227,10 +224,10 @@ function BBP.ClassIndicator(frame, fetchedSpecID)
             -- Configure for square or circle border and apply mask
         if config.classIconSquareBorderFriendly then
             frame.classIndicator.icon:SetSize(20, 20)
-            frame.classIndicator.mask:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UIFrameIconMask")
+            frame.classIndicator.mask:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UIFrameIconMask.png")
             frame.classIndicator.mask:SetSize(20, 20)
             frame.classIndicator.mask:SetPoint("CENTER", frame.classIndicator.icon)
-            frame.classIndicator.border:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-ActionBar-IconFrame-AddRow-Light")
+            frame.classIndicator.border:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-ActionBar-IconFrame-AddRow-Light.png")
             frame.classIndicator.border:SetSize(29, 29)
             frame.classIndicator.border:ClearAllPoints()
             frame.classIndicator.border:SetPoint("CENTER", frame.classIndicator.icon, 1.5, -1.5)
@@ -247,7 +244,7 @@ function BBP.ClassIndicator(frame, fetchedSpecID)
             frame.classIndicator.mask:SetTexture("Interface/Masks/CircleMaskScalable")
             frame.classIndicator.mask:SetSize(24, 24)
             frame.classIndicator.mask:SetPoint("CENTER", frame.classIndicator.icon)
-            frame.classIndicator.border:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ui-frame-genericplayerchoice-portrait-border")
+            frame.classIndicator.border:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ui-frame-genericplayerchoice-portrait-border.png")
             frame.classIndicator.border:SetAllPoints(frame.classIndicator)
             ------
             ------
@@ -261,10 +258,10 @@ function BBP.ClassIndicator(frame, fetchedSpecID)
     elseif (info.isEnemy or info.isNeutral) then
         if config.classIconSquareBorder then
             frame.classIndicator.icon:SetSize(20, 20)
-            frame.classIndicator.mask:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UIFrameIconMask")
+            frame.classIndicator.mask:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UIFrameIconMask.png")
             frame.classIndicator.mask:SetSize(20, 20)
             frame.classIndicator.mask:SetPoint("CENTER", frame.classIndicator.icon)
-            frame.classIndicator.border:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-ActionBar-IconFrame-AddRow-Light")
+            frame.classIndicator.border:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-ActionBar-IconFrame-AddRow-Light.png")
             frame.classIndicator.border:SetSize(29, 29)
             frame.classIndicator.border:ClearAllPoints()
             frame.classIndicator.border:SetPoint("CENTER", frame.classIndicator.icon, 1.5, -1.5)
@@ -281,7 +278,7 @@ function BBP.ClassIndicator(frame, fetchedSpecID)
             frame.classIndicator.mask:SetTexture("Interface/Masks/CircleMaskScalable")
             frame.classIndicator.mask:SetSize(24, 24)
             frame.classIndicator.mask:SetPoint("CENTER", frame.classIndicator.icon)
-            frame.classIndicator.border:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ui-frame-genericplayerchoice-portrait-border")
+            frame.classIndicator.border:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ui-frame-genericplayerchoice-portrait-border.png")
             frame.classIndicator.border:SetAllPoints(frame.classIndicator)
             ------
             ------
@@ -315,7 +312,7 @@ function BBP.ClassIndicator(frame, fetchedSpecID)
     frame.classIndicator:SetScale(scale)
 
     -- Visibility checks
-    if (config.classIconArenaOnly and not (inInstance and instanceType == "arena")) or (config.classIconBgOnly and not (inInstance and instanceType == "pvp")) then
+    if not BBP.classIndicatorZoneOn or (info.isFriend and info.isPlayer and not BBP.VisibilityGroupRow(frame.unit, "classIndicatorOn")) then
         frame.classIndicator:Hide()
         return
     end

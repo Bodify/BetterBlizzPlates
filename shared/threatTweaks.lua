@@ -69,13 +69,18 @@ function BBP.ColorThreat(frame)
         BBP.SetThreatNameColor(frame, r, g, b)
     end
     if r and not db.threatColorNameOnly then
+        frame.bbpThreatBarColored = true
         frame.healthBar:SetStatusBarColor(r, g, b)
+    elseif frame.bbpThreatBarColored then
+        frame.bbpThreatBarColored = nil
+        BBP.CompactUnitFrame_UpdateHealthColor(frame)
     end
 end
 
 function BBP.ClearThreatTweaks(frame)
     frame.bbpThreatNameR, frame.bbpThreatNameG, frame.bbpThreatNameB = nil, nil, nil
     frame.bbpNameBaseSet = nil
+    frame.bbpThreatBarColored = nil
     if frame.bbpThreatPercent then
         frame.bbpThreatPercent:Hide()
     end
@@ -93,6 +98,14 @@ local function LayoutThreatPercent(frame, text)
     text.layout = layoutVersion
 end
 
+local function CreateThreatText(frame)
+    local holder = CreateFrame("Frame", nil, frame.bbpOverlay or frame.healthBar)
+    holder:SetAllPoints()
+    local text = holder:CreateFontString(nil, "OVERLAY")
+    text.holder = holder
+    return text
+end
+
 function BBP.UpdateThreatPercent(frame)
     local text = frame.bbpThreatPercent
     local unit = frame.unit
@@ -105,7 +118,7 @@ function BBP.UpdateThreatPercent(frame)
     end
 
     if not text then
-        text = (frame.bbpOverlay or frame.healthBar):CreateFontString(nil, "OVERLAY")
+        text = CreateThreatText(frame)
         frame.bbpThreatPercent = text
     end
     if text.layout ~= layoutVersion then
@@ -113,6 +126,7 @@ function BBP.UpdateThreatPercent(frame)
     end
 
     text:SetAlpha(1)
+    text.holder:SetAlpha(1)
     if db.threatPercentTestMode then
         text:SetText("75%")
         text:Show()
@@ -122,7 +136,7 @@ function BBP.UpdateThreatPercent(frame)
     local tanking, _, _, percent = UnitDetailedThreatSituation("player", unit)
     if issecretvalue(tanking) then
         if not leadText then
-            leadText = text:GetParent():CreateFontString(nil, "OVERLAY")
+            leadText = CreateThreatText(frame)
             frame.bbpThreatLead = leadText
         end
         if leadText.layout ~= layoutVersion then
@@ -130,11 +144,13 @@ function BBP.UpdateThreatPercent(frame)
         end
         text:SetFormattedText("%.0f%%", percent)
         text:SetAlphaFromBoolean(tanking, 0, 1)
+        text.holder:SetAlpha(percent)
         text:Show()
         local lead = UnitThreatPercentageOfLead("player", unit)
         if issecretvalue(lead) or lead then
             leadText:SetFormattedText("%.0f%%", lead)
             leadText:SetAlphaFromBoolean(tanking, 1, 0)
+            leadText.holder:SetAlpha(lead)
             leadText:Show()
         end
         return
@@ -142,7 +158,11 @@ function BBP.UpdateThreatPercent(frame)
     if tanking then
         percent = UnitThreatPercentageOfLead("player", unit)
     end
-    if issecretvalue(percent) or (percent and percent > 0) then
+    if issecretvalue(percent) then
+        text.holder:SetAlpha(percent)
+        text:SetFormattedText("%.0f%%", percent)
+        text:Show()
+    elseif percent and percent > 0 then
         text:SetFormattedText("%.0f%%", percent)
         text:Show()
     else

@@ -71,7 +71,7 @@ local function UpdateInterruptTracking()
         playerKick = GetInterruptSpell()
     end
     if playerKick then
-        local cooldownInfo = C_Spell.GetSpellCooldownDuration(playerKick)
+        local cooldownInfo = C_Spell.GetSpellCooldownDuration(playerKick, true)
         if cooldownInfo then
             BBP.interruptIcon.cooldown:SetCooldownFromDurationObject(cooldownInfo)
             BBP.interruptReady = not BBP.interruptIcon.cooldown:IsShown()
@@ -157,6 +157,7 @@ end)
 
 function BBP.UpdateCastbarTextPosition(castBar)
     local db = BetterBlizzPlatesDB
+    local frame = castBar:GetParent():GetParent()
     local castBarTextJustify = db.castBarTextJustify or "CENTER"
     local span = db.castBarTextOffsetIcon and castBar.bbpTextSpan or castBar
     castBar.Text:ClearAllPoints()
@@ -165,16 +166,14 @@ function BBP.UpdateCastbarTextPosition(castBar)
         if not db.castBarFullTextWidth then
             local barWidth = span:GetWidth()
             if issecretvalue(barWidth) then
-                local container = castBar:GetParent()
-                local frame = container and container:GetParent()
-                barWidth = span.lastKnownWidth or (span == castBar and frame and frame.lastKnownCastbarWidth)
+                barWidth = span.lastKnownWidth or (span == castBar and frame.lastKnownCastbarWidth)
             else
                 span.lastKnownWidth = barWidth
             end
             width = barWidth or 0
         end
         castBar.Text:SetWidth(width)
-        castBar.Text:SetPoint(db.castBarTextAnchor or "CENTER", span, db.castBarTextRelativeAnchor or "CENTER", db.castBarTextXPos or 0, db.castBarTextYPos or 0)
+        castBar.Text:SetPoint(db.castBarTextAnchor or "CENTER", span, db.castBarTextRelativeAnchor or "CENTER", BBP.CastbarSetting(frame, "castBarTextXPos") or 0, BBP.CastbarSetting(frame, "castBarTextYPos") or 0)
     elseif db.castBarFullTextWidth then
         castBar.Text:SetWidth(0)
         castBar.Text:SetPoint("TOPLEFT", span, "TOPLEFT", -70, 0)
@@ -185,6 +184,7 @@ function BBP.UpdateCastbarTextPosition(castBar)
         castBar.Text:SetPoint("BOTTOMRIGHT", span, "BOTTOMRIGHT", castBarTextJustify == "RIGHT" and -4 or 2, 0)
     end
     castBar.Text:SetJustifyH(castBarTextJustify)
+    castBar.Text:SetWordWrap(db.castBarFullTextWidth and true or false)
 
     local targetName = castBar.CastTargetNameText
     if targetName and not castBar.classicStyleCastBar then
@@ -204,7 +204,7 @@ end
 function BBP.UpdateCastbarTextStyle(castBar)
     local db = BetterBlizzPlatesDB
     BBP.UpdateCastbarTextPosition(castBar)
-    castBar.Text:SetScale(db.castBarTextScale or 1)
+    castBar.Text:SetScale(BBP.CastbarSetting(castBar:GetParent():GetParent(), "castBarTextScale") or 1)
     if db.useCustomFont then
         BBP.SetFontBasedOnOption(castBar.Text, 12, "OUTLINE")
     else
@@ -257,6 +257,33 @@ local CASTBAR_GREY = {0.7, 0.7, 0.7, 1}
 local CASTBAR_RED_COLOR = CreateColor(1, 0, 0, 1)
 local CASTBAR_WHITE_COLOR = CreateColor(1, 1, 1, 1)
 
+function BBP.UpdateCastbarNonIntOverlay(castBar, notInterruptible, active)
+    local db = BetterBlizzPlatesDB
+    local nonIntTexture = db.useCustomCastbarTexture and db.customCastbarNonInterruptibleTexture ~= db.customCastbarTexture
+        and LSM:Fetch(LSM.MediaType.STATUSBAR, db.customCastbarNonInterruptibleTexture)
+    if nonIntTexture then
+        if not castBar.bbpNonIntOverlay then
+            castBar.bbpNonIntOverlay = castBar:CreateTexture(nil, "ARTWORK", nil, 1)
+            castBar.bbpNonIntOverlay:SetAllPoints(castBar)
+            castBar.bbpNonIntMask = castBar:CreateMaskTexture()
+            castBar.bbpNonIntMask:SetTexture("Interface\\Buttons\\WHITE8X8", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+            castBar.bbpNonIntOverlay:AddMaskTexture(castBar.bbpNonIntMask)
+        end
+        local overlay = castBar.bbpNonIntOverlay
+        castBar.bbpNonIntMask:SetAllPoints(castBar:GetStatusBarTexture())
+        overlay:SetTexture(nonIntTexture)
+        overlay:SetDesaturated(true)
+        overlay:SetVertexColor(unpack(db.castBarRecolor and db.castBarNoninterruptibleColor or CASTBAR_GREY))
+        if notInterruptible ~= nil and active then
+            overlay:SetAlphaFromBoolean(notInterruptible, 1, 0)
+        else
+            overlay:SetAlpha(0)
+        end
+    elseif castBar.bbpNonIntOverlay then
+        castBar.bbpNonIntOverlay:SetAlpha(0)
+    end
+end
+
 function BBP.CustomizeCastbar(frame, unitToken, event)
     local db = BetterBlizzPlatesDB
     local enableCastbarCustomization = db.enableCastbarCustomization
@@ -278,7 +305,7 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
     local castBarTexture = castBar:GetStatusBarTexture()
     local castBarRecolor = db.castBarRecolor
     local castBarHeight = BBP.CastbarSetting(frame, "castBarHeight")
-    local castBarTextScale = db.castBarTextScale
+    local castBarTextScale = BBP.CastbarSetting(frame, "castBarTextScale")
     local castBarCastColor = db.castBarCastColor
     local castBarNonInterruptibleColor = db.castBarNoninterruptibleColor
     local interruptNotReady = db.castBarNoInterruptColor
@@ -520,29 +547,7 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
         end
     end
 
-    local nonIntTexture = useCustomCastbarTexture and db.customCastbarNonInterruptibleTexture ~= db.customCastbarTexture
-        and LSM:Fetch(LSM.MediaType.STATUSBAR, db.customCastbarNonInterruptibleTexture)
-    if nonIntTexture then
-        if not castBar.bbpNonIntOverlay then
-            castBar.bbpNonIntOverlay = castBar:CreateTexture(nil, "ARTWORK", nil, 1)
-            castBar.bbpNonIntOverlay:SetAllPoints(castBar)
-            castBar.bbpNonIntMask = castBar:CreateMaskTexture()
-            castBar.bbpNonIntMask:SetTexture("Interface\\Buttons\\WHITE8X8", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-            castBar.bbpNonIntOverlay:AddMaskTexture(castBar.bbpNonIntMask)
-        end
-        local overlay = castBar.bbpNonIntOverlay
-        castBar.bbpNonIntMask:SetAllPoints(castBar:GetStatusBarTexture())
-        overlay:SetTexture(nonIntTexture)
-        overlay:SetDesaturated(true)
-        overlay:SetVertexColor(unpack(castBarRecolor and castBarNonInterruptibleColor or CASTBAR_GREY))
-        if notInterruptible ~= nil and (castBar.casting or castBar.channeling) then
-            overlay:SetAlphaFromBoolean(notInterruptible, 1, 0)
-        else
-            overlay:SetAlpha(0)
-        end
-    elseif castBar.bbpNonIntOverlay then
-        castBar.bbpNonIntOverlay:SetAlpha(0)
-    end
+    BBP.UpdateCastbarNonIntOverlay(castBar, notInterruptible, castBar.casting or castBar.channeling)
 
     local useCustomFont = BetterBlizzPlatesDB.useCustomFont
     if useCustomFont then
@@ -552,8 +557,8 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
         castBar.Text:SetFont(f, 12, "OUTLINE, SLUG")
     end
 
+    local hideText
     if hideCastbarText then
-        local hideText
         if not UnitIsPlayer(unitToken) then
             hideText = db.hideCastbarTextNpcs
         elseif isAttackable then
@@ -561,8 +566,11 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
         else
             hideText = db.hideCastbarTextFriendly
         end
-        castBar.Text:SetAlpha(hideText and 0 or 1)
+        if hideText and not db.hideCastbarTextInt and (castBar.wasKicked or event == "UNIT_SPELLCAST_INTERRUPTED") then
+            hideText = false
+        end
     end
+    castBar.Text:SetAlpha(hideText and 0 or 1)
 
 
     if db.hideNameDuringCast then
@@ -783,7 +791,7 @@ local bottomAnchors = {
 
 local function GetCastbarTargetName(unit)
     local name = UnitSpellTargetName(unit)
-    local class = UnitSpellTargetClass(unit)
+    local class = UnitIsPlayer(unit .. "target") and UnitSpellTargetClass(unit)
     return name, class
 end
 
@@ -852,6 +860,7 @@ function BBP.UpdateNameplateTargetText(frame, unit)
     if not frame.TargetText then
         frame.TargetText = BBP.OverlayFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         frame.TargetText:SetJustifyH("CENTER")
+        frame.TargetText:SetTextColor(1, 1, 1)
         frame.TargetText:SetIgnoreParentScale(true)
     end
 
@@ -932,7 +941,7 @@ function BBP.UpdateNameplateTargetText(frame, unit)
     if castBarVisible then
         local name = UnitSpellTargetName(unit)
         if name then
-            local class = UnitSpellTargetClass(unit)
+            local class = UnitIsPlayer(unit .. "target") and UnitSpellTargetClass(unit)
             if class then
                 local color = C_ClassColor.GetClassColor(class)
                 if color then
@@ -997,11 +1006,11 @@ function BBP.ToggleTargetTextAlwaysShow()
     end
 end
 
-local function StyleCastTimer(timer, castBar)
+local function StyleCastTimer(frame, timer)
     local db = BetterBlizzPlatesDB
     timer:ClearAllPoints()
-    timer:SetPoint(db.castTimerAnchor or "LEFT", castBar, db.castTimerRelativeAnchor or "RIGHT", db.castTimerXPos or 5, db.castTimerYPos or 0)
-    BBP.SetFontBasedOnOption(timer, db.npCastTimerSize or db.npTargetTextSize or 12, "OUTLINE, SLUG")
+    timer:SetPoint(db.castTimerAnchor or "LEFT", frame.castBar, db.castTimerRelativeAnchor or "RIGHT", BBP.CastbarSetting(frame, "castTimerXPos") or 5, BBP.CastbarSetting(frame, "castTimerYPos") or 0)
+    BBP.SetFontBasedOnOption(timer, BBP.CastbarSetting(frame, "npCastTimerSize") or db.npTargetTextSize or 12, "OUTLINE, SLUG")
 end
 
 function BBP.CreateCastTimerFrame(castBar)
@@ -1014,10 +1023,10 @@ end
 
 function BBP.UpdateCastTimerStyle(frame)
     if frame.CastTimer then
-        StyleCastTimer(frame.CastTimer, frame.castBar)
+        StyleCastTimer(frame, frame.CastTimer)
     end
     if frame.dummyTimer then
-        StyleCastTimer(frame.dummyTimer, frame.castBar)
+        StyleCastTimer(frame, frame.dummyTimer)
     end
 end
 
@@ -1030,12 +1039,15 @@ function BBP.UpdateAllCastTimers()
     end
 end
 
-function BBP.UpdateCastTimer(frame, unit)
+function BBP.UpdateCastTimer(frame, unit, restyle)
     frame.bbpCastTimerUnit = unit
     if not frame.CastTimerFrame then
         frame.CastTimerFrame = BBP.CreateCastTimerFrame(frame.castBar)
         frame.CastTimer = frame.CastTimerFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         frame.CastTimer:SetTextColor(1, 1, 1)
+        restyle = true
+    end
+    if restyle then
         BBP.UpdateCastTimerStyle(frame)
     end
 
@@ -1309,7 +1321,7 @@ function BBP.CastbarOnEvent(frame, event)
     end
 
     if showNameplateCastbarTimer then
-        BBP.UpdateCastTimer(frame, self.unit)
+        BBP.UpdateCastTimer(frame, self.unit, true)
     end
 
     if showNameplateTargetText then
@@ -1542,10 +1554,67 @@ local function ShowHiddenEnemyCastbar(castBar)
     end
 end
 
+local function StopTradeSkillCast(castBar)
+    if not castBar.bbpTradeSkill then return end
+    castBar.bbpTradeSkill = nil
+    if not BarHasCast(castBar) then
+        castBar:Hide()
+    end
+end
+
+local function StartTradeSkillCast(castBar, channel)
+    local unit = castBar.unit
+    if not unit or not BetterBlizzPlatesDB.showTradeSkillCasts or BarHasCast(castBar) or not castBar:ShouldShowCastBar() then return end
+    local _, text, texture, isTradeSkill, duration, direction
+    if channel then
+        _, text, texture, _, _, isTradeSkill = UnitChannelInfo(unit)
+        duration, direction = UnitChannelDuration(unit), Enum.StatusBarTimerDirection.RemainingTime
+    else
+        _, text, texture, _, _, isTradeSkill = UnitCastingInfo(unit)
+        duration, direction = UnitCastingDuration(unit), Enum.StatusBarTimerDirection.ElapsedTime
+    end
+    if not isTradeSkill then return end
+    castBar.bbpTradeSkill = unit
+    local info = CastingBarTypeInfo[CastingBarType.ApplyingCrafting]
+    if castBar.classicStyleCastBar then
+        castBar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+        castBar:SetStatusBarColor(info.classicFillColor:GetRGB())
+    else
+        castBar:SetStatusBarTexture(info.filling)
+        castBar:SetStatusBarColor(1, 1, 1)
+    end
+    castBar:SetTimerDuration(duration, Enum.StatusBarInterpolation.Immediate, direction)
+    castBar.Text:SetText(text)
+    castBar.Icon:SetTexture(texture)
+    castBar.Icon:SetShown(castBar.showIcon)
+    castBar.BorderShield:Hide()
+    castBar:HideSpark()
+    castBar:StopAnims()
+    castBar:ApplyAlpha(1)
+    castBar:Show()
+end
+
+local function HookTradeSkillUnit(castBar)
+    hooksecurefunc(castBar, "SetUnit", function(self, unit)
+        if self.bbpTradeSkill == unit then return end
+        StopTradeSkillCast(self)
+        if unit then
+            StartTradeSkillCast(self, UnitChannelInfo(unit) ~= nil)
+        end
+    end)
+end
+
 function BBP.HookCastbarOnEvent(frame)
     if frame.hookedCastbarOnEvent then return end
+    HookTradeSkillUnit(frame.castBar)
     frame.castBar:HookScript("OnEvent", function(castBar, event, eventUnit, castGUID, spellID, interruptedByOrCastBarID)
         if frame and not frame:IsForbidden() then
+            if event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_CHANNEL_START" then
+                StopTradeSkillCast(castBar)
+                StartTradeSkillCast(castBar, event == "UNIT_SPELLCAST_CHANNEL_START")
+            elseif CastStopEvents[event] then
+                StopTradeSkillCast(castBar)
+            end
             if CastStopEvents[event] then
                 if event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
                     castBar.stoppedCast = true

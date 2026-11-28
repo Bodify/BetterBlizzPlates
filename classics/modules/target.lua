@@ -62,11 +62,53 @@ local function GetMirroredOffsets(anchorPoint, mirrorAnchor, xPos, yPos)
     return (from.h ~= to.h) and -xPos or xPos, (from.v ~= to.v) and -yPos or yPos
 end
 
-local function GetTargetIndicatorAnchor(frame, config)
-    if config.targetIndicatorAnchorToName and frame.name then
-        return frame.name, true
+local NAME_PAD = 4
+
+local function GetNamePad(anchorPoint)
+    local axis = anchorAxis[anchorPoint]
+    return axis and axis.h * NAME_PAD or 0
+end
+
+local function GetPlateOverlay(frame)
+    if not frame.bbpPlateOverlay then
+        frame.bbpPlateOverlay = CreateFrame("Frame", nil, frame)
+        frame.bbpPlateOverlay:SetFrameStrata("DIALOG")
+        frame.bbpPlateOverlay:SetFrameLevel(9000)
     end
-    return frame.healthBar
+    return frame.bbpPlateOverlay
+end
+
+local function UpdateNameTextBox(frame)
+    local name, box = frame.name, frame.bbpNameTextBox
+    local justify = name:GetJustifyH()
+    local ignoreParent = name:IsIgnoringParentScale()
+    box:SetFont(name:GetFont())
+    box:SetIgnoreParentScale(not ignoreParent)
+    box:SetScale(name:GetScale())
+    box:SetIgnoreParentScale(ignoreParent)
+    box:SetText(name:GetText())
+    box:ClearAllPoints()
+    box:SetPoint(justify, name, justify)
+end
+
+local function GetNameTextBox(frame)
+    if not frame.bbpNameTextBox then
+        local box = GetPlateOverlay(frame):CreateFontString(nil, "OVERLAY")
+        box:SetAlpha(0)
+        frame.bbpNameTextBox = box
+        hooksecurefunc(frame.name, "SetText", function(_, text)
+            box:SetText(text)
+        end)
+    end
+    UpdateNameTextBox(frame)
+    return frame.bbpNameTextBox
+end
+
+local function GetTargetIndicatorAnchor(frame, config)
+    if frame.name and (config.targetIndicatorAnchorToName or frame.bbpHideHp) then
+        return GetNameTextBox(frame), true
+    end
+    return frame.healthBar, false
 end
 
 local function GetClassicLevelOffset(anchorPoint)
@@ -76,7 +118,7 @@ local function GetClassicLevelOffset(anchorPoint)
 end
 
 local targetIndicatorTextures = {
-    { key = "default",         file = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Navigation-Tracked-Arrow.tga", size = {18, 13}, points = "UP" },
+    { key = "default",         file = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Navigation-Tracked-Arrow.png", size = {18, 13}, points = "UP" },
     { key = "uiWorldMapArrow", atlas = "UI-WorldMapArrow",                            size = {10, 9},    points = "UP" },
     { key = "adventures",      atlas = "Adventures-Target-Indicator",                 size = {53, 56},   points = "DOWN" },
     { key = "azerite",         atlas = "Azerite-PointingArrow",                       size = {62, 44},   points = "DOWN" },
@@ -207,6 +249,28 @@ function BBP.ApplyIndicatorBarTexture(frame)
     end
 end
 
+local function ShowsOnReaction(info, config)
+    if info.isFriend then return config.targetIndicatorShowFriendly end
+    return config.targetIndicatorShowEnemy
+end
+
+function BBP.PlaceTargetIndicator(frame)
+    local config = frame.BetterBlizzPlates.config
+    local indicator = frame.targetIndicator
+    local anchorFrame, onName = GetTargetIndicatorAnchor(frame, config)
+    if indicator.bbpOnName == onName then return end
+    indicator.bbpOnName = onName
+    indicator:ClearAllPoints()
+    indicator:SetPoint("CENTER", anchorFrame, config.targetIndicatorAnchor, config.targetIndicatorXPos + (onName and GetNamePad(config.targetIndicatorAnchor) or GetClassicLevelOffset(config.targetIndicatorAnchor)), config.targetIndicatorYPos)
+    local mirror = frame.targetIndicatorMirror
+    if config.targetIndicatorDouble and mirror then
+        local mirrorAnchor = mirroredAnchors[config.targetIndicatorAnchor] or config.targetIndicatorAnchor
+        local mirrorXPos, mirrorYPos = GetMirroredOffsets(config.targetIndicatorAnchor, mirrorAnchor, config.targetIndicatorXPos, config.targetIndicatorYPos)
+        mirror:ClearAllPoints()
+        mirror:SetPoint("CENTER", anchorFrame, mirrorAnchor, mirrorXPos + (onName and GetNamePad(mirrorAnchor) or GetClassicLevelOffset(mirrorAnchor)), mirrorYPos)
+    end
+end
+
 -- Target Indicator
 function BBP.TargetIndicator(frame)
     --if not frame or not frame.unit then return end
@@ -215,7 +279,7 @@ function BBP.TargetIndicator(frame)
 
     -- Initialize
     if not frame.targetIndicator then
-        frame.targetIndicator = frame.bbpOverlay:CreateTexture(nil, "OVERLAY", nil, -1)
+        frame.targetIndicator = GetPlateOverlay(frame):CreateTexture(nil, "OVERLAY", nil, -1)
         frame.targetIndicator:Hide()
         frame.targetIndicator:SetDrawLayer("OVERLAY", 7)
         frame.targetIndicator:SetVertexColor(1,1,1)
@@ -229,6 +293,8 @@ function BBP.TargetIndicator(frame)
         config.targetIndicatorScale = BetterBlizzPlatesDB.targetIndicatorScale
 
         config.targetIndicatorHideIcon = BetterBlizzPlatesDB.targetIndicatorHideIcon
+        config.targetIndicatorShowEnemy = BetterBlizzPlatesDB.targetIndicatorShowEnemy
+        config.targetIndicatorShowFriendly = BetterBlizzPlatesDB.targetIndicatorShowFriendly
         config.targetIndicatorColorNameplate = BetterBlizzPlatesDB.targetIndicatorColorNameplate
         config.targetIndicatorColorName = BetterBlizzPlatesDB.targetIndicatorColorName
         config.targetIndicatorDouble = BetterBlizzPlatesDB.targetIndicatorDouble
@@ -245,16 +311,13 @@ function BBP.TargetIndicator(frame)
 
         ApplyTargetIndicatorTexture(frame.targetIndicator, config.targetIndicatorIcon)
         ApplyTargetIndicatorColor(frame.targetIndicator, config)
-        local anchorFrame, onName = GetTargetIndicatorAnchor(frame, config)
-        frame.targetIndicator:ClearAllPoints()
-        frame.targetIndicator:SetPoint("CENTER", anchorFrame, config.targetIndicatorAnchor, config.targetIndicatorXPos + (onName and 0 or GetClassicLevelOffset(config.targetIndicatorAnchor)), config.targetIndicatorYPos)
-        --frame.targetIndicator:SetPoint("CENTER", frame, config.targetIndicatorAnchor, config.targetIndicatorXPos, config.targetIndicatorYPos-17)
+        frame.targetIndicator.bbpOnName = nil
         frame.targetIndicator:SetScale( config.targetIndicatorScale)
         frame.targetIndicator:SetRotation(config.targetIndicatorRotation)
 
         if config.targetIndicatorDouble then
             if not frame.targetIndicatorMirror then
-                frame.targetIndicatorMirror = frame.bbpOverlay:CreateTexture(nil, "OVERLAY", nil, -1)
+                frame.targetIndicatorMirror = GetPlateOverlay(frame):CreateTexture(nil, "OVERLAY", nil, -1)
                 frame.targetIndicatorMirror:Hide()
                 frame.targetIndicatorMirror:SetDrawLayer("OVERLAY", 7)
                 frame.targetIndicatorMirror:SetVertexColor(1,1,1)
@@ -262,9 +325,6 @@ function BBP.TargetIndicator(frame)
             local mirrorAnchor = mirroredAnchors[config.targetIndicatorAnchor] or config.targetIndicatorAnchor
             ApplyTargetIndicatorTexture(frame.targetIndicatorMirror, config.targetIndicatorIcon)
             ApplyTargetIndicatorColor(frame.targetIndicatorMirror, config)
-            frame.targetIndicatorMirror:ClearAllPoints()
-            local mirrorXPos, mirrorYPos = GetMirroredOffsets(config.targetIndicatorAnchor, mirrorAnchor, config.targetIndicatorXPos, config.targetIndicatorYPos)
-            frame.targetIndicatorMirror:SetPoint("CENTER", anchorFrame, mirrorAnchor, mirrorXPos + (onName and 0 or GetClassicLevelOffset(mirrorAnchor)), mirrorYPos)
             frame.targetIndicatorMirror:SetScale(config.targetIndicatorScale)
             frame.targetIndicatorMirror:SetRotation(GetRotationForAnchor(mirrorAnchor) + config.targetIndicatorIcon.rotation)
         elseif frame.targetIndicatorMirror then
@@ -273,6 +333,7 @@ function BBP.TargetIndicator(frame)
 
         config.targetIndicatorInitialized = true
     end
+    BBP.PlaceTargetIndicator(frame)
 
     if info and info.isSelf then
         BBP.ApplyCustomTextureToNameplate(frame)
@@ -287,11 +348,10 @@ function BBP.TargetIndicator(frame)
 
     -- Show or hide Target Indicator
     if UnitIsUnit(frame.unit, "target") then
-        if not config.targetIndicatorHideIcon then
-            frame.targetIndicator:Show()
-            if config.targetIndicatorDouble and frame.targetIndicatorMirror then
-                frame.targetIndicatorMirror:Show()
-            end
+        local showIcon = not config.targetIndicatorHideIcon and not frame.isMurloc and ShowsOnReaction(info, config)
+        frame.targetIndicator:SetShown(showIcon)
+        if config.targetIndicatorDouble and frame.targetIndicatorMirror then
+            frame.targetIndicatorMirror:SetShown(showIcon)
         end
         if config.targetIndicatorChangeTexture then
             BBP.ApplyIndicatorBarTexture(frame)
@@ -738,6 +798,7 @@ PlayerTargetChanged:SetScript("OnEvent", function(self, event)
             end
             if config.focusTargetIndicator then BBP.FocusTargetIndicator(frame) end
             if config.partyPointer then BBP.PartyPointer(frame) end
+            if db.friendlyHideHealthBar and not db.friendlyHideHealthBarOnTarget then BBP.HideFriendlyHealthbar(frame) end
             if config.fadeOutNPC then
                 BBP.FadeOutNPCs(frame)
                 if config.fadeAllButTarget then
@@ -815,6 +876,7 @@ PlayerTargetChanged:SetScript("OnEvent", function(self, event)
             BBP.TargetNameplateAuraSize(frame)
             if config.targetIndicator then BBP.TargetIndicator(frame) end
             if config.partyPointer then BBP.PartyPointer(frame) end
+            if db.friendlyHideHealthBar and not db.friendlyHideHealthBarOnTarget then BBP.HideFriendlyHealthbar(frame) end
 
             if config.fadeOutNPC then
                 BBP.FadeOutNPCs(frame)

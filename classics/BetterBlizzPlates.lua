@@ -3,19 +3,19 @@
 local L = BBP.L
 local LSM = LibStub("LibSharedMedia-3.0")
 LSM:Register("statusbar", "Blizzard DF", [[Interface\TargetingFrame\UI-TargetingFrame-BarFill]])
-LSM:Register("statusbar", "Dragonflight (BBP)", [[Interface\Addons\BetterBlizzPlates\media\DragonflightTexture]])
-LSM:Register("statusbar", "Dragonflight HD (BBP)", [[Interface\Addons\BetterBlizzPlates\media\DragonflightTextureHD]])
-LSM:Register("statusbar", "Shattered DF (BBP)", [[Interface\Addons\BetterBlizzPlates\media\focusTexture]])
-LSM:Register("statusbar", "Checkered (BBP)", [[Interface\Addons\BetterBlizzPlates\media\targetTexture]])
-LSM:Register("statusbar", "Smooth", [[Interface\Addons\BetterBlizzPlates\media\smooth]])
-LSM:Register("statusbar", "Blizzard Retail Bar", [[Interface\AddOns\BetterBlizzPlates\media\blizzTex\BlizzardRetailBar]])
-LSM:Register("statusbar", "Blizzard Retail Bar Crop", [[Interface\AddOns\BetterBlizzPlates\media\blizzTex\BlizzardRetailBarCrop]])
-LSM:Register("statusbar", "Blizzard Retail Bar Crop 2", [[Interface\AddOns\BetterBlizzPlates\media\blizzTex\BlizzardRetailBarCrop2]])
-LSM:Register("statusbar", "Minimalist", [[Interface\Addons\BetterBlizzPlates\media\Minimalist]])
+LSM:Register("statusbar", "Dragonflight (BBP)", [[Interface\Addons\BetterBlizzPlates\media\barTextures\DragonflightTexture]])
+LSM:Register("statusbar", "Dragonflight HD (BBP)", [[Interface\Addons\BetterBlizzPlates\media\barTextures\DragonflightTextureHD]])
+LSM:Register("statusbar", "Shattered DF (BBP)", [[Interface\Addons\BetterBlizzPlates\media\barTextures\focusTexture]])
+LSM:Register("statusbar", "Checkered (BBP)", [[Interface\Addons\BetterBlizzPlates\media\barTextures\targetTexture]])
+LSM:Register("statusbar", "Smooth", [[Interface\Addons\BetterBlizzPlates\media\barTextures\smooth]])
+LSM:Register("statusbar", "Blizzard Retail Bar", [[Interface\AddOns\BetterBlizzPlates\media\barTextures\BlizzardRetailBar]])
+LSM:Register("statusbar", "Blizzard Retail Bar Crop", [[Interface\AddOns\BetterBlizzPlates\media\barTextures\BlizzardRetailBarCrop]])
+LSM:Register("statusbar", "Blizzard Retail Bar Crop 2", [[Interface\AddOns\BetterBlizzPlates\media\barTextures\BlizzardRetailBarCrop2]])
+LSM:Register("statusbar", "Minimalist", [[Interface\Addons\BetterBlizzPlates\media\barTextures\Minimalist]])
 local allLocales = LSM.LOCALE_BIT_western+LSM.LOCALE_BIT_ruRU+LSM.LOCALE_BIT_zhCN+LSM.LOCALE_BIT_zhTW+LSM.LOCALE_BIT_koKR
-LSM:Register("font", "Yanone (BBP)", [[Interface\Addons\BetterBlizzPlates\media\YanoneKaffeesatz-Medium.ttf]], allLocales)
-LSM:Register("font", "Prototype", [[Interface\Addons\BetterBlizzPlates\media\Prototype.ttf]], allLocales)
-LSM:Register("font", "PT Sans Narrow Bold", [[Interface\Addons\BetterBlizzPlates\media\PTSansNarrow-Bold.ttf]], allLocales)
+LSM:Register("font", "Yanone (BBP)", [[Interface\Addons\BetterBlizzPlates\media\fonts\YanoneKaffeesatz-Medium.ttf]], allLocales)
+LSM:Register("font", "Prototype", [[Interface\Addons\BetterBlizzPlates\media\fonts\Prototype.ttf]], allLocales)
+LSM:Register("font", "PT Sans Narrow Bold", [[Interface\Addons\BetterBlizzPlates\media\fonts\PTSansNarrow-Bold.ttf]], allLocales)
 
 local addonVersion = "1.00" --too afraid to to touch for now
 local addonUpdates = C_AddOns.GetAddOnMetadata("BetterBlizzPlates", "Version")
@@ -86,7 +86,9 @@ local defaultSettings = {
     hideNPCWhitelistOn = false,
     hideNPCArenaOnly = false,
     keepNameplatesHidden = false,
+    showTradeSkillCasts = true,
     hideHealPrediction = false,
+    hideHealPredictionPvE = false,
     colorNPC = false,
     colorNPCName = false,
     raidmarkIndicator = false,
@@ -101,7 +103,6 @@ local defaultSettings = {
     customTextureSelfMana = "Solid",
     customFont = "Yanone (BBP)",
     hideDeselectNonTargetOverlay = true,
-    friendlyHideHealthBarNpc = true,
     nameplateResourceScale = 0.7,
     darkModeNameplateColor = 0.2,
     fakeNameXPos = 0,
@@ -146,9 +147,12 @@ local defaultSettings = {
     tankNoAggroColorRGB = {1, 0, 0, 1},
     dpsOrHealFullAggroColorRGB = {1, 0, 0, 1},
     dpsOrHealNoAggroColorRGB = {0, 1, 0, 1},
+    dpsOrHealGainingAggroColorRGB = {1, 0.47, 0, 1},
     threatColorRoleOnly = false,
     threatColorName = false,
     threatColorNameOnly = false,
+    threatColorDpsGainingOnly = false,
+    threatColorTankLosingOnly = false,
     threatPercent = false,
     threatPercentScale = 1,
     threatPercentXPos = 2,
@@ -161,6 +165,7 @@ local defaultSettings = {
     levelFrameFontSize = 12,
     hideLevelOnFriendly = true,
     hideMaxLevel = false,
+    levelFollowsNameFont = true,
     hideLevelFrameBackground = false,
     levelFrameEliteIcon = false,
     moveLevelText = false,
@@ -225,6 +230,8 @@ local defaultSettings = {
     friendlyHealthBarColorRGB = {96/255, 96/255, 1},
     friendlyHealthBarColorNpcRGB = {0, 1, 0},
     friendlyHealthBarColorRecentAllyRGB = {83/255, 201/255, 1},
+    friendlyHealthBarColorPvPRGB = {0, 1, 0},
+    friendlyHealthBarColorPartyRGB = {0.667, 0.667, 1},
     friendlyHealthBarColorMyPetRGB = {0, 1, 0},
     friendlyHealthBarColorPetRGB = {0, 1, 0},
     friendlyHealthBarColorFriendRGB = {83/255, 201/255, 1},
@@ -360,7 +367,6 @@ local defaultSettings = {
     classIndicatorHideRaidMarker = true,
     classIndicatorHighlight = true,
     classIndicatorHighlightColor = true,
-    classIconArenaOnly = false,
     -- Party Pointer
     partyPointerCCAuras = true,
     partyPointerXPos = 0,
@@ -370,7 +376,6 @@ local defaultSettings = {
     partyPointerAnchor = "TOP",
     partyPointerClassColor = true,
     partyPointerHideRaidmarker = true,
-    partyPointerArenaOnly = true,
     partyPointerHealerReplace = true,
     partyPointerHighlightRGB = {1,0.71,0},
     partyPointerHighlightScale = 1,
@@ -388,6 +393,8 @@ local defaultSettings = {
     targetIndicatorYPos = 0,
     targetIndicatorAnchor = "TOP",
     targetIndicatorTestMode = false,
+    targetIndicatorShowEnemy = true,
+    targetIndicatorShowFriendly = true,
     targetIndicatorColorNameplateRGB = {1, 0, 0.44},
     targetIndicatorRGB = {1, 0, 0.44},
     targetIndicatorTexture = "Checkered (BBP)",
@@ -704,6 +711,9 @@ local defaultSettings = {
 
 
 }
+for key, value in pairs(BBP.visibilityRowDefaults) do
+    defaultSettings[key] = value
+end
 
 function BBP.ResetTotemList()
     BetterBlizzPlatesDB.totemIndicatorNpcList = defaultSettings.totemIndicatorNpcList
@@ -1199,7 +1209,7 @@ local function InitializeNameplateSettings(frame)
             targetIndicator = BetterBlizzPlatesDB.targetIndicator,
             absorbIndicator = BetterBlizzPlatesDB.absorbIndicatorTestMode or BetterBlizzPlatesDB.absorbIndicator,
             totemIndicator = BetterBlizzPlatesDB.totemIndicator,
-            arenaIndicators = not BetterBlizzPlatesDB.arenaIndicatorModeOff or not BetterBlizzPlatesDB.partyIndicatorModeOff or BetterBlizzPlatesDB.arenaIndicatorTestMode,
+            arenaIndicators = (BetterBlizzPlatesDB.arenaNames and (not BetterBlizzPlatesDB.arenaIndicatorModeOff or not BetterBlizzPlatesDB.partyIndicatorModeOff)) or BetterBlizzPlatesDB.arenaIndicatorTestMode,
             executeIndicator = BetterBlizzPlatesDB.executeIndicator or BetterBlizzPlatesDB.executeIndicatorTestMode,
             fadeOutNPC = BetterBlizzPlatesDB.fadeOutNPC,
             hideNPC = BetterBlizzPlatesDB.hideNPC,
@@ -1214,7 +1224,6 @@ local function InitializeNameplateSettings(frame)
             useCustomTextureForBars = BetterBlizzPlatesDB.useCustomTextureForBars,
             focusTargetIndicator = BetterBlizzPlatesDB.focusTargetIndicator or BetterBlizzPlatesDB.focusTargetIndicatorTestMode,
             friendlyHideHealthBar = BetterBlizzPlatesDB.friendlyHideHealthBar,
-            friendlyHideHealthBarNpc = BetterBlizzPlatesDB.friendlyHideHealthBar and BetterBlizzPlatesDB.friendlyHideHealthBarNpc,
             classIndicator = BetterBlizzPlatesDB.classIndicator,
             auraColor = BetterBlizzPlatesDB.auraColor,
             friendIndicator = BetterBlizzPlatesDB.friendIndicator,
@@ -1320,6 +1329,7 @@ local function InitializeSavedVariables()
     if not BetterBlizzPlatesDB then
         BetterBlizzPlatesDB = {}
     end
+    local isNewProfile = BetterBlizzPlatesDB.version == nil
 
     if not BetterBlizzPlatesDB.castbarBgStandalone then
         if not BetterBlizzPlatesDB.useCustomCastbarTexture then
@@ -1330,6 +1340,15 @@ local function InitializeSavedVariables()
 
     if BetterBlizzPlatesDB.hideLevelOnFriendly == nil and BetterBlizzPlatesDB.version then
         BetterBlizzPlatesDB.hideLevelOnFriendly = not (BetterBlizzPlatesDB.classicNameplates or BetterBlizzPlatesDB.showLevelFrameOnFriendly)
+    end
+
+    if BetterBlizzPlatesDB.version and not BetterBlizzPlatesDB.visibilityRowsMigrated then
+        if BetterBlizzPlatesDB.friendlyHideHealthBarNpc == nil then
+            BetterBlizzPlatesDB.friendlyHideHealthBarNpc = true
+        end
+        if BetterBlizzPlatesDB.partyPointerArenaOnly == nil then
+            BetterBlizzPlatesDB.partyPointerArenaOnly = true
+        end
     end
 
     if BetterBlizzPlatesDB.retailExport then
@@ -1421,6 +1440,20 @@ local function InitializeSavedVariables()
         for key, defaultValue in pairs(bitDefaults) do
             if BetterBlizzPlatesDB.bitfields[cvarName][key] == nil then
                 BetterBlizzPlatesDB.bitfields[cvarName][key] = defaultValue
+            end
+        end
+    end
+
+    if isNewProfile then
+        BetterBlizzPlatesDB.arenaIndicatorModeFour = true
+        BetterBlizzPlatesDB.partyIndicatorModeOff = true
+    end
+
+    if BetterBlizzPlatesDB.arenaNames == nil then
+        BetterBlizzPlatesDB.arenaNames = false
+        for _, mode in ipairs({ "One", "Two", "Three", "Four", "Five" }) do
+            if BetterBlizzPlatesDB["arenaIndicatorMode" .. mode] or BetterBlizzPlatesDB["partyIndicatorMode" .. mode] then
+                BetterBlizzPlatesDB.arenaNames = true
             end
         end
     end
@@ -2064,6 +2097,10 @@ local function CacheFontSettings()
 end
 BBP.CacheFontSettings = CacheFontSettings
 
+function BBP.LevelFont(default)
+    return BetterBlizzPlatesDB.levelFollowsNameFont and cachedFont or default
+end
+
 local function UpdateAllNpFonts()
     local font = cachedFont
 
@@ -2367,7 +2404,7 @@ function BBP.ApplyNameplateWidth()
         if isBlizzardClassicStyle and BBP.isInPvE
            and (C_CVar.GetCVarBool("nameplateShowFriendlyPlayers") or C_CVar.GetCVarBool("nameplateShowFriendlyNpcs"))
            and (not C_CVar.GetCVarBool("nameplateShowOnlyNameForFriendlyPlayerUnits") or C_CVar.GetCVarBool("nameplateShowFriendlyNpcs"))
-           and not BetterBlizzPlatesDB.doNotHideFriendlyHealthbarInPve then
+           and BBP.hideHpZoneOn then
             if widestBar > 151 then
                 if not warningPrint then
                     warningPrint = true
@@ -2840,6 +2877,9 @@ local function SetCVarsOnLogin()
         BetterBlizzPlatesDB.fixedFriendlyClassColorName = true
     end
     BBP.MigrateClassColorRows()
+    BBP.MigrateVisibilityRows()
+    BBP.UpdateVisibilityZone()
+    BBP.UpdateVisibilityRosterEvents()
     BBP.SyncClassColorCVars(true)
     if BetterBlizzPlatesDB.hasSaved and not BetterBlizzPlatesDB.disableCVarForceOnLogin then
         C_CVar.SetCVar("nameplateMaxDistance", 41)
@@ -2965,7 +3005,7 @@ end
 local function ToggleTargetNameplateHighlight(frame)
     local config = frame.BetterBlizzPlates.config
     local info = frame.BetterBlizzPlates.unitInfo
-    frame.selectionHighlight:SetAlpha(config.hideTargetHighlight and 0 or (((info.isFriend and config.friendlyHideHealthBar and not info.isNpc) or (config.friendlyHideHealthBarNpc and info.isFriendlyNpc)) and 0) or 0.22)
+    frame.selectionHighlight:SetAlpha(config.hideTargetHighlight and 0 or BBP.HideHpAlpha(frame, 0.22))
 end
 
 --#################################################################################################
@@ -3862,9 +3902,9 @@ function BBP.HideNPCs(frame, nameplate)
     -- Determine if the frame should be shown based on the list check or if it's the current target
     if isTarget then
         BBP.ShowFrame(frame)
-        local alpha = ((config.friendlyHideHealthBar and (info.isFriend or info.isFriendlyNpc)) and (info.isPlayer or (config.friendlyHideHealthBarNpc and not (BetterBlizzPlatesDB.friendlyHideHealthBarShowPet and info.isPet))) and 0) or 1
+        local alpha = BBP.HideHpAlpha(frame, 1)
         frame.healthBar:SetAlpha(alpha)
-        frame.selectionHighlight:SetAlpha((config.hideTargetHighlight and 0) or (((info.isFriend and config.friendlyHideHealthBar and not info.isNpc) or (config.friendlyHideHealthBarNpc and info.isFriendlyNpc)) and 0) or 0.22)
+        frame.selectionHighlight:SetAlpha((config.hideTargetHighlight and 0) or BBP.HideHpAlpha(frame, 0.22))
     elseif BBP.isInArena and hideSecondaryPets and mainPets[npcID] and info.isEnemy then
         local isFakePet = true
         for i = 1, 3 do
@@ -3919,10 +3959,10 @@ function BBP.ResetFrame(frame, config, info)
         frame.hideCastbarOverride = false
         if config.classIndicatorHideFriendlyHealthbar then
             frame.healthBar:SetAlpha((info.isSelf and 1) or (frame.ciChange and 0) or 1)
-            frame.selectionHighlight:SetAlpha((config.hideTargetHighlight and 0) or (((info.isFriend and config.friendlyHideHealthBar and not info.isNpc) or (config.friendlyHideHealthBarNpc and info.isFriendlyNpc)) and 0) or (frame.ciChange and 0) or 0.22)
+            frame.selectionHighlight:SetAlpha((config.hideTargetHighlight and 0) or (frame.ciChange and 0) or BBP.HideHpAlpha(frame, 0.22))
         else
-            frame.healthBar:SetAlpha((info.isSelf and 1) or (((info.isFriend and config.friendlyHideHealthBar and not info.isNpc) or (config.friendlyHideHealthBarNpc and info.isFriendlyNpc)) and 0) or 1)
-            frame.selectionHighlight:SetAlpha((config.hideTargetHighlight and 0) or (((info.isFriend and config.friendlyHideHealthBar and not info.isNpc) or (config.friendlyHideHealthBarNpc and info.isFriendlyNpc)) and 0) or 0.22)
+            frame.healthBar:SetAlpha((info.isSelf and 1) or BBP.HideHpAlpha(frame, 1))
+            frame.selectionHighlight:SetAlpha((config.hideTargetHighlight and 0) or BBP.HideHpAlpha(frame, 0.22))
         end
         ToggleNameplateBuffFrameVisibility(frame)
         frame.name:SetAlpha(1)
@@ -4097,6 +4137,9 @@ function BBP.GetThreatColor(frame)
     local r, g, b
 
     if BBP.isRoleTank then
+        if BetterBlizzPlatesDB.threatColorTankLosingOnly and threatStatus == 3 then
+            return
+        end
         -- Default color: no aggro
         r, g, b = unpack(BetterBlizzPlatesDB.tankNoAggroColorRGB)
 
@@ -4135,12 +4178,18 @@ function BBP.GetThreatColor(frame)
         end
     else
         local hasAggro = isTanking-- or (threatStatus and threatStatus > 1)
-        if config.npcHealthbarColor and not hasAggro then
+        local gaining = threatStatus == 1
+        if BetterBlizzPlatesDB.threatColorDpsGainingOnly and not hasAggro and not gaining then
+            return
+        end
+        if config.npcHealthbarColor and not hasAggro and not gaining then
             return
         end
 
         if hasAggro then
             r, g, b = unpack(BetterBlizzPlatesDB.dpsOrHealFullAggroColorRGB)
+        elseif gaining then
+            r, g, b = unpack(BetterBlizzPlatesDB.dpsOrHealGainingAggroColorRGB)
         elseif UnitIsUnit(frame.unit.."target", "player") then
             r, g, b = unpack(BetterBlizzPlatesDB.dpsOrHealTargetAggroColorRGB)
         else
@@ -4318,17 +4367,17 @@ end
 --     local border = frame.BetterBlizzPlates.bbpBorder
 
 --     local left = border:CreateTexture(nil, "OVERLAY")
---     left:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\npBorderLeft")
+--     left:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npBorderLeft.png")
 --     left:SetPoint("BOTTOMLEFT", frame.healthBar, "BOTTOMLEFT", -28, -3.5)
 --     border.left = left
 
 --     local center = border:CreateTexture(nil, "OVERLAY")
---     center:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\npBorderCenter")
+--     center:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npBorderCenter.png")
 --     center:SetPoint("LEFT", left, "RIGHT", 0, 0)
 --     border.center = center
 
 --     local right = border:CreateTexture(nil, "OVERLAY")
---     right:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\npBorderRight")
+--     right:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npBorderRight.png")
 --     right:SetPoint("LEFT", center, "RIGHT", 0, 0)
 --     border.right = right
 
@@ -4357,17 +4406,17 @@ local function CreateBetterClassicHealthbarBorder(frame)
         local border = frame.BetterBlizzPlates.bbpBorder
 
         local left = border:CreateTexture(nil, "OVERLAY", nil, -1)
-        left:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\npBorderLeft")
+        left:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npBorderLeft.png")
         left:SetPoint("BOTTOMLEFT", frame.HealthBarsContainer, "BOTTOMLEFT", -28, -3)
         left:SetPoint("TOPLEFT", frame.HealthBarsContainer, "TOPLEFT", -28, 17)
         border.left = left
 
         local center = border:CreateTexture(nil, "OVERLAY", nil, -1)
-        center:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\npBorderCenter")
+        center:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npBorderCenter.png")
         border.center = center
 
         local right = border:CreateTexture(nil, "OVERLAY", nil, -1)
-        right:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\npBorderRight")
+        right:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npBorderRight.png")
         right:SetPoint("BOTTOMRIGHT", frame.HealthBarsContainer, "BOTTOMRIGHT", 28, -3)
         right:SetPoint("TOPRIGHT", frame.HealthBarsContainer, "TOPRIGHT", 28, 17)
         border.right = right
@@ -4424,9 +4473,9 @@ local function CreateBetterClassicHealthbarBorder(frame)
     local topOffset = (2 * height) - 1
 
     if noLevelBox then
-        frame.BetterBlizzPlates.bbpBorder.right:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\npBorderRightNoLevel")
+        frame.BetterBlizzPlates.bbpBorder.right:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npBorderRightNoLevel.png")
     else
-        frame.BetterBlizzPlates.bbpBorder.right:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\npBorderRight")
+        frame.BetterBlizzPlates.bbpBorder.right:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npBorderRight.png")
     end
 
     frame.BetterBlizzPlates.bbpBorder.left:ClearAllPoints()
@@ -4502,9 +4551,9 @@ local function CreateBetterClassicCastbarBorders(frame)
         frame.castBar.Border:SetAlpha(0)
         frame.castBar.bbpCastBorder = CreateBorder(
             frame,
-            "Interface\\AddOns\\BetterBlizzPlates\\media\\npCastBorderLeft",
-            "Interface\\AddOns\\BetterBlizzPlates\\media\\npCastBorderCenter",
-            "Interface\\AddOns\\BetterBlizzPlates\\media\\npCastBorderRight",
+            "Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npCastBorderLeft.png",
+            "Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npCastBorderCenter.png",
+            "Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npCastBorderRight.png",
             -3
         )
     end
@@ -4529,9 +4578,9 @@ local function CreateBetterClassicCastbarBorders(frame)
         frame.castBar.BorderShield:SetAlpha(0)
         frame.castBar.bbpCastUninterruptibleBorder = CreateBorder(
             frame,
-            "Interface\\AddOns\\BetterBlizzPlates\\media\\npCastUninterruptibleLeft",
-            "Interface\\AddOns\\BetterBlizzPlates\\media\\npCastUninterruptibleCenter",
-            "Interface\\AddOns\\BetterBlizzPlates\\media\\npCastUninterruptibleRight",
+            "Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npCastUninterruptibleLeft.png",
+            "Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npCastUninterruptibleCenter.png",
+            "Interface\\AddOns\\BetterBlizzPlates\\media\\borders\\npCastUninterruptibleRight.png",
             -11
         )
         if BetterBlizzPlatesDB.hideCastbarBorderShield then
@@ -4637,14 +4686,18 @@ function BBP.IsMaxLevel(unit)
     return level and level >= GetMaxLevelForPlayerExpansion() or false
 end
 
+local LEVEL_FONT_FILE, _, LEVEL_FONT_FLAGS = SystemFont_NamePlateLevel:GetFont()
+
 function BBP.IsLevelHidden(frame)
     local db = BetterBlizzPlatesDB
     if db.hideLevelFrame then return true end
     if not db.classicNameplates and BBP.isInPvP then return true end
     local unit = frame and frame.unit
     if not unit then return false end
+    if frame.ppChange then return true end
     if db.hideMaxLevel and BBP.IsMaxLevel(unit) then return true end
-    return (db.hideLevelOnFriendly and isFriend(unit)) and true or false
+    if BBP.IsFriendlyPet(unit) then return true end
+    return (db.hideLevelOnFriendly and BBP.IsLevelFriendly(unit)) and true or false
 end
 
 function BBP.ClassicNoLevelBox(frame)
@@ -4700,11 +4753,20 @@ local function TweakLevelFrame(frame)
         BBP.SetFontBasedOnOption(text, db.levelFrameFontSize-2)
         text:ClearAllPoints()
         text:SetPoint("LEFT", frame.HealthBarsContainer, "RIGHT", 2, -0.5)
-    elseif levelFrame.bbpFontChanged then
-        levelFrame.bbpFontChanged = nil
-        text:SetFontObject("SystemFont_NamePlateLevel")
-        text:SetTextHeight(10)
-        RestoreLevelRegion(levelFrame, text)
+    else
+        local moved = levelFrame.bbpFontChanged
+        if moved then
+            levelFrame.bbpFontChanged = nil
+            RestoreLevelRegion(levelFrame, text)
+        end
+        if db.levelFollowsNameFont then
+            levelFrame.bbpNameFont = true
+            text:SetFont(BBP.LevelFont(LEVEL_FONT_FILE), 10, LEVEL_FONT_FLAGS)
+        elseif moved or levelFrame.bbpNameFont then
+            levelFrame.bbpNameFont = nil
+            text:SetFontObject("SystemFont_NamePlateLevel")
+            text:SetTextHeight(10)
+        end
     end
 end
 -- level is hidden on non classic nameplates, figure out a fix
@@ -4925,7 +4987,7 @@ local function CreateBetterRetailCastbar(frame)
     if not frame.castBar.bbpBackground then
         frame.castBar.retailCastbar = true
         frame.castBar.bbpBackground = frame.castBar:CreateTexture(nil, "BORDER")
-        frame.castBar.bbpBackground:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Background")
+        frame.castBar.bbpBackground:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Background.png")
         -- frame.castBar.bbpBackground:SetPoint("TOPLEFT", frame.castBar, "TOPLEFT", -11, 1)
         -- frame.castBar.bbpBackground:SetPoint("BOTTOMRIGHT", frame.castBar, "BOTTOMRIGHT", 11, -1)
         frame.castBar.bbpBackground:SetAllPoints()
@@ -4934,7 +4996,7 @@ local function CreateBetterRetailCastbar(frame)
 
     if not frame.castBar.bbpSpark then
         frame.castBar.bbpSpark = frame.castBar:CreateTexture(nil, "BORDER")
-        frame.castBar.bbpSpark:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Pip")
+        frame.castBar.bbpSpark:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Pip.png")
         frame.castBar.bbpSpark:SetSize(18,18)
         --frame.castBar.bbpSpark:SetParent(frame.castBar.Spark)
         frame.castBar.bbpSpark:SetPoint("CENTER", frame.castBar.Spark, "CENTER", 0, 0)
@@ -4954,7 +5016,7 @@ local function CreateBetterRetailCastbar(frame)
     --     frame.castBar.BorderShield:SetAlpha(0)
     --     frame.castBar.bbpBorderShield = frame.castBar:CreateTexture(nil, "BORDER")
     --     if not BetterBlizzPlatesDB.hideCastbarBorderShield then
-    --         frame.castBar.bbpBorderShield:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Shield")
+    --         frame.castBar.bbpBorderShield:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Shield.png")
     --     end
     --     frame.castBar.bbpBorderShield:SetSize(31,31)
     --     frame.castBar.bbpBorderShield:SetPoint("CENTER", frame.castBar.Icon, "CENTER", 0, -1)
@@ -4965,7 +5027,7 @@ local function CreateBetterRetailCastbar(frame)
     if BetterBlizzPlatesDB.hideCastbarBorderShield then
         frame.castBar.BorderShield:SetTexture(nil)
     else
-        frame.castBar.BorderShield:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Shield")
+        frame.castBar.BorderShield:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Shield.png")
     end
     frame.castBar.BorderShield:SetSize(31,31)
     frame.castBar.BorderShield:ClearAllPoints()
@@ -4977,7 +5039,7 @@ local function CreateBetterRetailCastbar(frame)
     -- -- Create the frame texture
     -- if not frame.castBar.Frame then
     --     frame.castBar.Frame = frame.castBar:CreateTexture(nil, "ARTWORK")
-    --     frame.castBar.Frame:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Frame")
+    --     frame.castBar.Frame:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Frame.png")
     --     frame.castBar.Frame:SetPoint("TOPLEFT", frame.castBar, "TOPLEFT", -12, 2)
     --     frame.castBar.Frame:SetPoint("BOTTOMRIGHT", frame.castBar, "BOTTOMRIGHT", 12, -2)
     -- end
@@ -4986,16 +5048,16 @@ local function CreateBetterRetailCastbar(frame)
     local function UpdateCastBarTextures(self)
         local texture
         if self.barType == "uninterruptable" then
-            texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Uninterruptable"
+            texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Uninterruptable.png"
             --self.bbpBorderShield:Show()
         elseif self.channeling then
-            texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Channel"
+            texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Channel.png"
             --self.bbpBorderShield:Hide()
         elseif self.interruptedColor then
-            texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Interrupted"
+            texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Interrupted.png"
             --self.bbpBorderShield:Hide()
         else
-            texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Standard"
+            texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Standard.png"
             --self.bbpBorderShield:Hide()
         end
 
@@ -5016,17 +5078,17 @@ local function CreateBetterRetailCastbar(frame)
                 BBP.SetCastbarSpellText(self, spellName, self.unit)
                 if self.barType ~= "uninterruptable" then
                     if channel then
-                        texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Channel"
+                        texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Channel.png"
                     else
-                        texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Standard"
+                        texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Standard.png"
                     end
                 end
             else
                 if self.barType ~= "uninterruptable" then
                     if channel then
-                        texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Channel"
+                        texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Channel.png"
                     else
-                        texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Standard"
+                        texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Filling-Standard.png"
                     end
                 end
             end
@@ -5038,7 +5100,7 @@ local function CreateBetterRetailCastbar(frame)
         end
 
         if self.interruptedBy or self.Text:GetText() == SPELL_FAILED_INTERRUPTED then
-            texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Interrupted"
+            texture = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-CastingBar-Interrupted.png"
         end
 
         self:SetStatusBarTexture(texture)
@@ -5560,7 +5622,7 @@ function BBP.ApplyRaidmarkerChanges(frame)
             end
             frame.RaidTargetFrame.RaidTargetIcon:SetScale(config.raidmarkIndicatorScale or 1)
             frame.RaidTargetFrame.RaidTargetIcon:SetSize(22, 22)
-            frame.RaidTargetFrame:SetFrameLevel(frame:GetFrameLevel() - 1)
+            frame.RaidTargetFrame:SetFrameLevel(math.max(frame:GetFrameLevel() - 1, 0))
         else
             frame.RaidTargetFrame.RaidTargetIcon:ClearAllPoints()
             frame.RaidTargetFrame.RaidTargetIcon:SetScale(1)
@@ -5783,82 +5845,67 @@ local function HideFriendlyHealthbar(frame)
     local config = frame.BetterBlizzPlates.config
     local info = frame.BetterBlizzPlates.unitInfo
     config.friendlyHideHealthBar = BetterBlizzPlatesDB.friendlyHideHealthBar
-    if frame.healthBar and (info.isFriend or info.isFriendlyNpc) then
-        if BetterBlizzPlatesDB.friendlyHideHealthBar then
-            if not info.isPlayer then
-                local hideNpcHpBar = BetterBlizzPlatesDB.friendlyHideHealthBarNpc
-                if hideNpcHpBar then
-                    frame.healthBar:SetAlpha(0)
-                    frame.selectionHighlight:SetAlpha(0)
-                else
-                    frame.healthBar:SetAlpha(1)
-                    frame.selectionHighlight:SetAlpha(config.hideTargetHighlight and 0 or (((info.isFriend and config.friendlyHideHealthBar and not info.isNpc) or (config.friendlyHideHealthBarNpc and info.isFriendlyNpc)) and 0) or 0.22)
-                end
-            else
-                frame.healthBar:SetAlpha(0)
-                frame.selectionHighlight:SetAlpha(0)
-                if config.showGuildNames and BetterBlizzPlatesDB.guildNamesFriendly then
-                    if not config.guildNameInitialized then
-                        config.guildNameColor = BetterBlizzPlatesDB.guildNameColor
-                        config.guildNameColorRGB = BetterBlizzPlatesDB.guildNameColorRGB
-                        config.guildNameScale = BetterBlizzPlatesDB.guildNameScale
+    local hide = (frame.healthBar and BBP.ShouldHideFriendlyHealthbar(frame, info)) and true or false
+    frame.bbpHideHp = hide
+    BBP.ApplyHideHpAlpha(frame)
+    if hide and info.isPlayer then
+        if config.showGuildNames and BetterBlizzPlatesDB.guildNamesFriendly then
+            if not config.guildNameInitialized then
+                config.guildNameColor = BetterBlizzPlatesDB.guildNameColor
+                config.guildNameColorRGB = BetterBlizzPlatesDB.guildNameColorRGB
+                config.guildNameScale = BetterBlizzPlatesDB.guildNameScale
 
-                        config.guildNameInitialized = true
-                    end
-                    if not frame.guildName then
-                        frame.guildName = frame:CreateFontString(nil, "BACKGROUND", "SystemFont_NamePlateFixed")
-                        local db = BetterBlizzPlatesDB
-                        if db.useCustomFont then
-                            BBP.SetNameFontBasedOnOption(frame.guildName, 9, (db.useCustomFont and db.enableCustomFontOutline) and db.customFontOutline or "")
-                        else
-                            local font, size, outline = frame.name:GetFont()
-                            BBP.SetTextFont(frame.guildName, font, 9, outline)
-                        end
-
-                        frame:HookScript("OnHide", function()
-                            if frame:IsForbidden() then return end
-                            frame.guildName:SetText("")
-                        end)
-                        frame.guildName:SetIgnoreParentScale(true)
-                    end
-
-                    local guildName, guildRankName, guildRankIndex = GetGuildInfo(frame.unit)
-                    if guildName then
-                        local font, size, outline = frame.name:GetFont()
-                        local guildOutline = BetterBlizzPlatesDB.guildNameOutline
-                        BBP.SetTextFont(frame.guildName, font, 9, guildOutline == "NONE" and "" or guildOutline or outline)
-                        frame.guildName:SetText(GuildNameText(guildName))
-                        if config.guildNameColor then
-                            frame.guildName:SetTextColor(unpack(config.guildNameColorRGB))
-                        else
-                            local name = frame.name
-                            frame.guildName:SetTextColor(name:GetTextColor())
-                        end
-                        frame.guildName:SetPoint("TOP", frame.name, "BOTTOM", 0, 0)
-                        frame.guildName:SetIgnoreParentScale(false)
-                        frame.guildName:SetScale(config.guildNameScale or 1)
-                        frame.guildName:SetIgnoreParentScale(true)
-                    else
-                        frame.guildName:SetText("")
-                    end
-                end
+                config.guildNameInitialized = true
             end
-        else
-            frame.healthBar:SetAlpha(1)
-            frame.selectionHighlight:SetAlpha((config.hideTargetHighlight and 0) or (((info.isFriend and config.friendlyHideHealthBar and not info.isNpc) or (config.friendlyHideHealthBarNpc and info.isFriendlyNpc)) and 0) or 0.22)
-            if frame.guildName then
+            if not frame.guildName then
+                frame.guildName = frame:CreateFontString(nil, "BACKGROUND", "SystemFont_NamePlateFixed")
+                local db = BetterBlizzPlatesDB
+                if db.useCustomFont then
+                    BBP.SetNameFontBasedOnOption(frame.guildName, 9, (db.useCustomFont and db.enableCustomFontOutline) and db.customFontOutline or "")
+                else
+                    local font, size, outline = frame.name:GetFont()
+                    BBP.SetTextFont(frame.guildName, font, 9, outline)
+                end
+
+                frame:HookScript("OnHide", function()
+                    if frame:IsForbidden() then return end
+                    frame.guildName:SetText("")
+                end)
+                frame.guildName:SetIgnoreParentScale(true)
+            end
+
+            local guildName, guildRankName, guildRankIndex = GetGuildInfo(frame.unit)
+            if guildName then
+                local font, size, outline = frame.name:GetFont()
+                local guildOutline = BetterBlizzPlatesDB.guildNameOutline
+                BBP.SetTextFont(frame.guildName, font, 9, guildOutline == "NONE" and "" or guildOutline or outline)
+                frame.guildName:SetText(GuildNameText(guildName))
+                if config.guildNameColor then
+                    frame.guildName:SetTextColor(unpack(config.guildNameColorRGB))
+                else
+                    local name = frame.name
+                    frame.guildName:SetTextColor(name:GetTextColor())
+                end
+                frame.guildName:SetPoint("TOP", frame.name, "BOTTOM", 0, 0)
+                frame.guildName:SetIgnoreParentScale(false)
+                frame.guildName:SetScale(config.guildNameScale or 1)
+                frame.guildName:SetIgnoreParentScale(true)
+            else
                 frame.guildName:SetText("")
             end
         end
-    else
-        frame.healthBar:SetAlpha(1)
-        frame.selectionHighlight:SetAlpha((config.hideTargetHighlight and 0) or (((info.isFriend and config.friendlyHideHealthBar and not info.isNpc) or (config.friendlyHideHealthBarNpc and info.isFriendlyNpc)) and 0) or 0.22)
-        if frame.guildName then
-            frame.guildName:SetText("")
-        end
+    elseif frame.guildName then
+        frame.guildName:SetText("")
     end
     if frame.questIndicator then BBP.PositionQuestIndicator(frame) end
     if frame.friendIndicator then BBP.PositionFriendIndicator(frame) end
+    if frame.targetIndicator then BBP.PlaceTargetIndicator(frame) end
+end
+BBP.HideFriendlyHealthbar = HideFriendlyHealthbar
+
+function BBP.ApplyHideHpAlpha(frame)
+    frame.healthBar:SetAlpha(BBP.HideHpAlpha(frame, 1))
+    frame.selectionHighlight:SetAlpha(frame.BetterBlizzPlates.config.hideTargetHighlight and 0 or BBP.HideHpAlpha(frame, 0.22))
 end
 
 function BBP.PositionFriendIndicator(frame)
@@ -6374,7 +6421,7 @@ function BBP.ApplyMidnightMask(frame, targetTexture)
         frame.healthBar.bbpMidnightMask = frame.healthBar:CreateMaskTexture()
     end
     local mask = frame.healthBar.bbpMidnightMask
-    mask:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\midnightNpMask.tga")
+    mask:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\masks\\midnightNpMask.png")
     mask:ClearAllPoints()
     mask:SetPoint("TOPLEFT", frame.HealthBarsContainer, "TOPLEFT", -0.5, 1)
     if not BetterBlizzPlatesDB.changeHealthbarHeight then
@@ -6667,7 +6714,13 @@ local function HandleNamePlateAdded(unit)
 
     ToggleTargetNameplateHighlight(frame)
 
-    if config.partyPointer then BBP.PartyPointer(frame) end
+    if config.partyPointer then
+        BBP.PartyPointer(frame)
+        if frame.bbpLevelHidden ~= nil and frame.bbpLevelHidden ~= BBP.IsLevelHidden(frame) then
+            HandleNamePlateAdded(unit)
+            return
+        end
+    end
 
     -- Castbar customization
     if config.enableCastbarCustomization then BBP.CustomizeCastbar(frame, frame.unit) end
@@ -6698,7 +6751,7 @@ local function HandleNamePlateAdded(unit)
     BBP.ToggleNameplateAuras(frame)
 
     -- Hide friendly healthbar (non magic version)
-    if config.friendlyHideHealthBar then HideFriendlyHealthbar(frame) end
+    if config.friendlyHideHealthBar then HideFriendlyHealthbar(frame) else frame.bbpHideHp = nil end
 
     -- Fade out NPCs from list if enabled
     if config.fadeOutNPC then BBP.FadeOutNPCs(frame) end
@@ -7105,7 +7158,18 @@ end
 local arenaNpcRefresh = CreateFrame("Frame")
 arenaNpcRefresh:RegisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL")
 arenaNpcRefresh:RegisterEvent("UNIT_PET")
+local function RefreshPlayerPetNameplate()
+    local _, frame = BBP.GetSafeNameplate("pet")
+    if frame and frame.unit then
+        HandleNamePlateAdded(frame.unit)
+    end
+end
+
 arenaNpcRefresh:SetScript("OnEvent", function(self, event, arg1)
+    if event == "UNIT_PET" and arg1 == "player" then
+        C_Timer.After(0, RefreshPlayerPetNameplate)
+        return
+    end
     if not BBP.isInArena then return end
     if event == "CHAT_MSG_BG_SYSTEM_NEUTRAL" then
         if not arenaMatchStartMessages[arg1] then return end
@@ -7455,10 +7519,8 @@ BBP.SetNameplateBehavior = SetNameplateBehavior
 
 -- Event handler function
 local hideFriendlyCastbar
-local friendlyHideHealthBarNpc
 local function CheckIfInInstance(self, event, ...)
     hideFriendlyCastbar = BetterBlizzPlatesDB.alwaysHideFriendlyCastbar
-    friendlyHideHealthBarNpc = BetterBlizzPlatesDB.friendlyHideHealthBarNpc
     -- UpdateInstanceStatus()
     -- SetNameplateBehavior()
     if event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
@@ -7496,13 +7558,7 @@ function BBP.ToggleHideHealthbar()
     BetterBlizzPlatesDB.friendlyHideHealthBar = not BetterBlizzPlatesDB.friendlyHideHealthBar
     if BBP.friendlyHideHealthBar then
         BBP.friendlyHideHealthBar:SetChecked(BetterBlizzPlatesDB.friendlyHideHealthBar)
-        if BBP.friendlyHideHealthBar:GetChecked() then
-            BBP.friendlyHideHealthBarNpc:Enable()
-            BBP.friendlyHideHealthBarNpc:SetAlpha(1)
-        else
-            BBP.friendlyHideHealthBarNpc:Disable()
-            BBP.friendlyHideHealthBarNpc:SetAlpha(0)
-        end
+        BBP.friendlyHideHealthBarOptions:UpdateEnabled()
     end
     for _, nameplate in pairs(C_NamePlate.GetNamePlates()) do
         local frame = nameplate.UnitFrame
@@ -7567,11 +7623,10 @@ hooksecurefunc (NamePlateDriverFrame, "UpdateNamePlateOptions", function()
 end)
 
 local function HideHealthbarInPvEMagic()
-    if (BetterBlizzPlatesDB.friendlyHideHealthBar or BetterBlizzPlatesDB.friendlyHideHealthBarNpc) and not hookedGetNamePlateTypeFromUnit then
+    if BetterBlizzPlatesDB.friendlyHideHealthBar and not hookedGetNamePlateTypeFromUnit then
         -- Set the hook flag
         hookedGetNamePlateTypeFromUnit = true
 
-        local hideDungeonNPCs = BetterBlizzPlatesDB.friendlyHideHealthBarNpc and not BetterBlizzPlatesDB.friendlyHideHealthBarNpcShowInPve
 
         -- nameplateShowOnlyNameForFriendlyPlayerUnits TODO: sort out this stuff
 
@@ -7815,6 +7870,7 @@ local function TurnOnEnabledFeaturesOnLogin()
     BBP.ToggleFactionIndicator()
     BBP:RegisterTargetCastingEvents()
     BBP.ToggleHealthNumbers()
+    BBP.ToggleHideHealthbarAbove()
 end
 
 function BBP.UseOldFonts()
@@ -8280,7 +8336,9 @@ local nameplates = {}
 local timers = {}
 local temporaryNpCastTest = CreateFrame("Frame")
 
-local function GetTestCastbarText(spellName)
+local CastTest = {}
+CastTest.cycle = { "normal", "channeled", "uninterruptible" }
+function CastTest.GetTestCastbarText(spellName)
     if BetterBlizzPlatesDB.showNameplateTargetText and BetterBlizzPlatesDB.castbarTargetTextInsideBar then
         local name = GetUnitName("player")
         local class = UnitClassBase("player")
@@ -8293,52 +8351,196 @@ local function GetTestCastbarText(spellName)
     return spellName
 end
 
-local function NamePlateCastBarTestMode(frame)
+CastTest.TEST_CASTS = {
+    normal = { spell = 116, name = "Frostbolt", barType = "casting" },
+    uninterruptible = { spell = 64382, name = "Shattering Throw", icon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ability_warrior_shatteringthrow.png", barType = "uninterruptable" },
+    channeled = { spell = 47540, name = "Penance", icon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\spell_holy_penance.png", barType = "channeling" },
+}
+
+function CastTest.TestCastbarHidden(frame)
+    local db = BetterBlizzPlatesDB
+    if not (db.alwaysHideFriendlyCastbar or db.alwaysHideEnemyCastbar or BBP.hideFriendlyCastbar) or not frame.unit then return false end
+    local _, isFriend = BBP.GetUnitReaction(frame.unit)
+    local isTarget = UnitIsUnit("target", frame.unit)
+    if (db.alwaysHideFriendlyCastbar or BBP.hideFriendlyCastbar) and isFriend then
+        return not (db.alwaysHideFriendlyCastbarShowTarget and isTarget)
+    end
+    if db.alwaysHideEnemyCastbar and not isFriend then
+        return not (db.alwaysHideEnemyCastbarShowTarget and isTarget)
+    end
+    return false
+end
+
+function CastTest.ApplyTestCastIcon(frame, castBar, nonInt)
+    local db = BetterBlizzPlatesDB
+    if not db.enableCastbarCustomization then
+        castBar.Icon:Show()
+        return
+    end
+    if db.hideCastbarIcon then
+        castBar.Icon:Hide()
+        castBar.Icon:SetAlpha(0)
+    elseif db.showCastBarIconWhenNoninterruptible and nonInt then
+        castBar.BorderShield:SetDrawLayer("OVERLAY", 5)
+        castBar.Icon:Show()
+        castBar.Icon:SetDrawLayer("OVERLAY", 6)
+    elseif nonInt then
+        castBar.Icon:Hide()
+    else
+        castBar.Icon:Show()
+    end
+end
+
+function CastTest.ApplyTestCast(frame, castBar, castType)
+    local db = BetterBlizzPlatesDB
+    local info = CastTest.TEST_CASTS[castType]
+    local nonInt = castType == "uninterruptible"
+    local classicPlates = db.classicNameplates
+    local recolor = db.castBarRecolor
+    local customTexture = db.useCustomCastbarTexture
+
+    castBar.notInterruptible = nonInt
+    castBar.BorderShield:SetAlpha(nonInt and 1 or 0)
+    if classicPlates and castBar.UpdateBorders then
+        castBar.bbpTestUninterruptable = nonInt
+        castBar.UpdateBorders()
+    end
+
+    castBar.colorActive = false
+    if customTexture then
+        castBar:SetStatusBarTexture(LSM:Fetch(LSM.MediaType.STATUSBAR, nonInt and db.customCastbarNonInterruptibleTexture or db.customCastbarTexture))
+    elseif recolor or not classicPlates then
+        castBar:SetStatusBarTexture(BBP.ClassicCastbarTextures[info.barType])
+    end
+    local castBarTexture = castBar:GetStatusBarTexture()
+    local color
+    if recolor or customTexture then
+        castBarTexture:SetDesaturated(true)
+        color = nonInt and db.castBarNoninterruptibleColor or castType == "channeled" and db.castBarChanneledColor or db.castBarCastColor
+    elseif classicPlates then
+        color = BBP.ClassicCastColors[info.barType]
+    else
+        castBarTexture:SetDesaturated(false)
+        color = { 1, 1, 1 }
+    end
+    castBar.colorActive = true
+    castBar:SetStatusBarColor(unpack(color))
+
+    if castBar.bbpBackground and db.useCustomCastbarBGTexture then
+        castBar.bbpBackground:SetDesaturated(true)
+        castBar.bbpBackground:SetTexture(LSM:Fetch(LSM.MediaType.STATUSBAR, db.customCastbarBGTexture))
+        castBar.bbpBackground:SetAllPoints(castBar)
+        if nonInt and db.redBgCastColor then
+            castBar.bbpBackground:SetVertexColor(1, 0, 0, 1)
+        else
+            castBar.bbpBackground:SetVertexColor(unpack(db.castBarBackgroundColor))
+        end
+    end
+
+    castBar.Text:SetText(CastTest.GetTestCastbarText(GetSpellInfo(info.spell) or info.name))
+    castBar.Icon:SetTexture(info.icon or GetSpellTexture(info.spell))
+    CastTest.ApplyTestCastIcon(frame, castBar, nonInt)
+end
+
+function CastTest.UpdateTestTargetText(frame)
+    local db = BetterBlizzPlatesDB
+    local unit = frame.unit
+    local isFriend = unit and not UnitCanAttack("player", unit)
+    local show = db.showNameplateTargetText and not db.targetTextTestMode and not db.castbarTargetTextInsideBar and unit
+        and not (db.npTargetTextHideOnNpcs and not UnitIsPlayer(unit))
+        and ((isFriend and db.targetTextFriendly) or (not isFriend and db.targetTextEnemy))
+    if not show then
+        if frame.dummyNameText then
+            frame.dummyNameText:Hide()
+        end
+        return
+    end
+    if not frame.dummyNameText then
+        frame.dummyNameText = frame.healthBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        frame.dummyNameText:SetJustifyH("CENTER")
+        frame.dummyNameText:SetIgnoreParentScale(true)
+        local name = GetUnitName("player")
+        local color = BBP.GetClassColor(UnitClassBase("player"))
+        frame.dummyNameText:SetText(color and color:WrapTextInColorCode(name) or name)
+        frame.dummyNameText:SetTextColor(1, 1, 1)
+        table.insert(ClickStackPreviews, frame.dummyNameText)
+    end
+    local anchor, relativeAnchor, xPos, yPos, textSize
+    if isFriend then
+        anchor = db.targetTextFriendlyAnchor or "TOP"
+        relativeAnchor = db.targetTextFriendlyRelativeAnchor or anchor
+        xPos = db.npTargetTextFriendlyXPos or 0
+        yPos = (db.npTargetTextFriendlyYPos or 0) - 1
+        textSize = db.npTargetTextFriendlySize or db.npTargetTextSize or 12
+    else
+        anchor = db.targetTextAnchor or "TOP"
+        relativeAnchor = db.targetTextRelativeAnchor or anchor
+        xPos = db.npTargetTextXPos or 0
+        yPos = (db.npTargetTextYPos or 0) - 1
+        textSize = db.npTargetTextSize or 12
+    end
+    local onCastbar = not db.targetTextStatic and (relativeAnchor == "BOTTOMLEFT" or relativeAnchor == "BOTTOM" or relativeAnchor == "BOTTOMRIGHT")
+        and not frame.hideCastInfo
+    frame.dummyNameText:SetParent(onCastbar and frame.castBar or (frame.bbpOverlay or frame.healthBar))
+    frame.dummyNameText:ClearAllPoints()
+    frame.dummyNameText:SetPoint(anchor, onCastbar and frame.castBar or frame.HealthBarsContainer, relativeAnchor, xPos, yPos)
+    BBP.SetNameFontBasedOnOption(frame.dummyNameText, textSize)
+    frame.dummyNameText:Show()
+end
+
+function CastTest.UpdateTestCastTimer(frame, remaining)
+    if not BetterBlizzPlatesDB.showNameplateCastbarTimer or frame.hideCastInfo or not frame.healthBar:IsShown() then
+        if frame.dummyTimer then
+            frame.dummyTimer:Hide()
+        end
+        return
+    end
+    if not frame.dummyTimer then
+        frame.dummyTimerFrame = frame.dummyTimerFrame or CreateFrame("Frame", nil, frame.castBar)
+        frame.dummyTimer = frame.dummyTimerFrame:CreateFontString(nil, "BACKGROUND", "GameFontNormalSmall")
+        frame.dummyTimer:SetPoint("LEFT", frame.castBar, "RIGHT", 5, 0)
+        local npTextSize = BetterBlizzPlatesDB.npCastTimerSize or BetterBlizzPlatesDB.npTargetTextSize
+        BBP.SetFontBasedOnOption(frame.dummyTimer, npTextSize or 12, "OUTLINE, SLUG")
+        frame.dummyTimer:SetTextColor(1, 1, 1)
+        table.insert(ClickStackPreviews, frame.dummyTimer)
+    end
+    frame.dummyTimer:SetText(string.format("%.1f", remaining))
+    frame.dummyTimer:Show()
+end
+
+function CastTest.NamePlateCastBarTestMode(frame)
     local castBar = frame.castBar
     if castBar then
-        if BetterBlizzPlatesDB.alwaysHideFriendlyCastbar and (frame.unit and isFriend(frame.unit)) then
+        if CastTest.TestCastbarHidden(frame) then
             return
         end
         castBar:Show()
         castBar:SetAlpha(1)
 
+        local db = BetterBlizzPlatesDB
         local minValue, maxValue = 0, 100
         local duration = 2 -- in seconds
         local stepsPerSecond = 50 -- adjust for smoothness
         local totalSteps = duration * stepsPerSecond
         local stepValue = (maxValue - minValue) / totalSteps
-        local currentValue = maxValue -- Start at 100% for channeled cast
-        local uninterruptibleChance = 0.25 -- 25% chance of being uninterruptible
-        local channeledChance = 0.25 -- 25% chance of being channeled
-        local isChanneled = false -- Flag to indicate channeled cast
-        local classic = BetterBlizzPlatesDB.classicNameplates
-        local customCastbar = BetterBlizzPlatesDB.enableCastbarCustomization
+        local currentValue = maxValue
+        local isChanneled = false
+
+        if db.enableCastbarCustomization and db.hideNameDuringCast then
+            frame.castHiddenName = true
+            frame.name:SetText("")
+            if frame.specNameText then
+                frame.specNameText:SetText("")
+            end
+        end
 
         castBar:SetMinMaxValues(minValue, maxValue)
         castBar:SetValue(currentValue)
 
-        local castType = "normal" -- Initialize as normal cast
-
         if not castBar.tickTimer then
             castBar.tickTimer = C_Timer.NewTicker(1 / stepsPerSecond, function()
-
-                local castBarCastColor = BetterBlizzPlatesDB.castBarCastColor
-                local castBarNonInterruptibleColor = BetterBlizzPlatesDB.castBarNoninterruptibleColor
-                local castBarChanneledColor = BetterBlizzPlatesDB.castBarChanneledColor
-                local showCastBarIconWhenNoninterruptible = BetterBlizzPlatesDB.showCastBarIconWhenNoninterruptible
+                local customCastbar = BetterBlizzPlatesDB.enableCastbarCustomization
                 local castBarIconScale = BetterBlizzPlatesDB.castBarIconScale
-                local additionalShieldSizeRatio = 1.3
-                local borderShieldSize = showCastBarIconWhenNoninterruptible and (castBarIconScale * additionalShieldSizeRatio) or castBarIconScale
-
-                local textureName = BetterBlizzPlatesDB.customCastbarTexture
-                local texturePath = LSM:Fetch(LSM.MediaType.STATUSBAR, textureName)
-                local nonInterruptibleTextureName = BetterBlizzPlatesDB.customCastbarNonInterruptibleTexture
-                local nonInterruptibleTexturePath = LSM:Fetch(LSM.MediaType.STATUSBAR, nonInterruptibleTextureName)
-
-                local useCustomCastbarTexture = BetterBlizzPlatesDB.useCustomCastbarTexture
-                local castBarRecolor = BetterBlizzPlatesDB.castBarRecolor
-                local castBarTimer = BetterBlizzPlatesDB.showNameplateCastbarTimer
-                local targetText = BetterBlizzPlatesDB.showNameplateTargetText
 
                 if frame.castBarIconFrame then
                     if customCastbar and BetterBlizzPlatesDB.hideCastbarIcon then
@@ -8352,252 +8554,46 @@ local function NamePlateCastBarTestMode(frame)
                 if frame.castBarIconFrame then
                     frame.castBarIconFrame:SetScale(castBarIconScale)
                     castBar.BorderShield:SetParent(frame.castBarIconFrame)
-                    frame.castBarIconFrame:SetScale(castBarIconScale)
-                end
-                --castBar.BorderShield:SetScale(borderShieldSize)
-
-                -- if not BetterBlizzPlatesDB.useCustomCastbarBGTexture or not BetterBlizzPlatesDB.useCustomCastbarTexture then
-                --     frame.castBar.Background:SetDesaturated(false)
-                --     frame.castBar.Background:SetVertexColor(1,1,1,1)
-                --     frame.castBar.Background:SetAtlas("UI-CastingBar-Background")
-                -- end
-
-                if castBarTimer then
-                    if not frame.dummyTimer then
-                        frame.dummyTimer = frame.healthBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-                        frame.dummyTimer:SetPoint("LEFT", frame.castBar, "RIGHT", 5, 0)
-                        frame.dummyTimer:SetTextColor(1, 1, 1)
-                        frame.dummyTimer:SetText("1.5")
-                    end
-                    table.insert(ClickStackPreviews, frame.dummyTimer)
-                    local npTextSize = BetterBlizzPlatesDB.npCastTimerSize or BetterBlizzPlatesDB.npTargetTextSize
-                    BBP.SetFontBasedOnOption(frame.dummyTimer, npTextSize or 12, "OUTLINE")
-                    frame.dummyTimer:Show()
-                else
-                    if frame.dummyTimer then
-                        frame.dummyTimer:Hide()
-                    end
-                end
-
-                if targetText and not BetterBlizzPlatesDB.targetTextTestMode and not BetterBlizzPlatesDB.castbarTargetTextInsideBar then
-                    if not frame.dummyNameText then
-                        frame.dummyNameText = frame.healthBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-                        frame.dummyNameText:SetJustifyH("CENTER")
-
-                        local class = UnitClassBase("player")
-                        local color = GetClassColor(class)
-
-                        if color then
-                            frame.dummyNameText:SetText(GetUnitName("player"))
-                            frame.dummyNameText:SetTextColor(color.r, color.g, color.b)
-                        else
-                            frame.dummyNameText:SetTextColor(1, 1, 1)
-                        end
-                    end
-                    table.insert(ClickStackPreviews, frame.dummyNameText)
-
-                    -- Cast target dummy (anchored to castbar)
-                    frame.dummyNameText:ClearAllPoints()
-                    local isFriend = frame.unit and not UnitCanAttack("player", frame.unit)
-                    local anchor, relativeAnchor, xPos, yPos, textSize
-                    if isFriend then
-                        anchor = BetterBlizzPlatesDB.targetTextFriendlyAnchor or "TOP"
-                        relativeAnchor = BetterBlizzPlatesDB.targetTextFriendlyRelativeAnchor or anchor
-                        xPos = BetterBlizzPlatesDB.npTargetTextFriendlyXPos or 0
-                        yPos = BetterBlizzPlatesDB.npTargetTextFriendlyYPos or 0
-                        textSize = BetterBlizzPlatesDB.npTargetTextFriendlySize or BetterBlizzPlatesDB.npTargetTextSize or 12
-                    else
-                        anchor = BetterBlizzPlatesDB.targetTextAnchor or "TOP"
-                        relativeAnchor = BetterBlizzPlatesDB.targetTextRelativeAnchor or anchor
-                        xPos = BetterBlizzPlatesDB.npTargetTextXPos or 0
-                        yPos = BetterBlizzPlatesDB.npTargetTextYPos or 0
-                        textSize = BetterBlizzPlatesDB.npTargetTextSize or 12
-                    end
-                    local bottomAnchors = { BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
-                    local anchorTo = (not BetterBlizzPlatesDB.targetTextStatic and bottomAnchors[relativeAnchor]) and frame.castBar or frame.healthBar
-                    frame.dummyNameText:SetPoint(anchor, anchorTo, relativeAnchor, xPos, yPos)
-                    BBP.SetNameFontBasedOnOption(frame.dummyNameText, textSize)
-                    frame.dummyNameText:Show()
-                else
-                    if frame.dummyNameText then
-                        frame.dummyNameText:Hide()
-                    end
                 end
 
                 if isChanneled then
                     currentValue = currentValue - stepValue
-                    -- Check if the cast has reached the end
                     if currentValue <= minValue then
                         isChanneled = false
-                        castBar.colorActive = false
-                        castBar.BorderShield:SetAlpha(0)
-                        if useCustomCastbarTexture then
-                            castBar:SetStatusBarTexture(texturePath)
-                        else
-                            if not classic then
-                                castBar:SetStatusBarTexture("ui-castingbar-filling-standard")
-                                local castBarTexture = castBar:GetStatusBarTexture()
-                                castBarTexture:SetDesaturated(false)
-                                castBar:SetStatusBarColor(1,1,1,1)
-                            else
-                                castBar:SetStatusBarColor(1,0.7,0)
-                            end
-                        end
-                        if classic and castBar.UpdateBorders then
-                            castBar.bbpTestUninterruptable = false
-                            castBar.UpdateBorders()
-                        end
-                        castBar.Text:SetText(GetTestCastbarText(C_Spell.GetSpellName(116) or "Frostbolt"))
-                        if customCastbar and BetterBlizzPlatesDB.hideCastbarIcon then
-                            castBar.Icon:Hide()
-                        else
-                            castBar.Icon:Show()
-                        end
-                        castBar.Icon:SetTexture(GetSpellTexture(116))
-                        if useCustomCastbarTexture or castBarRecolor then
-                            castBar.colorActive = true
-                            local castBarTexture = castBar:GetStatusBarTexture()
-                            castBarTexture:SetDesaturated(true)
-                            castBar:SetStatusBarColor(unpack(castBarCastColor))
-                        end
+                        CastTest.ApplyTestCast(frame, castBar, "normal")
                     end
                 else
                     currentValue = currentValue + stepValue
-                    -- Check if the cast is completed
                     if currentValue >= maxValue then
-                        -- Reset current value
                         currentValue = minValue
-                        castBar.colorActive = false
-                        -- Determine if the cast type should change
-                        if math.random() <= uninterruptibleChance then
-                            castType = "uninterruptible"
-                        elseif math.random() <= channeledChance then
-                            castType = "channeled"
+                        castBar.bbpTestCycle = (castBar.bbpTestCycle or 0) % #CastTest.cycle + 1
+                        local castType = CastTest.cycle[castBar.bbpTestCycle]
+                        if castType == "channeled" then
                             isChanneled = true
                             currentValue = maxValue
-                        else
-                            castType = "normal"
                         end
-
-                        if castType == "uninterruptible" then
-                            castBar.BorderShield:SetAlpha(1)
-                            if useCustomCastbarTexture then
-                                castBar:SetStatusBarTexture(nonInterruptibleTexturePath)
-                            else
-                                if not classic then
-                                    castBar:SetStatusBarTexture("ui-castingbar-uninterruptable")
-                                    local castBarTexture = castBar:GetStatusBarTexture()
-                                    castBarTexture:SetDesaturated(false)
-                                    --castBar.colorActive = true
-                                    castBar:SetStatusBarColor(0.6,0.6,0.6,1)
-                                end
-                            end
-                            if classic and castBar.UpdateBorders then
-                                castBar.bbpTestUninterruptable = true
-                                castBar.UpdateBorders()
-                            end
-                            castBar.Text:SetText(GetTestCastbarText(C_Spell.GetSpellName(64382) or "Shattering Throw"))
-                            if showCastBarIconWhenNoninterruptible then
-                                castBar.Icon:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\ability_warrior_shatteringthrow")
-                                if not classic then
-                                    castBar.BorderShield:SetDrawLayer("OVERLAY", 1)
-                                    castBar.BorderShield:SetAlpha(1)
-                                    castBar.BorderShield:Show()
-                                    castBar.Icon:SetDrawLayer("OVERLAY", 7)
-                                    local iconAnchor = frame.castBarIconFrame or castBar.Icon
-                                    castBar.BorderShield:SetPoint("CENTER", iconAnchor, "CENTER", 0, -1)
-                                end
-                            else
-                                castBar.Icon:Hide()
-                            end
-                            if useCustomCastbarTexture or castBarRecolor then
-                                castBar.colorActive = true
-                                local castBarTexture = castBar:GetStatusBarTexture()
-                                castBarTexture:SetDesaturated(true)
-                                castBar:SetStatusBarColor(unpack(castBarNonInterruptibleColor))
-                            end
-                        elseif castType == "channeled" then
-                            castBar.BorderShield:SetAlpha(0)
-                            if useCustomCastbarTexture then
-                                castBar:SetStatusBarTexture(texturePath)
-                            else
-                                if classic then
-                                    castBar.colorActive = true
-                                    castBar:SetStatusBarColor(0,1,0,1)
-                                else
-                                    castBar:SetStatusBarTexture("ui-castingbar-filling-channel")
-                                    local castBarTexture = castBar:GetStatusBarTexture()
-                                    castBarTexture:SetDesaturated(false)
-                                    castBar:SetStatusBarColor(1,1,1,1)
-                                end
-                            end
-                            if classic and castBar.UpdateBorders then
-                                castBar.bbpTestUninterruptable = false
-                                castBar.UpdateBorders()
-                            end
-                            castBar.Text:SetText(GetTestCastbarText(C_Spell.GetSpellName(47540) or "Penance"))
-                            if customCastbar and BetterBlizzPlatesDB.hideCastbarIcon then
-                                castBar.Icon:Hide()
-                            else
-                                castBar.Icon:Show()
-                            end
-                            castBar.Icon:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\spell_holy_penance")
-                            if useCustomCastbarTexture or castBarRecolor then
-                                castBar.colorActive = true
-                                local castBarTexture = castBar:GetStatusBarTexture()
-                                castBarTexture:SetDesaturated(true)
-                                castBar:SetStatusBarColor(unpack(castBarChanneledColor))
-                            end
-                        else
-                            castBar.BorderShield:SetAlpha(0)
-                            if useCustomCastbarTexture then
-                                castBar:SetStatusBarTexture(texturePath)
-                            else
-                                if not classic then
-                                    castBar:SetStatusBarTexture("ui-castingbar-filling-standard")
-                                    local castBarTexture = castBar:GetStatusBarTexture()
-                                    castBarTexture:SetDesaturated(false)
-                                    castBar:SetStatusBarColor(1,1,1,1)
-                                else
-                                    castBar:SetStatusBarColor(1,0.7,0)
-                                end
-                            end
-                            if classic and castBar.UpdateBorders then
-                                castBar.bbpTestUninterruptable = false
-                                castBar.UpdateBorders()
-                            end
-                            castBar.Text:SetText(GetTestCastbarText(C_Spell.GetSpellName(116) or "Frostbolt"))
-                            if customCastbar and BetterBlizzPlatesDB.hideCastbarIcon then
-                                castBar.Icon:Hide()
-                            else
-                                castBar.Icon:Show()
-                            end
-                            castBar.Icon:SetTexture(GetSpellTexture(116))
-                            if useCustomCastbarTexture or castBarRecolor then
-                                castBar.colorActive = true
-                                local castBarTexture = castBar:GetStatusBarTexture()
-                                castBarTexture:SetDesaturated(true)
-                                castBar:SetStatusBarColor(unpack(castBarCastColor))
-                            end
-                        end
+                        CastTest.ApplyTestCast(frame, castBar, castType)
                     end
                 end
+                castBar:SetMinMaxValues(minValue, maxValue)
                 castBar:SetValue(currentValue)
+                if customCastbar and BetterBlizzPlatesDB.hideCastbarText then
+                    castBar.Text:SetAlpha(0)
+                end
+                CastTest.UpdateTestTargetText(frame)
+                local left = isChanneled and (currentValue - minValue) or (maxValue - currentValue)
+                CastTest.UpdateTestCastTimer(frame, duration * left / (maxValue - minValue))
 
-                if BetterBlizzPlatesDB.enableCastbarCustomization and not BetterBlizzPlatesDB.useCustomCastbarBGTexture and BetterBlizzPlatesDB.castBarPixelBorder then
+                if customCastbar and not BetterBlizzPlatesDB.useCustomCastbarBGTexture and BetterBlizzPlatesDB.castBarPixelBorder then
                     local sbt = castBar:GetStatusBarTexture()
                     if sbt then
                         sbt:SetTexCoord(0.05, 0.95, 0.05, 0.95)
                     end
                     if castBar.bbpBackground then
-                        local tex = castBar.bbpBackground
-                        if tex then
-                            castBar.bbpBackground:SetTexCoord(0.05, 0.95, 0.05, 0.95)
-                        end
+                        castBar.bbpBackground:SetTexCoord(0.05, 0.95, 0.05, 0.95)
                     end
                 end
             end)
-            -- Store the timer object
             table.insert(timers, castBar.tickTimer)
         end
     end
@@ -8608,7 +8604,7 @@ local function OnEvent(self, event, unit)
     if namePlateFrame then
         local frame = namePlateFrame.UnitFrame
         if frame then
-            NamePlateCastBarTestMode(frame)
+            CastTest.NamePlateCastBarTestMode(frame)
             -- Add this nameplate to the tracking table
             table.insert(nameplates, namePlateFrame)
         end
@@ -8627,7 +8623,7 @@ function BBP.nameplateCastBarTestMode()
 
     for _, nameplate in ipairs(nameplates) do
         local frame = nameplate.UnitFrame
-        NamePlateCastBarTestMode(frame)
+        CastTest.NamePlateCastBarTestMode(frame)
     end
 end
 
@@ -8659,6 +8655,10 @@ function BBP.cancelTimers()
             if frame.dummyNameText then
                 frame.dummyNameText:SetText("")
                 frame.dummyNameText = nil
+            end
+            if frame.castHiddenName then
+                frame.castHiddenName = nil
+                CompactUnitFrame_UpdateName(frame)
             end
         end
     end

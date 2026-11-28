@@ -38,7 +38,7 @@ local function ApplyPRDBarMask(bar, container)
         bar.bbpPRDMask = bar:CreateMaskTexture()
     end
     local mask = bar.bbpPRDMask
-    mask:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\foreverNpMask.tga")
+    mask:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\masks\\foreverNpMask.png")
     mask:ClearAllPoints()
     mask:SetPoint("TOPLEFT", container, "TOPLEFT", -0.5, 1)
     mask:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", 0.5, -1)

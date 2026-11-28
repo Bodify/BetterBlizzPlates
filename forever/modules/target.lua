@@ -62,9 +62,55 @@ local function GetMirroredOffsets(anchorPoint, mirrorAnchor, xPos, yPos)
     return (from.h ~= to.h) and -xPos or xPos, (from.v ~= to.v) and -yPos or yPos
 end
 
-local function GetTargetIndicatorAnchor(frame, anchorPoint)
-    if frame.BetterBlizzPlates.config.targetIndicatorAnchorToName and frame.name then
-        return frame.name
+local NAME_PAD = 4
+
+local function GetNamePad(anchorPoint)
+    local axis = anchorAxis[anchorPoint]
+    return axis and axis.h * NAME_PAD or 0
+end
+
+local function GetPlateOverlay(frame)
+    if not frame.bbpPlateOverlay then
+        frame.bbpPlateOverlay = CreateFrame("Frame", nil, frame)
+        frame.bbpPlateOverlay:SetFrameStrata("DIALOG")
+        frame.bbpPlateOverlay:SetFrameLevel(9000)
+    end
+    return frame.bbpPlateOverlay
+end
+
+local function UpdateNameTextBox(frame)
+    local name, box = frame.name, frame.bbpNameTextBox
+    local justify = name:GetJustifyH()
+    local ignoreParent = name:IsIgnoringParentScale()
+    box:SetFont(name:GetFont())
+    box:SetIgnoreParentScale(not ignoreParent)
+    box:SetScale(name:GetScale())
+    box:SetIgnoreParentScale(ignoreParent)
+    box:SetText(name:GetText())
+    box:ClearAllPoints()
+    box:SetPoint(justify, name, justify)
+end
+
+local function GetNameTextBox(frame)
+    if not frame.bbpNameTextBox then
+        local box = GetPlateOverlay(frame):CreateFontString(nil, "OVERLAY")
+        box:SetAlpha(0)
+        frame.bbpNameTextBox = box
+        hooksecurefunc(frame.name, "SetText", function(_, text)
+            box:SetText(text)
+        end)
+    end
+    UpdateNameTextBox(frame)
+    return frame.bbpNameTextBox
+end
+
+local function UsesNameAnchor(frame, config)
+    return (frame.name and (config.targetIndicatorAnchorToName or frame.bbpHideHp or frame:IsShowOnlyName())) and true or false
+end
+
+local function GetTargetIndicatorAnchor(frame, anchorPoint, onName)
+    if onName then
+        return GetNameTextBox(frame)
     end
     if rightSideAnchors[anchorPoint] then
         return BBP.GetLevelRowAnchor(frame)
@@ -193,7 +239,7 @@ function BBP.ApplyIndicatorBarTexture(frame)
     local texture, source = BBP.GetIndicatorBarTexture(frame)
     local mask = frame.HealthBarsContainer and frame.HealthBarsContainer.healthBar and frame.HealthBarsContainer.healthBar.MaskTexture
     if texture then
-        if mask then
+        if mask and not BetterBlizzPlatesDB.classicRetailNameplates then
             frame.bbpMaskForceShow = true
             mask:Show()
         end
@@ -205,6 +251,31 @@ function BBP.ApplyIndicatorBarTexture(frame)
     BBP.UpdateHealerBarOverlay(frame, source)
 end
 
+local function ShowsOnReaction(info, config)
+    if info.isFriend then return config.targetIndicatorShowFriendly end
+    return config.targetIndicatorShowEnemy
+end
+
+function BBP.PlaceTargetIndicator(frame)
+    local config = frame.BetterBlizzPlates.config
+    local indicator = frame.targetIndicator
+    local onName = UsesNameAnchor(frame, config)
+    if indicator.bbpOnName == onName then
+        if onName then UpdateNameTextBox(frame) end
+        return
+    end
+    indicator.bbpOnName = onName
+    indicator:ClearAllPoints()
+    indicator:SetPoint("CENTER", GetTargetIndicatorAnchor(frame, config.targetIndicatorAnchor, onName), config.targetIndicatorAnchor, config.targetIndicatorXPos + (onName and GetNamePad(config.targetIndicatorAnchor) or 0), config.targetIndicatorYPos)
+    local mirror = frame.targetIndicatorMirror
+    if config.targetIndicatorDouble and mirror then
+        local mirrorAnchor = mirroredAnchors[config.targetIndicatorAnchor] or config.targetIndicatorAnchor
+        local mirrorXPos, mirrorYPos = GetMirroredOffsets(config.targetIndicatorAnchor, mirrorAnchor, config.targetIndicatorXPos, config.targetIndicatorYPos)
+        mirror:ClearAllPoints()
+        mirror:SetPoint("CENTER", GetTargetIndicatorAnchor(frame, mirrorAnchor, onName), mirrorAnchor, mirrorXPos + (onName and GetNamePad(mirrorAnchor) or 0), mirrorYPos)
+    end
+end
+
 -- Target Indicator
 function BBP.TargetIndicator(frame)
     --if not frame or not frame.unit then return end
@@ -213,7 +284,7 @@ function BBP.TargetIndicator(frame)
 
     -- Initialize
     if not frame.targetIndicator then
-        frame.targetIndicator = frame.bbpOverlay:CreateTexture(nil, "OVERLAY", nil, -1)
+        frame.targetIndicator = GetPlateOverlay(frame):CreateTexture(nil, "OVERLAY", nil, -1)
         frame.targetIndicator:Hide()
         frame.targetIndicator:SetDrawLayer("OVERLAY", 7)
         frame.targetIndicator:SetVertexColor(1,1,1)
@@ -227,6 +298,8 @@ function BBP.TargetIndicator(frame)
         config.targetIndicatorScale = BetterBlizzPlatesDB.targetIndicatorScale
 
         config.targetIndicatorHideIcon = BetterBlizzPlatesDB.targetIndicatorHideIcon
+        config.targetIndicatorShowEnemy = BetterBlizzPlatesDB.targetIndicatorShowEnemy
+        config.targetIndicatorShowFriendly = BetterBlizzPlatesDB.targetIndicatorShowFriendly
         config.targetIndicatorColorNameplate = BetterBlizzPlatesDB.targetIndicatorColorNameplate
         config.targetIndicatorColorName = BetterBlizzPlatesDB.targetIndicatorColorName
         config.targetIndicatorDouble = BetterBlizzPlatesDB.targetIndicatorDouble
@@ -243,14 +316,13 @@ function BBP.TargetIndicator(frame)
 
         ApplyTargetIndicatorTexture(frame.targetIndicator, config.targetIndicatorIcon)
         ApplyTargetIndicatorColor(frame.targetIndicator, config)
-        frame.targetIndicator:ClearAllPoints()
-        frame.targetIndicator:SetPoint("CENTER", GetTargetIndicatorAnchor(frame, config.targetIndicatorAnchor), config.targetIndicatorAnchor, config.targetIndicatorXPos, config.targetIndicatorYPos)
+        frame.targetIndicator.bbpOnName = nil
         frame.targetIndicator:SetScale( config.targetIndicatorScale)
         frame.targetIndicator:SetRotation(config.targetIndicatorRotation)
 
         if config.targetIndicatorDouble then
             if not frame.targetIndicatorMirror then
-                frame.targetIndicatorMirror = frame.bbpOverlay:CreateTexture(nil, "OVERLAY", nil, -1)
+                frame.targetIndicatorMirror = GetPlateOverlay(frame):CreateTexture(nil, "OVERLAY", nil, -1)
                 frame.targetIndicatorMirror:Hide()
                 frame.targetIndicatorMirror:SetDrawLayer("OVERLAY", 7)
                 frame.targetIndicatorMirror:SetVertexColor(1,1,1)
@@ -258,9 +330,6 @@ function BBP.TargetIndicator(frame)
             local mirrorAnchor = mirroredAnchors[config.targetIndicatorAnchor] or config.targetIndicatorAnchor
             ApplyTargetIndicatorTexture(frame.targetIndicatorMirror, config.targetIndicatorIcon)
             ApplyTargetIndicatorColor(frame.targetIndicatorMirror, config)
-            frame.targetIndicatorMirror:ClearAllPoints()
-            local mirrorXPos, mirrorYPos = GetMirroredOffsets(config.targetIndicatorAnchor, mirrorAnchor, config.targetIndicatorXPos, config.targetIndicatorYPos)
-            frame.targetIndicatorMirror:SetPoint("CENTER", GetTargetIndicatorAnchor(frame, mirrorAnchor), mirrorAnchor, mirrorXPos, mirrorYPos)
             frame.targetIndicatorMirror:SetScale(config.targetIndicatorScale)
             frame.targetIndicatorMirror:SetRotation(GetRotationForAnchor(mirrorAnchor) + config.targetIndicatorIcon.rotation)
         elseif frame.targetIndicatorMirror then
@@ -269,6 +338,7 @@ function BBP.TargetIndicator(frame)
 
         config.targetIndicatorInitialized = true
     end
+    BBP.PlaceTargetIndicator(frame)
 
     if info and info.isSelf then
         BBP.ApplyCustomTextureToNameplate(frame)
@@ -283,11 +353,10 @@ function BBP.TargetIndicator(frame)
 
     -- Show or hide Target Indicator
     if UnitIsUnit(frame.unit, "target") then
-        if not config.targetIndicatorHideIcon then
-            frame.targetIndicator:Show()
-            if config.targetIndicatorDouble and frame.targetIndicatorMirror then
-                frame.targetIndicatorMirror:Show()
-            end
+        local showIcon = not config.targetIndicatorHideIcon and not frame.isMurloc and ShowsOnReaction(info, config)
+        frame.targetIndicator:SetShown(showIcon)
+        if config.targetIndicatorDouble and frame.targetIndicatorMirror then
+            frame.targetIndicatorMirror:SetShown(showIcon)
         end
         if config.targetIndicatorChangeTexture then
             BBP.ApplyIndicatorBarTexture(frame)
@@ -801,13 +870,7 @@ PlayerTargetChanged:SetScript("OnEvent", function(self, event)
                 end
             end
 
-            if db.classicRetailNameplates and frame.HealthBarsContainer.newBorder then
-                if config.changeNameplateBorderColor then
-                    BBP.ColorNameplateBorder(frame)
-                else
-                    frame.HealthBarsContainer:SetBorderColor(0, 0, 0, 1)
-                end
-            end
+            BBP.ColorPreMidnightBorder(frame)
 
             local selectedBorder = frame.HealthBarsContainer and frame.HealthBarsContainer.healthBar and frame.HealthBarsContainer.healthBar.selectedBorder
             if selectedBorder and not db.classicRetailNameplates and not config.classicNameplates then
@@ -817,14 +880,8 @@ PlayerTargetChanged:SetScript("OnEvent", function(self, event)
                 end
             end
 
-            if db.friendlyHideHealthBar then
-                local showOnTarget = db.friendlyHideHealthBarShowTarget
-                if showOnTarget and (info.isPlayer and info.isFriend) then
-                    BBP.SetHealthBarHidden(frame, true)
-                    frame.selectionHighlight:SetAlpha(0)
-                    BBP.UpdateHiddenBarName(frame)
-                    if frame.nameHooked then BBP.RepositionName(frame) end
-                end
+            if db.friendlyHideHealthBar and not db.friendlyHideHealthBarOnTarget then
+                BBP.HideFriendlyHealthbar(frame)
             end
 
             if config.targetIndicator then
@@ -856,13 +913,8 @@ PlayerTargetChanged:SetScript("OnEvent", function(self, event)
                 end
             end
 
-            if db.friendlyHideHealthBar then
-                if showOnTarget and (info.isPlayer and info.isFriend) then
-                    BBP.SetHealthBarHidden(frame, true)
-                    frame.selectionHighlight:SetAlpha(0)
-                    BBP.UpdateHiddenBarName(frame)
-                    if frame.nameHooked then BBP.RepositionName(frame) end
-                end
+            if db.friendlyHideHealthBar and not db.friendlyHideHealthBarOnTarget then
+                BBP.HideFriendlyHealthbar(frame)
             end
 
             if config.petIndicatorHideSecondaryPets then
@@ -936,13 +988,7 @@ PlayerTargetChanged:SetScript("OnEvent", function(self, event)
             end
         end
 
-        if db.classicRetailNameplates and frame.HealthBarsContainer.newBorder then
-            if config.changeNameplateBorderColor then
-                BBP.ColorNameplateBorder(frame)
-            else
-                frame.HealthBarsContainer:SetBorderColor(1, 1, 1, 1)
-            end
-        end
+        BBP.ColorPreMidnightBorder(frame)
 
         local selectedBorder = frame.HealthBarsContainer and frame.HealthBarsContainer.healthBar and frame.HealthBarsContainer.healthBar.selectedBorder
         if selectedBorder and not db.classicRetailNameplates and not config.classicNameplates then
@@ -973,8 +1019,9 @@ PlayerTargetChanged:SetScript("OnEvent", function(self, event)
                 local alwaysHideFriendlyCastbarShowTarget = db.alwaysHideFriendlyCastbarShowTarget
                 local alwaysHideEnemyCastbarShowTarget = db.alwaysHideEnemyCastbarShowTarget
                 if (alwaysHideFriendlyCastbarShowTarget and isFriend) or (alwaysHideEnemyCastbarShowTarget and not isFriend) then
-                    if UnitCastingInfo("target") or UnitChannelInfo("target") then
-                        frame.castBar:Show()
+                    local castBar = frame.castBar
+                    if castBar.casting or castBar.channeling or castBar.reverseChanneling then
+                        castBar:Show()
                     end
                 end
             end
@@ -985,14 +1032,8 @@ PlayerTargetChanged:SetScript("OnEvent", function(self, event)
         if config.hideNPC then BBP.HideNPCs(frame, targetNameplate) end
         if config.partyPointer then BBP.PartyPointer(frame) end
 
-        if db.friendlyHideHealthBar then
-            local showOnTarget = db.friendlyHideHealthBarShowTarget
-            if showOnTarget and (info.isPlayer and info.isFriend) then
-                BBP.SetHealthBarHidden(frame, false)
-                frame.selectionHighlight:SetAlpha(config.hideTargetHighlight and 0 or 0.22)
-                BBP.UpdateHiddenBarName(frame)
-                if frame.nameHooked then BBP.RepositionName(frame) end
-            end
+        if db.friendlyHideHealthBar and not db.friendlyHideHealthBarOnTarget then
+            BBP.HideFriendlyHealthbar(frame)
         end
 
         if (config.classIndicator and (config.classIndicatorHighlight or config.classIndicatorHighlightColor)) then BBP.ClassIndicatorTargetHighlight(frame) end
@@ -1045,17 +1086,7 @@ PlayerFocusChanged:SetScript("OnEvent", function(self, event)
             end
         end
 
-        if db.classicRetailNameplates and frame.HealthBarsContainer.newBorder then
-            if config.changeNameplateBorderColor then
-                BBP.ColorNameplateBorder(frame)
-            else
-                if frame.unit and UnitIsUnit(frame.unit, "target") then
-                    frame.HealthBarsContainer:SetBorderColor(1, 1, 1, 1)
-                else
-                    frame.HealthBarsContainer:SetBorderColor(0, 0, 0, 1)
-                end
-            end
-        end
+        BBP.ColorPreMidnightBorder(frame)
 
         local selectedBorder = frame.HealthBarsContainer and frame.HealthBarsContainer.healthBar and frame.HealthBarsContainer.healthBar.selectedBorder
         if selectedBorder and not db.classicRetailNameplates and not config.classicNameplates then
@@ -1096,17 +1127,7 @@ PlayerFocusChanged:SetScript("OnEvent", function(self, event)
             end
         end
 
-        if db.classicRetailNameplates and frame.HealthBarsContainer.newBorder then
-            if config.changeNameplateBorderColor then
-                BBP.ColorNameplateBorder(frame)
-            else
-                if UnitIsUnit(frame.unit, "target") then
-                    frame.HealthBarsContainer:SetBorderColor(1, 1, 1, 1)
-                else
-                    frame.HealthBarsContainer:SetBorderColor(0, 0, 0, 1)
-                end
-            end
-        end
+        BBP.ColorPreMidnightBorder(frame)
 
         local selectedBorder = frame.HealthBarsContainer and frame.HealthBarsContainer.healthBar and frame.HealthBarsContainer.healthBar.selectedBorder
         if selectedBorder and not db.classicRetailNameplates and not config.classicNameplates then

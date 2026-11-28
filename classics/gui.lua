@@ -16,9 +16,9 @@ local fontSmall, fontMedium, fontLarge
 
 if useCustomFonts then
     -- Use custom addon fonts for Latin and Cyrillic languages
-    fontSmall = "Interface\\AddOns\\BetterBlizzPlates\\media\\arialn.ttf"
-    fontMedium = "Interface\\AddOns\\BetterBlizzPlates\\media\\arialn.ttf"
-    fontLarge = "Interface\\AddOns\\BetterBlizzPlates\\media\\Expressway_Free.ttf"
+    fontSmall = "Interface\\AddOns\\BetterBlizzPlates\\media\\fonts\\arialn.ttf"
+    fontMedium = "Interface\\AddOns\\BetterBlizzPlates\\media\\fonts\\arialn.ttf"
+    fontLarge = "Interface\\AddOns\\BetterBlizzPlates\\media\\fonts\\Expressway_Free.ttf"
 else
     -- Get game's default font path which already supports the current locale
     local gameFont = GameFontNormal:GetFont()
@@ -165,21 +165,21 @@ local pixelsOnFirstBox = -1
 local npcEditFrame = nil
 local titleText = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates: \n\n"
 
-BBP.executeIndicatorIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Islands-AzeriteBoss.tga"
-BBP.targetIndicatorIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Navigation-Tracked-Arrow.tga"
-BBP.focusIndicatorIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Waypoint-MapPin-Untracked.tga"
-BBP.healthNumbersIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ui_adv_health.tga"
-BBP.partyPointerIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-QuestPoiImportant-QuestNumber-SuperTracked.tga"
-BBP.partyPointerHealerIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\communities-chat-icon-plus.tga"
-BBP.squareGreenGlow = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\newplayertutorial-drag-slotgreen.tga"
-BBP.squareBlueGlow = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\newplayertutorial-drag-slotblue.tga"
-BBP.PandemicIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ElementalStorm-Boss-Air.tga"
-BBP.ImportantIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-QuestPoiImportant-QuestBang.tga"
-BBP.OwnAuraIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-UnitFrame-Player-Group-FriendOnlineIcon.tga"
-BBP.EnlargedIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-Minimap-Zoom-In.tga"
-BBP.CompactIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-Minimap-Zoom-Out.tga"
-BBP.TotemIndicatorIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\TeleportationNetwork-Ardenweald-32x32.tga"
-BBP.BarberIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Barbershop-32x32.tga"
+BBP.executeIndicatorIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Islands-AzeriteBoss.png"
+BBP.targetIndicatorIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Navigation-Tracked-Arrow.png"
+BBP.focusIndicatorIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Waypoint-MapPin-Untracked.png"
+BBP.healthNumbersIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ui_adv_health.png"
+BBP.partyPointerIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-QuestPoiImportant-QuestNumber-SuperTracked.png"
+BBP.partyPointerHealerIconReplacement = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\communities-chat-icon-plus.png"
+BBP.squareGreenGlow = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\newplayertutorial-drag-slotgreen.png"
+BBP.squareBlueGlow = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\newplayertutorial-drag-slotblue.png"
+BBP.PandemicIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ElementalStorm-Boss-Air.png"
+BBP.ImportantIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-QuestPoiImportant-QuestBang.png"
+BBP.OwnAuraIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-UnitFrame-Player-Group-FriendOnlineIcon.png"
+BBP.EnlargedIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-Minimap-Zoom-In.png"
+BBP.CompactIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-Minimap-Zoom-Out.png"
+BBP.TotemIndicatorIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\TeleportationNetwork-Ardenweald-32x32.png"
+BBP.BarberIcon = "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\Barbershop-32x32.png"
 
 local checkBoxList = {}
 local checkboxByOption = {}
@@ -484,7 +484,7 @@ local function CreateColorBox(parent, colorVar, labelText)
     local colorTexture = borderFrame:CreateTexture(nil, "OVERLAY")
     colorTexture:SetSize(15, 15)
     colorTexture:SetPoint("CENTER", borderFrame, "CENTER", 0, 0)
-    colorTexture:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UIFrameIconMask")
+    colorTexture:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UIFrameIconMask.png")
     colorTexture:SetVertexColor(unpack(BetterBlizzPlatesDB[colorVar] or {1, 1, 1}))
 
     -- Label text for the color box
@@ -537,8 +537,8 @@ local function CreateResetButton(relativeTo, settingKey, parent)
     return resetButton
 end
 
-local function CreateLegacySizedDropdown(parent, width)
-    local dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
+local function CreateLegacySizedDropdown(parent, width, dropdown)
+    dropdown = dropdown or CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
     local top, bottom = 1, 31 - dropdown:GetHeight()
     dropdown:SetSize(width + 50, 32)
     dropdown:SetHitRectInsets(17, 16, top, bottom)
@@ -584,7 +584,7 @@ local function CreateModeDropdown(name, parent, defaultText, toggleFunc, point, 
         return defaultText
     end
 
-    local dropdown = CreateLegacySizedDropdown(parent, 135)
+    local dropdown = CreateLegacySizedDropdown(parent, 125)
     dropdown:SetSelectionText(function()
         return "|cFFFFFF00" .. SelectedText() .. "|r"
     end)
@@ -1793,6 +1793,12 @@ local function CreateTooltipTwo(widget, title, mainText, subText, anchor, cvarNa
                 end
             end
             GameTooltip:AddLine(tooltipText, 1, 1, 1, true)
+        elseif title == L["Hide_Heal_Prediction"] then
+            local tooltipText = "\n|cff32f795" .. L["Tooltip_Right_Click_Hide_Heal_Prediction_PvE"] .. "|r"
+            if BetterBlizzPlatesDB.hideHealPredictionPvE then
+                tooltipText = tooltipText .. "|A:ParagonReputation_Checkmark:15:15|a"
+            end
+            GameTooltip:AddLine(tooltipText, 1, 1, 1, true)
         elseif title == L["Hide_Castbar_Text"] then
             local alsoHideInt = BetterBlizzPlatesDB.hideCastbarTextInt
             local tooltipText = "\n|cff32f795" .. L["Tooltip_Right_Click_To_Also_Hide_The"] .. "|r"
@@ -2422,6 +2428,97 @@ local function AttachMenuColorSwatch(button, option, menu)
     end)
 end
 
+local function CreateMenuSlider(rootDescription, option, onValueChanged)
+    local owner = {}
+    local sliderEvent = MinimalSliderWithSteppersMixin.Event.OnValueChanged
+    local minValue, maxValue, stepValue = option.min, option.max, option.step
+    local sliderDescription = rootDescription:CreateTemplate("MinimalSliderWithSteppersTemplate")
+    sliderDescription:AddInitializer(function(frame)
+        frame:SetSize(180, 45)
+        frame.Slider:ClearAllPoints()
+        frame.Slider:SetPoint("TOPLEFT", frame, "TOPLEFT", 19, -5)
+        frame.Slider:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -19, 0)
+        frame.bbpMinValue, frame.bbpMaxValue = minValue, maxValue
+        frame:Init(BetterBlizzPlatesDB[option.key], minValue, maxValue, math.floor((maxValue - minValue) / stepValue + 0.5), {
+            [MinimalSliderWithSteppersMixin.Label.Top] = function(value)
+                return string.format(option.format, value)
+            end,
+        })
+        frame:SetEnabled(not option.isEnabled or option.isEnabled())
+        frame.bbpApply = function()
+            if frame.bbpApplyTimer then
+                frame.bbpApplyTimer:Cancel()
+                frame.bbpApplyTimer = nil
+            end
+            if not frame.bbpApplyPending then return end
+            frame.bbpApplyPending = nil
+            onValueChanged(BetterBlizzPlatesDB[option.key])
+        end
+        frame:RegisterCallback(sliderEvent, function(_, value)
+            value = math.floor(value / stepValue + 0.5) * stepValue
+            if BetterBlizzPlatesDB[option.key] == value then return end
+            BetterBlizzPlatesDB[option.key] = value
+            frame.bbpApplyPending = true
+            if frame.bbpDragging then return end
+            if frame.bbpApplyTimer then frame.bbpApplyTimer:Cancel() end
+            frame.bbpApplyTimer = C_Timer.NewTimer(0.25, frame.bbpApply)
+        end, owner)
+
+        if not frame.bbpDragHooked then
+            frame.bbpDragHooked = true
+            frame.Slider:HookScript("OnMouseDown", function(_, button)
+                if button == "LeftButton" then frame.bbpDragging = true end
+            end)
+            frame.Slider:HookScript("OnMouseUp", function(_, button)
+                if button ~= "LeftButton" then return end
+                frame.bbpDragging = nil
+                if frame.bbpApply then frame.bbpApply() end
+            end)
+        end
+
+        if not frame.bbpEditBox then
+            local editBox = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
+            editBox:SetAutoFocus(false)
+            editBox:SetSize(50, 20)
+            editBox:SetPoint("CENTER", frame.Slider, "CENTER")
+            editBox:SetFrameLevel(frame.Slider:GetFrameLevel() + 5)
+            editBox:SetFontObject(GameFontHighlightSmall)
+            editBox:SetScript("OnEscapePressed", editBox.Hide)
+            editBox:SetScript("OnEnterPressed", function(self)
+                local value = tonumber(self:GetText())
+                if value and frame.bbpMinValue then
+                    frame:SetValue(math.min(math.max(value, frame.bbpMinValue), frame.bbpMaxValue))
+                end
+                self:Hide()
+            end)
+            editBox:Hide()
+            frame.bbpEditBox = editBox
+            SliderRightClick(frame.Slider, function()
+                if frame.bbpMinValue then
+                    editBox:SetText("")
+                    editBox:Show()
+                    editBox:SetFocus()
+                end
+            end, frame)
+        end
+    end)
+    sliderDescription:AddResetter(function(frame)
+        frame.bbpDragging = nil
+        frame.bbpApply()
+        frame.bbpApply = nil
+        frame:UnregisterCallback(sliderEvent, owner)
+        frame:SetEnabled(true)
+        frame.bbpMinValue, frame.bbpMaxValue = nil, nil
+        if frame.bbpEditBox then
+            frame.bbpEditBox:Hide()
+        end
+        frame.Slider:ClearAllPoints()
+        frame.Slider:SetPoint("TOPLEFT", frame, "TOPLEFT", 19, 0)
+        frame.Slider:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -19, 0)
+    end)
+    return sliderDescription
+end
+
 local function CreateMultiSelectDropdown(label, parent, options, width, onChange, textFunc)
     local dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
     dropdown:SetWidth(width or 120)
@@ -2453,8 +2550,21 @@ local function CreateMultiSelectDropdown(label, parent, options, width, onChange
 
     local function GenerateMenu(owner, rootDescription)
         for _, option in ipairs(options) do
-            if not option.isAvailable or option.isAvailable() then
-                local checkbox = rootDescription:CreateCheckbox(option.label,
+            if option.title then
+                if option ~= options[1] then
+                    rootDescription:CreateDivider()
+                end
+                rootDescription:CreateTitle(option.title)
+            elseif option.slider then
+                CreateMenuSlider(rootDescription, option, function()
+                    if onChange then
+                        onChange(option.key, BetterBlizzPlatesDB[option.key])
+                    end
+                    BBP.needsUpdate = true
+                    BBP.RefreshAllNameplates()
+                end)
+            elseif not option.isAvailable or option.isAvailable() then
+                local checkbox = rootDescription:CreateCheckbox((option.indent and "    " or "") .. (option.color and WrapTextInColorCode(option.label, option.color) or option.label),
                     function() return (dropdown:IsOptionOn(option) or (option.isForced and option.isForced())) and true or false end,
                     function(_, inputData)
                         if option.onRightClick and inputData and inputData.buttonName == "RightButton" then
@@ -5454,7 +5564,7 @@ local function guiProfiles()
         frame.descriptionText:SetWidth(145)
         frame.coreText:SetPoint("TOP", frame.descriptionText, "BOTTOM", 0, -10)
         frame.infoText:SetWidth(145)
-        frame:SetWidth(165)
+        frame:SetWidth(173)
     end
     frame:SetPoint("TOPRIGHT", parent, "TOPLEFT", 7, 0)
     frame:SetFrameStrata("BACKGROUND")
@@ -5576,17 +5686,6 @@ local function guiGeneralTab()
     alpha:SetScale(1.4)
     alpha:SetAlpha(0.1)
 
-    local alpha2 = BetterBlizzPlates:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
-    alpha2:SetPoint("BOTTOM", SettingsPanel, "TOP", 0, 0)
-    alpha2:SetText(string.format(L["Classic_Beta_Notice"], BBP.isMoP and "MoP" or BBP.isTBC and "TBC" or "Cata"))
-    alpha2:SetFont(STANDARD_TEXT_FONT, 20, "THINOUTLINE")
-    alpha2:Hide()
-    BetterBlizzPlates:HookScript("OnShow",function()
-        alpha2:Show()
-    end)
-    BetterBlizzPlates:HookScript("OnHide",function()
-        alpha2:Hide()
-    end)
 
     CreateSearchFrame()
 
@@ -5769,6 +5868,7 @@ local function guiGeneralTab()
         { key = "hideLevelFrame", label = L["Hide_Level"], tooltip = L["Tooltip_Hide_The_Level"] },
         { key = "hideLevelOnFriendly", label = L["Hide_Level_On_Friendly"], tooltip = L["Tooltip_Hide_The_Level_On_Friendly_Nameplates"] },
         { key = "hideMaxLevel", label = L["Hide_Max_Level"], tooltip = L["Tooltip_Hide_Max_Level"] },
+        { key = "levelFollowsNameFont", label = L["Level_Follows_Name_Font"], tooltip = L["Tooltip_Level_Follows_Name_Font"] },
         { key = "hideLevelFrameBackground", label = L["Hide_Level_Background"], tooltip = L["Tooltip_Show_Only_The_Level_Text"], tooltipNote = function() return not BetterBlizzPlatesDB.classicNameplates and L["Tooltip_Always_On_Without_Classic_Nameplates"] or nil end, isForced = function() return not BetterBlizzPlatesDB.classicNameplates end },
         { key = "moveLevelText", label = L["Move_Level"], tooltipTitle = L["Move_And_Size_Level_Text"], tooltip = L["Tooltip_Move_And_Size_The_Level_Text"], tooltipNote = L["Tooltip_Needs_Hide_Level_Background_With_Classic"], onRightClick = OpenLevelTextOptionsWindow, isEnabled = BBP.CanMoveLevelText },
         { key = "levelFrameEliteIcon", label = L["Show_Elite_Icon_Around_Level"], tooltip = L["Tooltip_Show_A_Dragon_Around_The_Level"], tooltipNote = L["Tooltip_With_Hide_Level_On_It_Sits"], onRightClick = OpenLevelEliteIconOptionsWindow, isAvailable = BBP.LevelEliteRingAvailable },
@@ -6165,11 +6265,13 @@ local function guiGeneralTab()
     local friendlyHealthBarColorOptions = CreateMultiSelectDropdown(L["Color_Options"], BetterBlizzPlates, {
         { key = "friendlyHealthBarColorClass", label = L["Class_Color"], tooltipTitle = L["Class_Color_Healthbar"], tooltip = L["Tooltip_Class_Color_Healthbar_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or nil end },
         { key = "friendlyHealthBarColorOne", colorKey = "friendlyHealthBarColorOneRGB", label = L["One_Color"], tooltip = L["Tooltip_One_Color_Healthbar_Desc"] },
+        { key = "friendlyHealthBarColorPlayer", colorKey = "friendlyHealthBarColorRGB", label = L["Player"], tooltipTitle = L["Color_Players"], tooltip = L["Tooltip_Color_Players_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne and not BetterBlizzPlatesDB.friendlyHealthBarColorClass end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or BetterBlizzPlatesDB.friendlyHealthBarColorClass and L["Tooltip_Off_While_Class_Color"] or nil end },
+        { key = "friendlyHealthBarColorNpc", colorKey = "friendlyHealthBarColorNpcRGB", label = L["Npc"], tooltipTitle = L["Color_Npcs"], tooltip = L["Tooltip_Color_Npcs_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or nil end },
+        { key = "friendlyHealthBarColorParty", colorKey = "friendlyHealthBarColorPartyRGB", label = L["Party_Members"], tooltipTitle = L["Color_Party_Members"], tooltip = L["Tooltip_Color_Party_Members_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or nil end },
         { key = "friendlyHealthBarColorFriend", colorKey = "friendlyHealthBarColorFriendRGB", label = L["Friend"], tooltipTitle = L["Color_Friends"], tooltip = L["Tooltip_Color_Friends_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or nil end },
         { key = "friendlyHealthBarColorGuild", colorKey = "friendlyHealthBarColorGuildRGB", label = L["Guildie"], tooltipTitle = L["Color_Guildies"], tooltip = L["Tooltip_Color_Guildies_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or nil end },
         { key = "friendlyHealthBarColorRecentAlly", colorKey = "friendlyHealthBarColorRecentAllyRGB", label = L["Recent_Allies"], tooltipTitle = L["Color_Recent_Allies"], tooltip = L["Tooltip_Color_Recent_Allies_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or nil end, isAvailable = function() return C_RecentAllies ~= nil end },
-        { key = "friendlyHealthBarColorPlayer", colorKey = "friendlyHealthBarColorRGB", label = L["Player"], tooltipTitle = L["Color_Players"], tooltip = L["Tooltip_Color_Players_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne and not BetterBlizzPlatesDB.friendlyHealthBarColorClass end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or BetterBlizzPlatesDB.friendlyHealthBarColorClass and L["Tooltip_Off_While_Class_Color"] or nil end },
-        { key = "friendlyHealthBarColorNpc", colorKey = "friendlyHealthBarColorNpcRGB", label = L["Npc"], tooltipTitle = L["Color_Npcs"], tooltip = L["Tooltip_Color_Npcs_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or nil end },
+        { key = "friendlyHealthBarColorPvP", colorKey = "friendlyHealthBarColorPvPRGB", label = L["PvP_Tagged"], tooltipTitle = L["Color_PvP_Tagged"], tooltip = L["Tooltip_Color_PvP_Tagged_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or nil end },
         { key = "friendlyHealthBarColorPet", colorKey = "friendlyHealthBarColorPetRGB", label = L["Pets"], tooltipTitle = L["Color_Pets"], tooltip = L["Tooltip_Color_Pets_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or nil end },
         { key = "friendlyHealthBarColorMyPet", colorKey = "friendlyHealthBarColorMyPetRGB", label = L["My_Pet"], tooltipTitle = L["Color_My_Pet"], tooltip = L["Tooltip_Color_My_Pet_Desc"], isEnabled = function() return not BetterBlizzPlatesDB.friendlyHealthBarColorOne end, tooltipNote = function() return BetterBlizzPlatesDB.friendlyHealthBarColorOne and L["Tooltip_Off_While_One_Color"] or nil end },
     }, 150, function() if BBP.SyncClassColorCVars() then BBP.ShowPopup("BBP_CONFIRM_RELOAD") end end)
@@ -6233,28 +6335,42 @@ local function guiGeneralTab()
 
     BBP.friendlyHideHealthBar = CreateCheckbox("friendlyHideHealthBar", L["Hide_Healthbar"], BetterBlizzPlates, nil, nil, true)
     BBP.friendlyHideHealthBar:SetPoint("TOPLEFT", friendlyHealthBarColor, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+    CreateTooltipTwo(BBP.friendlyHideHealthBar, L["Hide_Healthbar"], L["Tooltip_Hide_Healthbar_2_Desc"])
+
+    local hideHealthBarOptions = CreateMultiSelectDropdown(L["Hide_Options"], BetterBlizzPlates, BBP.VisibilityMenuOptions({
+        { title = L["Hide_Friendly_Nameplates_For"], {
+            { key = "friendlyHideHealthBarOnTarget", label = L["Target"] },
+            { key = "friendlyHideHealthBarOnNpc", label = L["NPCs"] },
+            { key = "friendlyHideHealthBarOnPet", label = L["My_Pet"] },
+            { key = "friendlyHideHealthBarOnOthersPets", label = L["Others_Pets"] },
+        }, BBP.VisibilityGroupOptions("friendlyHideHealthBarOn", true) },
+        { title = L["Hiding_Active_In"], BBP.VisibilityZoneOptions("friendlyHideHealthBarIn") },
+        { title = L["Overrides"], {
+            { key = "friendlyHideHealthBarShowTanksAndHeals", label = L["Keep_Tank_Healer_In_PvE"] },
+            { key = "friendlyHideHealthBarNpcShowInPve", label = L["Keep_NPCs_In_PvE"] },
+            { key = "friendlyHideHealthBarAbove", label = L["Show_Healthbars_Below_HP"] },
+            { key = "friendlyHideHealthBarAboveParty", label = L["Only_On_Party_Members"], indent = true, tooltip = L["Tooltip_Only_On_Party_Members_Below_HP"], isEnabled = function() return BetterBlizzPlatesDB.friendlyHideHealthBarAbove end },
+            { slider = true, key = "friendlyHideHealthBarAbovePercent", label = L["Show_Healthbars_Below_HP"], format = "%d%%", min = 5, max = 100, step = 1, isEnabled = function() return BetterBlizzPlatesDB.friendlyHideHealthBarAbove end },
+        } },
+    }), 150, BBP.VisibilityRowsChanged)
+    hideHealthBarOptions:SetPoint("LEFT", BBP.friendlyHideHealthBar.text, "RIGHT", 4, 0)
+    hideHealthBarOptions:SetScale(0.7)
+    hideHealthBarOptions:SetMotionScriptsWhileDisabled(true)
+    CreateTooltipTwo(hideHealthBarOptions, L["Hide_Options"], L["Tooltip_Hide_Healthbar_Options_Desc"])
+    hideHealthBarOptions.searchParentKey = "friendlyHideHealthBar"
+    function hideHealthBarOptions:UpdateEnabled()
+        local enabled = BetterBlizzPlatesDB.friendlyHideHealthBar and true or false
+        self:SetEnabled(enabled)
+        self:SetAlpha(enabled and 1 or 0.5)
+    end
+    hideHealthBarOptions:HookScript("OnShow", hideHealthBarOptions.UpdateEnabled)
+    hideHealthBarOptions:UpdateEnabled()
+    BBP.friendlyHideHealthBarOptions = hideHealthBarOptions
     BBP.friendlyHideHealthBar:HookScript("OnClick", function()
         BBP.HideHealthbarInPvEMagicCaller()
+        hideHealthBarOptions:UpdateEnabled()
+        BBP.VisibilityRowsChanged()
     end)
-    CreateTooltipTwo(BBP.friendlyHideHealthBar, L["Hide_Healthbar"], L["Tooltip_Hide_Healthbar_2_Desc"], L["Tooltip_Hide_Healthbar_2_SubText"])
-
-    BBP.friendlyHideHealthBarNpc = CreateCheckbox("friendlyHideHealthBarNpc", L["NPCs"], BetterBlizzPlates, nil, nil, true)
-    BBP.friendlyHideHealthBarNpc:SetPoint("LEFT", BBP.friendlyHideHealthBar.text, "RIGHT", 0, 0)
-    CreateTooltipTwo(BBP.friendlyHideHealthBarNpc, L["Hide_NPC_Healthbar"], L["Tooltip_Hide_NPC_Healthbar_Desc"], L["Tooltip_Hide_NPC_Healthbar_SubText"])
-
-    BBP.friendlyHideHealthBar:HookScript("OnClick", function(self)
-        if self:GetChecked() then
-            BBP.friendlyHideHealthBarNpc:Enable()
-            BBP.friendlyHideHealthBarNpc:SetAlpha(1)
-        else
-            BBP.friendlyHideHealthBarNpc:Disable()
-            BBP.friendlyHideHealthBarNpc:SetAlpha(0)
-        end
-    end)
-    if not BetterBlizzPlatesDB.friendlyHideHealthBar then
-        BBP.friendlyHideHealthBarNpc:SetAlpha(0)
-        BBP.friendlyHideHealthBarNpc:Disable()
-    end
 
     local friendlyNpToggles = BetterBlizzPlates:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     friendlyNpToggles:SetText(L["Enable_Friendly_Nameplates_In"])
@@ -6312,7 +6428,7 @@ local function guiGeneralTab()
     -- Extra features on nameplates:
     ----------------------
     local extraFeaturesText = BetterBlizzPlates:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    extraFeaturesText:SetPoint("TOPLEFT", mainGuiAnchor, "BOTTOMLEFT", 390, -105)
+    extraFeaturesText:SetPoint("TOPLEFT", mainGuiAnchor, "BOTTOMLEFT", 390, 30)
     extraFeaturesText:SetText(L["Extra_Features"])
     extraFeaturesText:SetFont(fontLarge, 16)
     extraFeaturesText:SetTextColor(1,1,1)
@@ -6342,8 +6458,16 @@ local function guiGeneralTab()
         end
     end)
 
+    local arenaNames = CreateCheckbox("arenaNames", L["Arena_Names"], BetterBlizzPlates, nil, BBP.ToggleArenaNames)
+    arenaNames:SetPoint("TOPLEFT", absorbIndicator, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+    CreateTooltipTwo(arenaNames, L["Arena_Names"] .. " |A:questbonusobjective:18:18|a", L["Tooltip_Arena_ID_Spec_Name_Desc"])
+    local arenaNamesIcon = arenaNames:CreateTexture(nil, "ARTWORK")
+    arenaNamesIcon:SetAtlas("questbonusobjective")
+    arenaNamesIcon:SetSize(20, 20)
+    arenaNamesIcon:SetPoint("RIGHT", arenaNames, "LEFT", 1, 0)
+
     local classIndicator = CreateCheckbox("classIndicator", L["Class_Indicator"], BetterBlizzPlates)
-    classIndicator:SetPoint("TOPLEFT", absorbIndicator, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+    classIndicator:SetPoint("TOPLEFT", arenaNames, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
     CreateTooltipTwo(classIndicator, L["Class_Indicator"] .. " |A:groupfinder-icon-class-mage:16:16|a", L["Tooltip_Class_Indicator_2_Desc_2"])
     local classIndicatorIcon = classIndicator:CreateTexture(nil, "ARTWORK")
     classIndicatorIcon:SetAtlas("groupfinder-icon-class-mage")
@@ -6510,7 +6634,7 @@ local function guiGeneralTab()
     -- Font and texture
     ----------------------
     local customFontandTextureText = BetterBlizzPlates:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    customFontandTextureText:SetPoint("TOPLEFT", mainGuiAnchor, "BOTTOMLEFT", 370, -385)
+    customFontandTextureText:SetPoint("TOPLEFT", mainGuiAnchor, "BOTTOMLEFT", 370, -299)
     customFontandTextureText:SetText(L["Font_And_Texture"])
     customFontandTextureText:SetFont(fontLarge, 16)
     customFontandTextureText:SetTextColor(1,1,1)
@@ -6538,22 +6662,27 @@ local function guiGeneralTab()
         { anchorFrame = useCustomFont, x = 5, y = -21, label = L["Font"] }
     )
 
-    local enableCustomFontOutline = CreateCheckbox("enableCustomFontOutline", L["Outline_Label"], useCustomFont)
-    enableCustomFontOutline:SetPoint("LEFT", fontDropdown, "RIGHT", -15, 1)
-    CreateTooltipTwo(enableCustomFontOutline, L["Font_Outline"], L["Tooltip_Font_Outline_Desc_2"])
-    enableCustomFontOutline:HookScript("OnMouseDown", function(self, button)
-        if button == "RightButton" then
-            local currentOutline = BetterBlizzPlatesDB["customFontOutline"]
-            if currentOutline == "THINOUTLINE" then
-                BetterBlizzPlatesDB["customFontOutline"] = "THICKOUTLINE"
-                RefreshTooltip(enableCustomFontOutline, L["Font_Outline"], L["Tooltip_Font_Outline_Desc_3"])
-            else
-                BetterBlizzPlatesDB["customFontOutline"] = "THINOUTLINE"
-                RefreshTooltip(enableCustomFontOutline, L["Font_Outline"], L["Tooltip_Font_Outline_Desc_4"])
-            end
-            BBP.RefreshAllNameplates()
+    local function SetCustomFontOutline(on, outline)
+        BetterBlizzPlatesDB.enableCustomFontOutline = on
+        if on then
+            BetterBlizzPlatesDB.customFontOutline = outline
         end
-    end)
+        BBP.needsUpdate = true
+        BBP.RefreshAllNameplates()
+    end
+
+    local fontOptions = CreateMultiSelectDropdown(L["Font_Options"], useCustomFont, {
+        { label = L["Outline_Label"],
+          get = function() return BetterBlizzPlatesDB.enableCustomFontOutline and BetterBlizzPlatesDB.customFontOutline ~= "THICKOUTLINE" end,
+          set = function(_, on) SetCustomFontOutline(on, "THINOUTLINE") end },
+        { label = L["Thick_Outline"],
+          get = function() return BetterBlizzPlatesDB.enableCustomFontOutline and BetterBlizzPlatesDB.customFontOutline == "THICKOUTLINE" end,
+          set = function(_, on) SetCustomFontOutline(on, "THICKOUTLINE") end },
+        { key = "customFontShadow", label = L["Shadow_Label"] },
+    }, 136)
+    fontOptions:SetPoint("LEFT", fontDropdown, "RIGHT", -10, 1)
+    fontOptions:SetScale(0.7)
+    fontOptions:SetEnabled(useCustomFont:GetChecked())
 
     local textureDropdown = CreateTextureDropdown(
         "textureDropdown",
@@ -6690,11 +6819,11 @@ local function guiGeneralTab()
 
     useCustomFont:HookScript("OnClick", function(self)
         if self:GetChecked() then
-            EnableElement(enableCustomFontOutline)
+            fontOptions:SetEnabled(true)
             fontDropdown:Enable()
         else
             fontDropdown:Disable()
-            DisableElement(enableCustomFontOutline)
+            fontOptions:SetEnabled(false)
         end
     end)
 
@@ -6722,82 +6851,6 @@ local function guiGeneralTab()
     end)
 
 
-    ----------------------
-    -- Arena
-    ----------------------
-    local arenaSettingsText = BetterBlizzPlates:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    arenaSettingsText:SetPoint("TOPLEFT", mainGuiAnchor, "BOTTOMLEFT", 370, 30)
-    arenaSettingsText:SetText(L["Arena_Nameplates"])
-    arenaSettingsText:SetFont(fontLarge, 16)
-    arenaSettingsText:SetTextColor(1,1,1)
-    local arenaSettingsIcon = BetterBlizzPlates:CreateTexture(nil, "ARTWORK")
-    arenaSettingsIcon:SetAtlas("questbonusobjective")
-    arenaSettingsIcon:SetSize(24, 24)
-    arenaSettingsIcon:SetPoint("RIGHT", arenaSettingsText, "LEFT", -3, 0)
-    CreateTooltipTwo(arenaSettingsText, L["Arena_ID_Spec_Name"], L["Tooltip_Arena_ID_Spec_Name_Desc"], nil, "ANCHOR_LEFT")
-
-    local arenaModeDropdown = CreateModeDropdown(
-        "arenaModeDropdown",
-        BetterBlizzPlates,
-        L["Select_A_Mode_To_Use"],
-        function(arg1)
-            BBP.RefreshAllNameplates()
-        end,
-        { anchorFrame = arenaSettingsText, x = -90, y = -33, label = L["Mode"] },
-        GetIndicatorModes("arenaIndicatorMode"),
-        L["Enemy"],
-        {1, 0, 0, 1}
-    )
-    CreateTooltipTwo(arenaModeDropdown, L["Arena_ID_Spec_Name"], L["Tooltip_Arena_ID_Spec_Name_Desc"], nil, "ANCHOR_LEFT")
-
-    local shortArenaSpecName = CreateCheckbox("shortArenaSpecName", L["Short"], BetterBlizzPlates)
-    shortArenaSpecName:SetPoint("LEFT", arenaSettingsText, "RIGHT", 5, 0)
-    CreateTooltipTwo(shortArenaSpecName, L["Short_Spec_Names"], L["Tooltip_Short_Spec_Names_Desc"], nil, "ANCHOR_LEFT")
-
-    local arenaIndicatorBg = CreateCheckbox("arenaIndicatorBg", "BG", BetterBlizzPlates)
-    arenaIndicatorBg:SetPoint("LEFT", shortArenaSpecName.Text, "RIGHT", 5, 0)
-    CreateTooltipTwo(arenaIndicatorBg, L["Battleground_Spec_Names"], L["Tooltip_Battleground_Spec_Names_Desc"], L["Tooltip_Battleground_Spec_Names_SubText"], "ANCHOR_LEFT")
-
-    local arenaIndicatorTestMode = CreateCheckbox("arenaIndicatorTestMode", L["Test"], BetterBlizzPlates)
-    arenaIndicatorTestMode:SetPoint("LEFT", arenaIndicatorBg.Text, "RIGHT", 5, 0)
-    CreateTooltipTwo(arenaIndicatorTestMode, L["Test_Arena_ID_Spec"], L["Tooltip_Test_Arena_ID_Spec_Desc"], nil, "ANCHOR_LEFT")
-
-    local arenaIDScale = CreateSlider(BetterBlizzPlates, L["Arena_ID_Size"], 0.5, 4, 0.01, "arenaIDScale")
-    arenaIDScale:SetPoint("TOPLEFT", arenaModeDropdown, "BOTTOMLEFT", 20, -9)
-    CreateTooltipTwo(arenaIDScale, L["Arena_ID_Size"], L["Tooltip_Arena_ID_Size_Desc"])
-
-    local arenaSpecScale = CreateSlider(BetterBlizzPlates, L["Spec_Size"], 0.5, 3, 0.01, "arenaSpecScale")
-    arenaSpecScale:SetPoint("TOPLEFT", arenaIDScale, "BOTTOMLEFT", 0, -11)
-    CreateTooltipTwo(arenaSpecScale, L["Arena_Spec_Size"], L["Tooltip_Arena_Spec_Size_Desc"])
-
-    local partyModeDropdown = CreateModeDropdown(
-        "partyModeDropdown",
-        BetterBlizzPlates,
-        L["Select_A_Mode_To_Use"],
-        function(arg1)
-            BBP.RefreshAllNameplates()
-        end,
-        { anchorFrame = arenaSettingsText, x = 70, y = -33, label = L["Mode"] },
-        GetIndicatorModes("partyIndicatorMode"),
-        L["Friendly"],
-        {0.04, 0.76, 1, 1}
-    )
-    CreateTooltipTwo(partyModeDropdown, L["Arena_ID_Spec_Name"], L["Tooltip_Arena_ID_Spec_Name_Desc"], nil, "ANCHOR_LEFT")
-    BBP.arenaModeDropdowns = { arenaModeDropdown, partyModeDropdown }
-
-    local partyIDScale = CreateSlider(BetterBlizzPlates, L["Party_ID_Size"], 0.5, 4, 0.01, "partyIDScale")
-    partyIDScale:SetPoint("TOPLEFT", partyModeDropdown, "BOTTOMLEFT", 20, -9)
-    CreateTooltipTwo(partyIDScale, L["Arena_ID_Size"], L["Tooltip_Arena_ID_Size_Desc_2"])
-
-    local partySpecScale = CreateSlider(BetterBlizzPlates, L["Spec_Size"], 0.5, 3, 0.01, "partySpecScale")
-    partySpecScale:SetPoint("TOPLEFT", partyIDScale, "BOTTOMLEFT", 0, -11)
-    CreateTooltipTwo(partySpecScale, L["Arena_Spec_Size"], L["Tooltip_Arena_Spec_Size_Desc_2"])
-
-
-
-
-
-
     local btnGap = -2
     local lastCoreButton = profilesFrame.coreText
     local lastStreamerButton = profilesFrame.streamerText
@@ -6810,7 +6863,7 @@ local function guiGeneralTab()
         end)
         table.insert(profileButtons, button)
         if profilesFrame.twoColumn then
-            button:SetScale(0.9)
+            button:SetScale(0.85)
         end
         if profile.core then
             button:SetScale(0.95)
@@ -6818,7 +6871,7 @@ local function guiGeneralTab()
             button:SetPoint("TOP", lastCoreButton, "BOTTOM", 0, lastCoreButton == profilesFrame.coreText and -3 or btnGap)
             lastCoreButton = button
         elseif profilesFrame.twoColumn then
-            button:SetSize(82, 24)
+            button:SetSize(92, 24)
             button:SetText((CLASS_COLORS[profile.class] or "|cffffffff")..profile.name.."|r")
             if lastStreamerButton ~= profilesFrame.streamerText and not lastStreamerButton.rowPartner then
                 button:SetPoint("LEFT", lastStreamerButton, "RIGHT", 1, 0)
@@ -6954,6 +7007,12 @@ local function CreateMoreOptionsPopup(owner, contentFrame, subPanel, title, tool
         end
         function col.Gap(height)
             col.y = col.y - height
+        end
+        function col.Dropdown(dropdown)
+            dropdown:SetScale(0.7)
+            dropdown:ClearAllPoints()
+            dropdown:SetPoint("TOPLEFT", popup, "TOPLEFT", (x + 4) / 0.7, (col.y - 2) / 0.7)
+            col.y = col.y - 24
         end
         return col
     end
@@ -7243,7 +7302,7 @@ local function guiPositionAndScale()
 
     anchorSubOutOfCombat.icon = contentFrame:CreateTexture(nil, "ARTWORK")
     if BetterBlizzPlatesDB.combatIndicatorSap then
-        anchorSubOutOfCombat.icon:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\ABILITY_SAP")
+        anchorSubOutOfCombat.icon:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ABILITY_SAP.png")
         anchorSubOutOfCombat.icon:SetSize(38, 38)
         anchorSubOutOfCombat.icon:SetPoint("BOTTOM", anchorSubOutOfCombat, "TOP", 0, 0)
     else
@@ -7282,7 +7341,7 @@ local function guiPositionAndScale()
     combatIndicatorSap:SetPoint("TOPLEFT", combatIndicatorArenaOnly, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
     combatIndicatorSap:HookScript("OnClick", function(self)
         if self:GetChecked() then
-            anchorSubOutOfCombat.icon:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\ABILITY_SAP")
+            anchorSubOutOfCombat.icon:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ABILITY_SAP.png")
             anchorSubOutOfCombat.icon:SetSize(38, 38)
             anchorSubOutOfCombat.icon:SetPoint("BOTTOM", anchorSubOutOfCombat, "TOP", 0, 0)
         else
@@ -7591,7 +7650,7 @@ local function guiPositionAndScale()
 
     -- Extended Settings Frame
     anchorSubTarget.extendedSettings = CreateFrame("Frame", nil, BetterBlizzPlatesSubPanel, "DefaultPanelFlatTemplate")
-    anchorSubTarget.extendedSettings:SetSize(anchorSubTarget.border:GetHeight()+60, 250)
+    anchorSubTarget.extendedSettings:SetSize(anchorSubTarget.border:GetHeight()+60, 290)
     anchorSubTarget.extendedSettings:SetPoint("BOTTOMRIGHT", anchorSubTarget.border, "BOTTOMLEFT", 87, -65)
     anchorSubTarget.extendedSettings:SetFrameStrata("FULLSCREEN_DIALOG")
     anchorSubTarget.extendedSettings:SetFrameLevel(550)
@@ -7619,8 +7678,14 @@ local function guiPositionAndScale()
         contentFrame:SetAlpha(anchorSubTarget.extendedSettings:IsShown() and 0.5 or 1)
     end)
 
+    anchorSubTarget.showEnemy = CreateCheckbox("targetIndicatorShowEnemy", L["Show_On_Enemies"], anchorSubTarget.extendedSettings)
+    anchorSubTarget.showEnemy:SetPoint("TOPLEFT", anchorSubTarget.extendedSettings, "TOPLEFT", 10, -23)
+
+    anchorSubTarget.showFriendly = CreateCheckbox("targetIndicatorShowFriendly", L["Show_On_Friendly"], anchorSubTarget.extendedSettings)
+    anchorSubTarget.showFriendly:SetPoint("TOPLEFT", anchorSubTarget.showEnemy, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+
     local targetIndicatorColorNameplate = CreateCheckbox("targetIndicatorColorNameplate", L["Color_Healthbar"], anchorSubTarget.extendedSettings)
-    targetIndicatorColorNameplate:SetPoint("TOPLEFT", anchorSubTarget.extendedSettings, "TOPLEFT", 10, -23)
+    targetIndicatorColorNameplate:SetPoint("TOPLEFT", anchorSubTarget.showFriendly, "BOTTOMLEFT", 0, -6)
 
     local targetIndicatorColorName = CreateCheckbox("targetIndicatorColorName", L["Color_Name"], anchorSubTarget.extendedSettings)
     targetIndicatorColorName:SetPoint("TOPLEFT", targetIndicatorColorNameplate, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
@@ -8262,75 +8327,103 @@ local function guiPositionAndScale()
     anchorSubArena.t:SetSize(32, 32)
     anchorSubArena.t:SetPoint("BOTTOM", anchorSubArena, "TOP", 0, 3)
 
-    local arenaIndicatorXPos = CreateSlider(contentFrame, L["ID_X_Offset"], -50, 50, 1, "arenaIdXPos", "X")
-    arenaIndicatorXPos:SetPoint("TOP", anchorSubArena, "BOTTOM", 0, -15)
+    anchorSubArena.arenaIDScale = CreateSlider(contentFrame, L["ID_Size"], 0.5, 4, 0.01, "arenaIDScale", false, 72)
+    anchorSubArena.arenaIDScale:SetPoint("TOP", anchorSubArena, "BOTTOM", -36, -15)
+    anchorSubArena.arenaIDScale.Text:SetTextColor(1, 0, 0)
+    CreateTooltipTwo(anchorSubArena.arenaIDScale, L["Arena_ID_Size"], L["Tooltip_Arena_ID_Size_Desc"])
 
-    local arenaIndicatorYPos = CreateSlider(contentFrame, L["ID_Y_Offset"], -50, 50, 1, "arenaIdYPos", "Y")
-    arenaIndicatorYPos:SetPoint("TOP", arenaIndicatorXPos, "BOTTOM", 0, -15)
+    anchorSubArena.arenaSpecScale = CreateSlider(contentFrame, L["Spec_Size"], 0.5, 3, 0.01, "arenaSpecScale", false, 72)
+    anchorSubArena.arenaSpecScale:SetPoint("TOP", anchorSubArena.arenaIDScale, "BOTTOM", 0, -15)
+    anchorSubArena.arenaSpecScale.Text:SetTextColor(1, 0, 0)
+    CreateTooltipTwo(anchorSubArena.arenaSpecScale, L["Arena_Spec_Size"], L["Tooltip_Arena_Spec_Size_Desc"])
 
-    local arenaSpecXPos = CreateSlider(contentFrame, L["Spec_X_Offset"], -50, 50, 1, "arenaSpecXPos", "X")
-    arenaSpecXPos:SetPoint("TOP", arenaIndicatorYPos, "BOTTOM", 0, -15)
+    anchorSubArena.partyIDScale = CreateSlider(contentFrame, L["ID_Size"], 0.5, 4, 0.01, "partyIDScale", false, 72)
+    anchorSubArena.partyIDScale:SetPoint("TOP", anchorSubArena, "BOTTOM", 36, -15)
+    anchorSubArena.partyIDScale.Text:SetTextColor(0.04, 0.76, 1)
+    CreateTooltipTwo(anchorSubArena.partyIDScale, L["Party_ID_Size"], L["Tooltip_Arena_ID_Size_Desc_2"])
 
-    local arenaSpecYPos = CreateSlider(contentFrame, L["Spec_Y_Offset"], -50, 50, 1, "arenaSpecYPos", "Y")
-    arenaSpecYPos:SetPoint("TOP", arenaSpecXPos, "BOTTOM", 0, -15)
+    anchorSubArena.partySpecScale = CreateSlider(contentFrame, L["Spec_Size"], 0.5, 3, 0.01, "partySpecScale", false, 72)
+    anchorSubArena.partySpecScale:SetPoint("TOP", anchorSubArena.partyIDScale, "BOTTOM", 0, -15)
+    anchorSubArena.partySpecScale.Text:SetTextColor(0.04, 0.76, 1)
+    CreateTooltipTwo(anchorSubArena.partySpecScale, L["Arena_Spec_Size"], L["Tooltip_Arena_Spec_Size_Desc_2"])
+
+    anchorSubArena.enemyMode = CreateModeDropdown(
+        "arenaModeDropdown",
+        contentFrame,
+        L["Select_A_Mode_To_Use"],
+        function(arg1)
+            BBP.RefreshAllNameplates()
+        end,
+        { anchorFrame = anchorSubArena.partySpecScale, x = -88, y = -31, label = L["Mode"] },
+        GetIndicatorModes("arenaIndicatorMode"),
+        L["Enemy"],
+        {1, 0, 0, 1}
+    )
+    CreateTooltipTwo(anchorSubArena.enemyMode, L["Arena_ID_Spec_Name"], L["Tooltip_Arena_ID_Spec_Name_Desc"])
+
+    anchorSubArena.friendlyMode = CreateModeDropdown(
+        "partyModeDropdown",
+        contentFrame,
+        L["Select_A_Mode_To_Use"],
+        function(arg1)
+            BBP.RefreshAllNameplates()
+        end,
+        { anchorFrame = anchorSubArena.enemyMode, x = 0, y = -41, label = L["Mode"] },
+        GetIndicatorModes("partyIndicatorMode"),
+        L["Friendly"],
+        {0.04, 0.76, 1, 1}
+    )
+    CreateTooltipTwo(anchorSubArena.friendlyMode, L["Arena_ID_Spec_Name"], L["Tooltip_Arena_ID_Spec_Name_Desc"])
+    BBP.arenaModeDropdowns = { anchorSubArena.enemyMode, anchorSubArena.friendlyMode }
+
+    local arenaIndicatorTestMode2 = CreateCheckbox("arenaIndicatorTestMode", L["Test"], contentFrame)
+    arenaIndicatorTestMode2:SetPoint("TOPLEFT", anchorSubArena.friendlyMode, "BOTTOMLEFT", 16, 8)
+    CreateTooltipTwo(arenaIndicatorTestMode2, L["Test_Arena_ID_Spec"], L["Tooltip_Test_Arena_ID_Spec_Desc"])
+
+    CreateMoreOptionsPopup(anchorSubArena, contentFrame, BetterBlizzPlatesSubPanel, L["Arena_Names"], nil, 360)
+    anchorSubArena.extendedSettingsButton:SetPoint("TOPLEFT", arenaIndicatorTestMode2, "BOTTOMLEFT", 12, 2)
+
+    local arenaIndicatorXPos = CreateSlider(anchorSubArena.extendedSettings, L["ID_X_Offset"], -50, 50, 1, "arenaIdXPos", "X")
+    local arenaIndicatorYPos = CreateSlider(anchorSubArena.extendedSettings, L["ID_Y_Offset"], -50, 50, 1, "arenaIdYPos", "Y")
+    local arenaSpecXPos = CreateSlider(anchorSubArena.extendedSettings, L["Spec_X_Offset"], -50, 50, 1, "arenaSpecXPos", "X")
+    local arenaSpecYPos = CreateSlider(anchorSubArena.extendedSettings, L["Spec_Y_Offset"], -50, 50, 1, "arenaSpecYPos", "Y")
 
     local arenaIdAnchorDropdown = CreateAnchorDropdown(
         "arenaIdAnchorDropdown",
-        contentFrame,
+        anchorSubArena.extendedSettings,
         L["Select_Anchor_Point"],
         "arenaIdAnchor",
         function(arg1)
         BBP.RefreshAllNameplates()
     end,
-        { anchorFrame = arenaSpecYPos, x = -16, y = -31, label = L["ID_Anchor"] }
+        { anchorFrame = anchorSubArena.extendedSettings, x = 0, y = 0, label = L["ID_Anchor"] }
     )
 
     local arenaSpecAnchorDropdown = CreateAnchorDropdown(
         "arenaSpecAnchorDropdown",
-        contentFrame,
+        anchorSubArena.extendedSettings,
         L["Select_Anchor_Point"],
         "arenaSpecAnchor",
         function(arg1)
         BBP.RefreshAllNameplates()
     end,
-        { anchorFrame = arenaIdAnchorDropdown, x = 0, y = -41, label = L["Spec_Anchor"] }
+        { anchorFrame = anchorSubArena.extendedSettings, x = 0, y = 0, label = L["Spec_Anchor"] }
     )
     BBP.arenaSpecAnchorDropdown = arenaSpecAnchorDropdown
 
-    local arenaIndicatorTestMode2 = CreateCheckbox("arenaIndicatorTestMode", L["Test"], contentFrame)
-    arenaIndicatorTestMode2:SetPoint("TOPLEFT", arenaSpecAnchorDropdown, "BOTTOMLEFT", 16, 8)
+    anchorSubArena.shortArenaSpecName = CreateCheckbox("shortArenaSpecName", L["Short_Spec_Names"], anchorSubArena.extendedSettings)
+    CreateTooltipTwo(anchorSubArena.shortArenaSpecName, L["Short_Spec_Names"], L["Tooltip_Short_Spec_Names_Desc"])
 
-    -- BBP.arenaIndicatorIDColor = CreateCheckbox("arenaIndicatorIDColor", "ID", contentFrame)
-    -- BBP.arenaIndicatorIDColor:SetPoint("LEFT", arenaIndicatorTestMode2.Text, "RIGHT", 0, 0)
+    anchorSubArena.arenaIndicatorBg = CreateCheckbox("arenaIndicatorBg", L["Battleground_Spec_Names"], anchorSubArena.extendedSettings)
+    CreateTooltipTwo(anchorSubArena.arenaIndicatorBg, L["Battleground_Spec_Names"], L["Tooltip_Battleground_Spec_Names_Desc"], L["Tooltip_Battleground_Spec_Names_SubText"])
 
-    -- local function OpenColorPicker()
-    --     local r, g, b = unpack(BetterBlizzPlatesDB.arenaIndicatorIDColorRGB or {1, 1, 1})
+    anchorSubArena.arenaIdAnchorRaiseStrata = CreateCheckbox("arenaIdAnchorRaiseStrata", L["Raise_Strata"], anchorSubArena.extendedSettings)
+    CreateTooltipTwo(anchorSubArena.arenaIdAnchorRaiseStrata, L["Raise_Strata_For_Arena_ID"], L["Tooltip_Raise_Strata_For_Arena_ID_Desc"])
+    anchorSubArena.arenaIdAnchorRaiseStrata:HookScript("OnClick", function()
+        BBP.ShowPopup("BBP_CONFIRM_RELOAD")
+    end)
 
-    --     ColorPickerFrame:SetupColorPickerAndShow({
-    --         r = r, g = g, b = b,
-    --         swatchFunc = function()
-    --             local r, g, b = ColorPickerFrame:GetColorRGB()
-    --             BetterBlizzPlatesDB.arenaIndicatorIDColorRGB = { r, g, b }
-    --             BBP.RefreshAllNameplates()
-    --             BBP.arenaIndicatorIDColor.Text:SetTextColor(unpack(BetterBlizzPlatesDB.arenaIndicatorIDColorRGB))
-    --         end,
-    --         cancelFunc = function(previousValues)
-    --             local r, g, b = previousValues.r, previousValues.g, previousValues.b
-    --             BetterBlizzPlatesDB.arenaIndicatorIDColorRGB = { r, g, b }
-    --             BBP.RefreshAllNameplates()
-    --             BBP.arenaIndicatorIDColor.Text:SetTextColor(unpack(BetterBlizzPlatesDB.arenaIndicatorIDColorRGB))
-    --         end,
-    --     })
-    -- end
-
-    -- BBP.idColorButton = CreateFrame("Button", nil, contentFrame, "UIPanelButtonTemplate")
-    -- BBP.idColorButton:SetText("Color")
-    -- BBP.idColorButton:SetPoint("LEFT", BBP.arenaIndicatorIDColor.text, "RIGHT", -1, 0)
-    -- BBP.idColorButton:SetSize(43, 18)
-    -- BBP.idColorButton:SetScript("OnClick", OpenColorPicker)
-
-    local showCircleOnArenaID = CreateCheckbox("showCircleOnArenaID", L["Show_Circle_On_ID"], contentFrame)
-    showCircleOnArenaID:SetPoint("TOPLEFT", arenaIndicatorTestMode2, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+    local showCircleOnArenaID = CreateCheckbox("showCircleOnArenaID", L["Show_Circle_On_ID"], anchorSubArena.extendedSettings)
     CreateTooltipTwo(showCircleOnArenaID, L["Show_Circle_On_ID"], L["Tooltip_Show_Circle_On_ID_Desc"])
     showCircleOnArenaID:HookScript("OnMouseDown", function(self, button)
         if button == "RightButton" then
@@ -8341,6 +8434,25 @@ local function guiPositionAndScale()
             end
         end
     end)
+
+    moreCol = anchorSubArena.extendedSettings.Column(16)
+    moreCol.Header(L["Anchor"])
+    moreCol.Slider(arenaIndicatorXPos)
+    moreCol.Slider(arenaIndicatorYPos)
+    moreCol.Slider(arenaSpecXPos)
+    moreCol.Slider(arenaSpecYPos)
+    moreCol.Gap(14)
+    moreCol.Add(arenaIdAnchorDropdown, 4)
+    moreCol.Gap(26)
+    moreCol.Add(arenaSpecAnchorDropdown, 4)
+    moreCol.Gap(10)
+    moreCol = anchorSubArena.extendedSettings.Column(186)
+    moreCol.Header(L["Other"])
+    moreCol.Add(anchorSubArena.shortArenaSpecName)
+    moreCol.Add(anchorSubArena.arenaIndicatorBg)
+    moreCol.Add(showCircleOnArenaID)
+    moreCol.Add(anchorSubArena.arenaIdAnchorRaiseStrata)
+    anchorSubArena.extendedSettings.Fit()
 
     ----------------------
     -- Class Icon
@@ -8415,16 +8527,7 @@ local function guiPositionAndScale()
     )
     CreateTooltip(classIconDropdown2, L["Tooltip_Friendly_Anchor"])
 
-    local classIndicatorEnemy = CreateCheckbox("classIndicatorEnemy", L["Enemies"], contentFrame)
-    classIndicatorEnemy:SetPoint("TOPLEFT", classIconDropdown, "BOTTOMLEFT", 16, pixelsBetweenBoxes)
-    CreateTooltip(classIndicatorEnemy, L["Tooltip_Show_On_Enemy_Nameplates_Desc"])
-
-    local classIndicatorFriendly = CreateCheckbox("classIndicatorFriendly", L["Friendly"], contentFrame)
-    classIndicatorFriendly:SetPoint("LEFT", classIndicatorEnemy.text, "RIGHT", -2, 0)
-    CreateTooltip(classIndicatorFriendly, L["Tooltip_Show_On_Friendly_Nameplates_Desc"])
-
     CreateMoreOptionsPopup(anchorSubClassIcon, contentFrame, BetterBlizzPlatesSubPanel, L["Class_Indicator"], L["Tooltip_Open_More_Settings_For_Class_Indicator"], 420)
-    anchorSubClassIcon.extendedSettingsButton:SetPoint("TOPLEFT", classIndicatorEnemy, "BOTTOMLEFT", 12, -8)
 
     anchorSubHeal.classIndicatorAlpha = CreateSlider(anchorSubClassIcon.extendedSettings, L["Alpha"], 0.1, 1, 0.01, "classIndicatorAlpha", false, 110)
     CreateTooltipTwo(anchorSubHeal.classIndicatorAlpha, L["Class_Indicator_Alpha"])
@@ -8435,11 +8538,17 @@ local function guiPositionAndScale()
     local classIconSquareBorderFriendly = CreateCheckbox("classIconSquareBorderFriendly", L["Square_Friend"], anchorSubClassIcon.extendedSettings)
     CreateTooltip(classIconSquareBorderFriendly, L["Tooltip_Square_Instead_Of_Circle_Icon_For_2"])
 
-    local classIconArenaOnly = CreateCheckbox("classIconArenaOnly", L["Arena_Only"], anchorSubClassIcon.extendedSettings)
-    CreateTooltip(classIconArenaOnly, L["Tooltip_Show_In_Arena_Only"])
-
-    local classIconBgOnly = CreateCheckbox("classIconBgOnly", L["BG_Only"], anchorSubClassIcon.extendedSettings)
-    CreateTooltip(classIconBgOnly, L["Tooltip_Show_In_Battlegrounds_Only"])
+    anchorSubClassIcon.visibilityOptions = CreateMultiSelectDropdown(L["Visibility"], contentFrame, BBP.VisibilityMenuOptions({
+        { title = L["Show_On"], {
+            { key = "classIndicatorEnemy", label = L["Enemies"], color = "ffff0000" },
+            { key = "classIndicatorFriendly", label = L["Friendly"], color = "ff0ac2ff" },
+        }, BBP.VisibilityGroupOptions("classIndicatorOn") },
+        { title = L["Show_In"], BBP.VisibilityZoneOptions("classIndicatorIn") },
+    }), 150, BBP.VisibilityRowsChanged)
+    CreateLegacySizedDropdown(contentFrame, 129, anchorSubClassIcon.visibilityOptions)
+    anchorSubClassIcon.visibilityOptions:SetPoint("TOPLEFT", classIconDropdown, "BOTTOMLEFT", 0, 0)
+    CreateTooltipTwo(anchorSubClassIcon.visibilityOptions, L["Visibility"], L["Tooltip_Visibility_Options_Desc"])
+    anchorSubClassIcon.extendedSettingsButton:SetPoint("TOPLEFT", anchorSubClassIcon.visibilityOptions, "BOTTOMLEFT", 28, -2)
 
     local classIndicatorSpecIcon = CreateCheckbox("classIndicatorSpecIcon", L["Show_Spec_Icon"], anchorSubClassIcon.extendedSettings)
     CreateTooltip(classIndicatorSpecIcon, L["Tooltip_Show_Spec_Instead_Of_Class_Icon_2"])
@@ -8503,8 +8612,6 @@ local function guiPositionAndScale()
     moreCol.Add(classIndicatorHighlightColor)
     moreCol = anchorSubClassIcon.extendedSettings.Column(216)
     moreCol.Header(L["Visibility"])
-    moreCol.Add(classIconArenaOnly)
-    moreCol.Add(classIconBgOnly)
     moreCol.Slider(anchorSubHeal.classIndicatorAlpha)
     moreCol.Header(L["Other"])
     moreCol.Add(anchorSubClassIcon.classIndicatorCCAuras)
@@ -8558,16 +8665,18 @@ local function guiPositionAndScale()
     partyPointerTestMode:SetPoint("TOPLEFT", partyPointerDropdown, "BOTTOMLEFT", 16, pixelsBetweenBoxes)
 
     CreateMoreOptionsPopup(anchorSubPointerIndicator, contentFrame, BetterBlizzPlatesSubPanel, L["Party_Pointer"], nil, 430)
-    anchorSubPointerIndicator.extendedSettingsButton:SetPoint("TOPLEFT", partyPointerTestMode, "BOTTOMLEFT", 12, -8)
 
     local partyPointerHideRaidmarker = CreateCheckbox("partyPointerHideRaidmarker", L["No_Raidmarker"], anchorSubPointerIndicator.extendedSettings)
     CreateTooltip(partyPointerHideRaidmarker, L["Tooltip_Hide_Raidmarker_On_Nameplates_With_Party"])
 
-    local partyPointerArenaOnly = CreateCheckbox("partyPointerArenaOnly", L["Arena_Only"], anchorSubPointerIndicator.extendedSettings)
-    CreateTooltip(partyPointerArenaOnly, L["Tooltip_Show_In_Arena_Only"])
-
-    local partyPointerBgOnly = CreateCheckbox("partyPointerBgOnly", L["BG_Only"], anchorSubPointerIndicator.extendedSettings)
-    CreateTooltip(partyPointerBgOnly, L["Tooltip_Show_In_Battlegrounds_Only"])
+    anchorSubPointerIndicator.visibilityOptions = CreateMultiSelectDropdown(L["Visibility"], contentFrame, BBP.VisibilityMenuOptions({
+        { title = L["Show_On"], BBP.VisibilityGroupOptions("partyPointerOn") },
+        { title = L["Show_In"], BBP.VisibilityZoneOptions("partyPointerIn") },
+    }), 150, BBP.VisibilityRowsChanged)
+    CreateLegacySizedDropdown(contentFrame, 125, anchorSubPointerIndicator.visibilityOptions)
+    anchorSubPointerIndicator.visibilityOptions:SetPoint("TOPLEFT", partyPointerTestMode, "BOTTOMLEFT", -16, 3)
+    anchorSubPointerIndicator.extendedSettingsButton:SetPoint("TOPLEFT", anchorSubPointerIndicator.visibilityOptions, "BOTTOMLEFT", 28, 4)
+    CreateTooltipTwo(anchorSubPointerIndicator.visibilityOptions, L["Visibility"], L["Tooltip_Visibility_Options_Desc"])
 
     local partyPointerClassColor = CreateCheckbox("partyPointerClassColor", L["Class_Color"], anchorSubPointerIndicator.extendedSettings)
     CreateTooltip(partyPointerClassColor, L["Tooltip_Class_Color_Pointer"])
@@ -8599,9 +8708,6 @@ local function guiPositionAndScale()
     CreateTooltipTwo(anchorSubPointerIndicator.partyPointerHighlightScale, L["Change_The_Size_Of_The_Highlight_Requires_Highlight"])
 
     moreCol = anchorSubPointerIndicator.extendedSettings.Column(16)
-    moreCol.Header(L["Visibility"])
-    moreCol.Add(partyPointerArenaOnly)
-    moreCol.Add(partyPointerBgOnly)
     moreCol.Header(L["Other"])
     moreCol.Add(partyPointerTargetIndicator)
     moreCol.Add(partyPointerHideAll)
@@ -8930,27 +9036,38 @@ local function guiPositionAndScale()
     anchorThreatColor.t:SetSize(30, 30)
     anchorThreatColor.t:SetPoint("BOTTOM", anchorThreatColor, "TOP", 0, 2)
 
-    local tankFullAggroColorRGB = CreateColorBox(contentFrame, "tankFullAggroColorRGB", L["Tank_Full_Aggro"])
+    local tankIcon = "|A:roleicon-tiny-tank:14:14|a "
+    local dpsHealIcon = "|A:roleicon-tiny-dps:14:14|a|A:roleicon-tiny-healer:14:14|a "
+    local function CreateThreatColorBox(colorVar, label, title, desc)
+        local box = CreateColorBox(contentFrame, colorVar, label)
+        box:SetWidth(27 + box.text:GetStringWidth())
+        CreateTooltipTwo(box, title, desc)
+        return box
+    end
+
+    local tankFullAggroColorRGB = CreateThreatColorBox("tankFullAggroColorRGB", tankIcon .. L["Threat_Full_Aggro"], L["Tank_Full_Aggro"], L["Tooltip_Threat_Full_Aggro_Desc"])
     tankFullAggroColorRGB:SetPoint("TOPLEFT", anchorThreatColor, "BOTTOMLEFT", -28, -5)
 
-    anchorThreatColor.tankLosingAggroColorRGB = CreateColorBox(contentFrame, "tankLosingAggroColorRGB", L["Tank_Losing_Aggro"])
-    anchorThreatColor.tankLosingAggroColorRGB:SetPoint("TOPLEFT", tankFullAggroColorRGB, "BOTTOMLEFT", 0, -2)
+    anchorThreatColor.tankLosingAggroColorRGB = CreateThreatColorBox("tankLosingAggroColorRGB", tankIcon .. L["Threat_Losing_Aggro"], L["Tank_Losing_Aggro"], L["Tooltip_Tank_Losing_Aggro_Desc"])
+    anchorThreatColor.tankLosingAggroColorRGB:SetPoint("TOPLEFT", tankFullAggroColorRGB, "BOTTOMLEFT", 0, 0)
 
-    anchorThreatColor.tankOffTankAggroColorRGB = CreateColorBox(contentFrame, "tankOffTankAggroColorRGB", L["Tank_Off_Tank_Aggro"])
-    anchorThreatColor.tankOffTankAggroColorRGB:SetPoint("TOPLEFT", anchorThreatColor.tankLosingAggroColorRGB, "BOTTOMLEFT", 0, -2)
+    anchorThreatColor.tankOffTankAggroColorRGB = CreateThreatColorBox("tankOffTankAggroColorRGB", tankIcon .. L["Threat_Off_Tank_Aggro"], L["Tank_Off_Tank_Aggro"], L["Tooltip_Tank_Off_Tank_Aggro_Desc"])
+    anchorThreatColor.tankOffTankAggroColorRGB:SetPoint("TOPLEFT", anchorThreatColor.tankLosingAggroColorRGB, "BOTTOMLEFT", 0, 0)
 
-    local tankNoAggroColorRGB = CreateColorBox(contentFrame, "tankNoAggroColorRGB", L["Tank_No_Aggro"])
-    tankNoAggroColorRGB:SetPoint("TOPLEFT", anchorThreatColor.tankOffTankAggroColorRGB, "BOTTOMLEFT", 0, -2)
+    local tankNoAggroColorRGB = CreateThreatColorBox("tankNoAggroColorRGB", tankIcon .. L["Threat_No_Aggro"], L["Tank_No_Aggro"], L["Tooltip_Tank_No_Aggro_Desc"])
+    tankNoAggroColorRGB:SetPoint("TOPLEFT", anchorThreatColor.tankOffTankAggroColorRGB, "BOTTOMLEFT", 0, 0)
 
-    local dpsOrHealFullAggroColorRGB = CreateColorBox(contentFrame, "dpsOrHealFullAggroColorRGB", L["DPS_Heal_Full_Aggro"])
-    dpsOrHealFullAggroColorRGB:SetPoint("TOPLEFT", tankNoAggroColorRGB, "BOTTOMLEFT", 0, -8)
+    local dpsOrHealFullAggroColorRGB = CreateThreatColorBox("dpsOrHealFullAggroColorRGB", dpsHealIcon .. L["Threat_Full_Aggro"], L["DPS_Heal_Full_Aggro"], L["Tooltip_Threat_Full_Aggro_Desc"])
+    dpsOrHealFullAggroColorRGB:SetPoint("TOPLEFT", tankNoAggroColorRGB, "BOTTOMLEFT", 0, -5)
 
-    anchorThreatColor.dpsOrHealTargetAggroColorRGB = CreateColorBox(contentFrame, "dpsOrHealTargetAggroColorRGB", L["DPS_Heal_Targeted"])
-    anchorThreatColor.dpsOrHealTargetAggroColorRGB:SetPoint("TOPLEFT", dpsOrHealFullAggroColorRGB, "BOTTOMLEFT", 0, -2)
-    CreateTooltipTwo(anchorThreatColor.dpsOrHealTargetAggroColorRGB, L["Color_When_Being_Targeted_But_Without_Aggro"])
+    anchorThreatColor.dpsOrHealGainingAggroColorRGB = CreateThreatColorBox("dpsOrHealGainingAggroColorRGB", dpsHealIcon .. L["Threat_Gaining_Aggro"], L["DPS_Heal_Gaining_Aggro"], L["Tooltip_DPS_Heal_Gaining_Aggro_Desc"])
+    anchorThreatColor.dpsOrHealGainingAggroColorRGB:SetPoint("TOPLEFT", dpsOrHealFullAggroColorRGB, "BOTTOMLEFT", 0, 0)
 
-    local dpsOrHealNoAggroColorRGB = CreateColorBox(contentFrame, "dpsOrHealNoAggroColorRGB", L["DPS_Heal_No_Aggro"])
-    dpsOrHealNoAggroColorRGB:SetPoint("TOPLEFT", anchorThreatColor.dpsOrHealTargetAggroColorRGB, "BOTTOMLEFT", 0, -2)
+    anchorThreatColor.dpsOrHealTargetAggroColorRGB = CreateThreatColorBox("dpsOrHealTargetAggroColorRGB", dpsHealIcon .. L["Threat_Targeted"], L["DPS_Heal_Targeted"], L["Color_When_Being_Targeted_But_Without_Aggro"])
+    anchorThreatColor.dpsOrHealTargetAggroColorRGB:SetPoint("TOPLEFT", anchorThreatColor.dpsOrHealGainingAggroColorRGB, "BOTTOMLEFT", 0, 0)
+
+    local dpsOrHealNoAggroColorRGB = CreateThreatColorBox("dpsOrHealNoAggroColorRGB", dpsHealIcon .. L["Threat_No_Aggro"], L["DPS_Heal_No_Aggro"], L["Tooltip_DPS_Heal_No_Aggro_Desc"])
+    dpsOrHealNoAggroColorRGB:SetPoint("TOPLEFT", anchorThreatColor.dpsOrHealTargetAggroColorRGB, "BOTTOMLEFT", 0, 0)
 
     anchorThreatColor.threatColorAlwaysOn = CreateCheckbox("threatColorAlwaysOn", L["Always_On"], contentFrame)
     anchorThreatColor.threatColorAlwaysOn:SetPoint("TOPLEFT", dpsOrHealNoAggroColorRGB, "BOTTOMLEFT", 0, 0)
@@ -8960,16 +9077,20 @@ local function guiPositionAndScale()
     anchorThreatColor.enemyColorThreatCombatOnly:SetPoint("TOPLEFT", anchorThreatColor.threatColorAlwaysOn, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
     CreateTooltipTwo(anchorThreatColor.enemyColorThreatCombatOnly, L["Combat_Only"], L["Tooltip_Combat_Only_Desc"])
 
-    anchorThreatColor.threatColorName = CreateCheckbox("threatColorName", L["Color_Name"], contentFrame)
-    anchorThreatColor.threatColorName:SetPoint("TOPLEFT", anchorThreatColor.enemyColorThreatCombatOnly, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+    CreateMoreOptionsPopup(anchorThreatColor, contentFrame, BetterBlizzPlatesSubPanel, L["Threat_Colors"], nil, 240)
+    anchorThreatColor.extendedSettingsButton:SetPoint("TOPLEFT", anchorThreatColor.enemyColorThreatCombatOnly, "BOTTOMLEFT", 12, -3)
+
+    anchorThreatColor.threatColorName = CreateCheckbox("threatColorName", L["Color_Name"], anchorThreatColor.extendedSettings)
     CreateTooltipTwo(anchorThreatColor.threatColorName, L["Threat_Color_Name"], L["Tooltip_Threat_Color_Name_Desc"])
 
-    anchorThreatColor.threatColorNameOnly = CreateCheckbox("threatColorNameOnly", L["Name_Only"], contentFrame)
-    anchorThreatColor.threatColorNameOnly:SetPoint("LEFT", anchorThreatColor.threatColorName.Text, "RIGHT", 0, 0)
+    anchorThreatColor.threatColorNameOnly = CreateCheckbox("threatColorNameOnly", L["Name_Only"], anchorThreatColor.extendedSettings)
     CreateTooltipTwo(anchorThreatColor.threatColorNameOnly, L["Threat_Color_Name_Only"], L["Tooltip_Threat_Color_Name_Only_Desc"])
 
-    CreateMoreOptionsPopup(anchorThreatColor, contentFrame, BetterBlizzPlatesSubPanel, L["Threat_Colors"], nil, 220)
-    anchorThreatColor.extendedSettingsButton:SetPoint("TOPLEFT", anchorThreatColor.threatColorName, "BOTTOMLEFT", 12, -6)
+    anchorThreatColor.threatColorDpsGainingOnly = CreateCheckbox("threatColorDpsGainingOnly", dpsHealIcon .. L["Threat_Only_Gaining_Aggro"], anchorThreatColor.extendedSettings)
+    CreateTooltipTwo(anchorThreatColor.threatColorDpsGainingOnly, L["DPS_Heal_Only_Gaining_Aggro"], L["Tooltip_DPS_Heal_Only_Gaining_Aggro_Desc"])
+
+    anchorThreatColor.threatColorTankLosingOnly = CreateCheckbox("threatColorTankLosingOnly", tankIcon .. L["Threat_Only_Losing_Aggro"], anchorThreatColor.extendedSettings)
+    CreateTooltipTwo(anchorThreatColor.threatColorTankLosingOnly, L["Tank_Only_Losing_Aggro"], L["Tooltip_Tank_Only_Losing_Aggro_Desc"])
 
     anchorThreatColor.enemyColorThreatCombatOnlyPlayer = CreateCheckbox("enemyColorThreatCombatOnlyPlayer", L["Player_Combat_Only"], anchorThreatColor.extendedSettings)
     CreateTooltipTwo(anchorThreatColor.enemyColorThreatCombatOnlyPlayer, L["Player_Combat_Only"], L["Tooltip_Player_Combat_Only_2_Desc"])
@@ -9036,6 +9157,11 @@ local function guiPositionAndScale()
     anchorThreatColor.threatPercentYPos = CreateSlider(anchorThreatColor.extendedSettings, L["Y_Offset"], -50, 50, 1, "threatPercentYPos", false, 150)
 
     moreCol = anchorThreatColor.extendedSettings.Column(16)
+    moreCol.Header(L["Color"])
+    moreCol.Add(anchorThreatColor.threatColorName)
+    anchorThreatColor.threatColorNameOnly:SetPoint("LEFT", anchorThreatColor.threatColorName.Text, "RIGHT", 0, 0)
+    moreCol.Add(anchorThreatColor.threatColorDpsGainingOnly)
+    moreCol.Add(anchorThreatColor.threatColorTankLosingOnly)
     moreCol.Header(L["Visibility"])
     moreCol.Add(anchorThreatColor.enemyColorThreatCombatOnlyPlayer)
     moreCol.Add(anchorThreatColor.enemyColorThreatHideSolo)
@@ -9448,7 +9574,7 @@ local function guiPositionAndScale()
     BetterBlizzPlatesSubPanel.rightClickTip:SetPoint("RIGHT", BetterBlizzPlatesSubPanel.reloadButton, "LEFT", -80, -2)
     BetterBlizzPlatesSubPanel.rightClickTip:SetText("|A:smallquestbang:20:20|a" .. L["Tip_Right_Click_Sliders_To_Enter_A_Specific"])
     do
-        local ft = { toggles = {}, arenaModes = { "One", "Two", "Three", "Four", "Five" } }
+        local ft = { toggles = {} }
         function ft.CheckboxToggle(option)
             return function() return BetterBlizzPlatesDB[option] end, function()
                 local checkbox = checkboxByOption[option]
@@ -9458,48 +9584,11 @@ local function guiPositionAndScale()
             end
         end
 
-        function ft.ArenaNamesEnabled()
-            return not BetterBlizzPlatesDB.arenaIndicatorModeOff or not BetterBlizzPlatesDB.partyIndicatorModeOff
-        end
-        function ft.SetArenaMode(prefix, mode)
-            for _, m in ipairs(ft.arenaModes) do
-                BetterBlizzPlatesDB[prefix .. m] = (m == mode)
-            end
-            BetterBlizzPlatesDB[prefix .. "Off"] = (mode == "Off")
-        end
-        function ft.CurrentArenaMode(prefix)
-            for _, m in ipairs(ft.arenaModes) do
-                if BetterBlizzPlatesDB[prefix .. m] then return m end
-            end
-            return "Off"
-        end
-        function ft.ToggleArenaNames()
-            local db = BetterBlizzPlatesDB
-            if ft.ArenaNamesEnabled() then
-                db.arenaNamesLastModes = { arena = ft.CurrentArenaMode("arenaIndicatorMode"), party = ft.CurrentArenaMode("partyIndicatorMode") }
-                ft.SetArenaMode("arenaIndicatorMode", "Off")
-                ft.SetArenaMode("partyIndicatorMode", "Off")
-            else
-                local last = db.arenaNamesLastModes
-                if last and (last.arena ~= "Off" or last.party ~= "Off") then
-                    ft.SetArenaMode("arenaIndicatorMode", last.arena)
-                    ft.SetArenaMode("partyIndicatorMode", last.party)
-                else
-                    ft.SetArenaMode("arenaIndicatorMode", "One")
-                end
-            end
-            for _, dropdown in ipairs(BBP.arenaModeDropdowns or {}) do
-                dropdown:GenerateMenu()
-            end
-            BBP.needsUpdate = true
-            BBP.RefreshAllNameplates()
-        end
-
         function ft.Add(owner, isEnabled, toggle)
             table.insert(ft.toggles, CreateFeatureToggle(owner, isEnabled, toggle))
         end
         ft.Add(anchorSubAbsorb, ft.CheckboxToggle("absorbIndicator"))
-        ft.Add(anchorSubArena, ft.ArenaNamesEnabled, ft.ToggleArenaNames)
+        ft.Add(anchorSubArena, ft.CheckboxToggle("arenaNames"))
         ft.Add(anchorSubClassIcon, ft.CheckboxToggle("classIndicator"))
         ft.Add(anchorSubOutOfCombat, ft.CheckboxToggle("combatIndicator"))
         ft.Add(anchorSubExecute, ft.CheckboxToggle("executeIndicator"))
@@ -9624,7 +9713,7 @@ local function guiCastbar()
     showCastBarIconWhenNoninterruptible:SetPoint("TOPLEFT", castbarQuickHide, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
     CreateTooltip(showCastBarIconWhenNoninterruptible, L["Tooltip_Show_The_Cast_Icon_On_Non"])
 
-    local hideNameDuringCast = CreateCheckbox("hideNameDuringCast", L["Hide_Name"], enableCastbarCustomization)
+    local hideNameDuringCast = CreateCheckbox("hideNameDuringCast", L["Hide_Unit_Name"], enableCastbarCustomization)
     hideNameDuringCast:SetPoint("LEFT", showCastBarIconWhenNoninterruptible.text, "RIGHT", -1, 0)
     CreateTooltipTwo(hideNameDuringCast, L["Hide_Unit_Name"], L["Tooltip_Hide_Unit_Name_Desc"])
 
@@ -12500,7 +12589,7 @@ end
 local function guiClickingAndStacking()
     local sliderStartNumber = #sliderList + 1
     local guiClickNStack = CreateFrame("Frame")
-    guiClickNStack.name = "|A:plunderstorm-pickup-mouseclick-left:16:16|a" .. L["Look_And_Behaviour"]
+    guiClickNStack.name = L["Look_And_Behaviour"]
     guiClickNStack.parent = BetterBlizzPlates.name
     local guiClickNStackCategory = Settings.RegisterCanvasLayoutSubcategory(BBP.category, guiClickNStack, guiClickNStack.name)
     CreateTitle(guiClickNStack)
@@ -13254,12 +13343,8 @@ local function guiMisc()
     toggleNamesOffDuringPVE:SetPoint("TOPLEFT", skipAdjustingFixedFonts, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
     CreateTooltip(toggleNamesOffDuringPVE, L["Tooltip_Toggle_Friendly_Player_Names_On_Nameplate"])
 
-    local doNotHideFriendlyHealthbarInPve = CreateCheckbox("doNotHideFriendlyHealthbarInPve", L["Dont_Hide_Friendly_Healthbars_In_PvE"], guiMisc)
-    doNotHideFriendlyHealthbarInPve:SetPoint("TOPLEFT", toggleNamesOffDuringPVE, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
-    CreateTooltipTwo(doNotHideFriendlyHealthbarInPve, L["Dont_Hide_Friendly_Healthbar"], L["Tooltip_Dont_Hide_Friendly_Healthbar_Desc"])
-
     local showLastNameNpc = CreateCheckbox("showLastNameNpc", L["Tooltip_Only_Last_Name_NPCs_Desc"], guiMisc)
-    showLastNameNpc:SetPoint("TOPLEFT", doNotHideFriendlyHealthbarInPve, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+    showLastNameNpc:SetPoint("TOPLEFT", toggleNamesOffDuringPVE, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
     CreateTooltipTwo(showLastNameNpc, L["Tooltip_Only_Last_Name_NPCs_Desc"], L["Tooltip_Only_Last_Name_NPCs_Simple_Desc"])
 
     local forceClassColors = CreateCheckbox("forceClassColors", L["Force_Class_Colors"], guiMisc, nil, BBP.RefreshAllNameplates)
@@ -13271,8 +13356,21 @@ local function guiMisc()
     CreateTooltipTwo(keepNameplatesHidden, L["Keep_Nameplates_Hidden"], L["Tooltip_Keep_Nameplates_Hidden_Desc"])
 
     local hideHealPrediction = CreateCheckbox("hideHealPrediction", L["Hide_Heal_Prediction"], guiMisc, nil, BBP.ToggleHideHealPrediction)
-    hideHealPrediction:SetPoint("TOPLEFT", keepNameplatesHidden, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+    local showTradeSkillCasts = CreateCheckbox("showTradeSkillCasts", L["Show_Tradeskill_Casts"], guiMisc, nil, BBP.RefreshAllNameplates)
+    showTradeSkillCasts:SetPoint("TOPLEFT", keepNameplatesHidden, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+    CreateTooltipTwo(showTradeSkillCasts, L["Show_Tradeskill_Casts"], L["Tooltip_Show_Tradeskill_Casts_Desc"])
+
+    hideHealPrediction:SetPoint("TOPLEFT", showTradeSkillCasts, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
     CreateTooltipTwo(hideHealPrediction, L["Hide_Heal_Prediction"], L["Tooltip_Hide_Heal_Prediction_Desc"])
+    hideHealPrediction:HookScript("OnMouseDown", function(self, button)
+        if button == "RightButton" then
+            BetterBlizzPlatesDB.hideHealPredictionPvE = not BetterBlizzPlatesDB.hideHealPredictionPvE
+            BBP.ToggleHideHealPrediction()
+            if GameTooltip:IsShown() and GameTooltip:GetOwner() == self then
+                self:GetScript("OnEnter")(self)
+            end
+        end
+    end)
 
     local scaleNpNameWithParent = CreateCheckbox("scaleNpNameWithParent", L["Scale_Names_With_The_Nameplate"], guiMisc)
     scaleNpNameWithParent:SetPoint("TOPLEFT", hideHealPrediction, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
@@ -13511,7 +13609,7 @@ local function guiSupport()
     discordText:SetText(L["Discord_Text"])
 
     local joinDiscord = guiSupport:CreateTexture(nil, "ARTWORK")
-    joinDiscord:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\logos\\discord.tga")
+    joinDiscord:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\logos\\discord.png")
     joinDiscord:SetSize(52, 52)
     joinDiscord:SetPoint("RIGHT", discordText, "LEFT", 0, 1)
 
@@ -13545,7 +13643,7 @@ local function guiSupport()
     end)
 
     local boxOneTex = guiSupport:CreateTexture(nil, "ARTWORK")
-    boxOneTex:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\logos\\patreon.tga")
+    boxOneTex:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\logos\\patreon.png")
     boxOneTex:SetSize(58, 58)
     boxOneTex:SetPoint("BOTTOM", boxOne, "TOP", 0, 1)
 
@@ -13575,7 +13673,7 @@ local function guiSupport()
     end)
 
     local boxTwoTex = guiSupport:CreateTexture(nil, "ARTWORK")
-    boxTwoTex:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\logos\\paypal.tga")
+    boxTwoTex:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\logos\\paypal.png")
     boxTwoTex:SetSize(58, 58)
     boxTwoTex:SetPoint("BOTTOM", boxTwo, "TOP", 0, 1)
 end
@@ -13712,7 +13810,7 @@ function BBP.LoadGUI()
     BetterBlizzPlates.guiLoaded = true
 
     if SettingsPanel:IsShown() then
-        HideUIPanel(SettingsPanel)
+        SettingsPanel:Hide()
     end
     Settings.OpenToCategory(BBP.category:GetID())
     Settings.OpenToCategory(BBP.category:GetID())

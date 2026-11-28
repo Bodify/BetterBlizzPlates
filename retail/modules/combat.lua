@@ -37,7 +37,7 @@ function BBP.CombatIndicator(frame)
     if not frame.combatIndicatorSap then
         frame.combatIndicatorSap = frame.bbpOverlay:CreateTexture(nil, "OVERLAY")
         frame.combatIndicatorSap:SetSize(18, 16)
-        frame.combatIndicatorSap:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\ABILITY_SAP")
+        frame.combatIndicatorSap:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\ABILITY_SAP.png")
     end
 
     -- Conditions check: Only show during arena

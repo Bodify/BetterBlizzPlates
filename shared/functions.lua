@@ -50,6 +50,18 @@ function BBP.IsRecentAlly(unit)
 	return UnitSelectionType ~= nil and UnitSelectionType(unit, true) == 16
 end
 
+if UnitSelectionType then
+	function BBP.IsPvPTagged(unit)
+		return UnitIsPlayer(unit) and UnitSelectionType(unit, true) == 3
+	end
+else
+	function BBP.IsPvPTagged(unit)
+		if not UnitIsPlayer(unit) then return false end
+		local r, g, b = UnitSelectionColor(unit, true)
+		return r < 0.1 and g > 0.9 and b < 0.1
+	end
+end
+
 function BBP.IsFriendUnit(unit)
 	local guid = UnitGUID(unit)
 	if not guid or issecretvalue(guid) then return false end
@@ -68,9 +80,11 @@ function BBP.GetFriendlyPlayerColor(unit, prefix)
 	local checks = friendlyPlayerColorChecks[prefix]
 	if not checks then
 		checks = {
+			{ prefix .. "Party", prefix .. "PartyRGB", UnitInParty },
 			{ prefix .. "Friend", prefix .. "FriendRGB", BBP.IsFriendUnit },
 			{ prefix .. "Guild", prefix .. "GuildRGB", UnitIsInMyGuild },
 			{ prefix .. "RecentAlly", prefix .. "RecentAllyRGB", BBP.IsRecentAlly },
+			{ prefix .. "PvP", prefix .. "PvPRGB", BBP.IsPvPTagged },
 		}
 		friendlyPlayerColorChecks[prefix] = checks
 	end
@@ -111,12 +125,16 @@ function BBP.FollowHealthName(frame)
 	if not frame.bbpNameFollowsHealth or not frame.name then return end
 	local bbp = frame.BetterBlizzPlates
 	local config, info = bbp and bbp.config, bbp and bbp.unitInfo
-	if not (config and info and config.updateNameInitialized) then return end
+	if not (config and info) then return end
+	if not config.updateNameInitialized then
+		BBP.ConsolidatedUpdateName(frame)
+		return
+	end
 	BBP.CopyHealthColorToName(frame)
 	BBP.ApplyNameColorLayers(frame, config, info)
 end
 
-local friendlyHealthBarRows = { "friendlyHealthBarColorOne", "friendlyHealthBarColorFriend", "friendlyHealthBarColorGuild", "friendlyHealthBarColorRecentAlly", "friendlyHealthBarColorPlayer", "friendlyHealthBarColorNpc", "friendlyHealthBarColorPet", "friendlyHealthBarColorMyPet" }
+local friendlyHealthBarRows = { "friendlyHealthBarColorOne", "friendlyHealthBarColorParty", "friendlyHealthBarColorFriend", "friendlyHealthBarColorGuild", "friendlyHealthBarColorRecentAlly", "friendlyHealthBarColorPvP", "friendlyHealthBarColorPlayer", "friendlyHealthBarColorNpc", "friendlyHealthBarColorPet", "friendlyHealthBarColorMyPet" }
 local friendlyNameRows = { "friendlyColorNameFollowHealthbar", "friendlyColorNameOne", "friendlyColorNameFriend", "friendlyColorNameGuild", "friendlyColorNameRecentAlly", "friendlyColorNamePlayer", "friendlyColorNameNpc", "friendlyColorNamePet", "friendlyColorNameMyPet" }
 
 local classColorGroups = {

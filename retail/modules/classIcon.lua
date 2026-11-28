@@ -1,4 +1,6 @@
 -- Healer spec id's
+local CLASS_ON = "classIndicatorOn"
+
 local HealerSpecs = {
     [105] = true, --> druid resto
     [270] = true, --> monk mw
@@ -130,44 +132,29 @@ local petClasses = {
 local playerClass = UnitClassBase("player")
 local currentPetIcon = nil
 
-if petClasses[playerClass] then
-    local f = CreateFrame("Frame")
-    f:RegisterEvent("UNIT_PET")
-
-    local function UpdateCurrentPetIcon()
-        currentPetIcon = nil
-        if UnitExists("pet") then
-            for spellID, iconID in pairs(petSpellIcons) do
-                if IsSpellKnownOrOverridesKnown(spellID, true) then
-                    currentPetIcon = iconID
-                    break
-                end
+local function UpdateCurrentPetIcon()
+    currentPetIcon = nil
+    if UnitExists("pet") then
+        for spellID, iconID in pairs(petSpellIcons) do
+            if IsSpellKnownOrOverridesKnown(spellID, true) then
+                currentPetIcon = iconID
+                break
             end
         end
     end
+end
 
-    f:SetScript("OnEvent", function(self, event, arg1)
-        if arg1 == "player" then
-            local pp = BetterBlizzPlatesDB.partyPointer and BetterBlizzPlatesDB.partyPointerShowPet
-            local ci = BetterBlizzPlatesDB.classIndicator and BetterBlizzPlatesDB.classIndicatorShowPet
-            if ci then
-                C_Timer.After(1, function()
-                    UpdateCurrentPetIcon()
-                    local _, frame = BBP.GetSafeNameplate("pet")
-                    if frame then
-                        BBP.ClassIndicator(frame)
-                    end
-                end)
-            end
-            if pp then
-                C_Timer.After(1, function()
-                    local _, frame = BBP.GetSafeNameplate("pet")
-                    if frame then
-                        BBP.PartyPointer(frame)
-                    end
-                end)
-            end
-        end
+function BBP.PlayerPetChangedClassIcon()
+    if not petClasses[playerClass] then return end
+    local pp = BetterBlizzPlatesDB.partyPointer and BetterBlizzPlatesDB.partyPointerShowPet
+    local ci = BetterBlizzPlatesDB.classIndicator and BetterBlizzPlatesDB.classIndicatorShowPet
+    if not ci and not pp then return end
+    C_Timer.After(1, function()
+        if ci then UpdateCurrentPetIcon() end
+        local _, frame = BBP.GetSafeNameplate("pet")
+        if not frame then return end
+        if ci then BBP.ClassIndicator(frame) end
+        if pp then BBP.PartyPointer(frame) end
     end)
 end
 
@@ -319,23 +306,15 @@ function BBP.ClassIconShowsCC(frame)
     if not db.classIndicatorFriendly and not flagIcon and not alwaysShowHealer and not alwaysShowTank then
         return false
     end
-    if db.classIndicatorOnlyHealer and not HealerSpecs[SpecID()]
-        and not flagIcon and not alwaysShowHealer and not alwaysShowTank then
+    if not BBP.VisibilityRolesAll(CLASS_ON) and not flagIcon and not alwaysShowHealer and not alwaysShowTank
+        and not BBP.VisibilityRoleRow(CLASS_ON, HealerSpecs[SpecID()], TankSpecs[SpecID()]) then
         return false
     end
-    if db.classIndicatorOnlyParty and not UnitInParty(unit) then return false end
-    if db.classIndicatorOnlyFriends
-        and not (BBP.isFriendlistFriend(unit) or BBP.isUnitBNetFriend(unit) or BBP.isUnitGuildmate(unit)) then
-        return false
-    end
+    if not BBP.VisibilityGroupRow(unit, CLASS_ON) then return false end
 
-    if ((db.classIconArenaOnly and not BBP.isInArena) or (db.classIconBgOnly and not BBP.isInBg))
-        and not (db.classIconAlwaysShowBgObj and flagIcon) then
-        if db.classIconArenaOnly and db.classIconBgOnly then
-            if not BBP.isInPvP then return false end
-        elseif not ((alwaysShowHealer or alwaysShowTank) and BBP.isInPvP) then
-            return false
-        end
+    if not BBP.classIndicatorZoneOn and not (db.classIconAlwaysShowBgObj and flagIcon)
+        and not ((alwaysShowHealer or alwaysShowTank) and BBP.isInPvP) then
+        return false
     end
 
     return true
@@ -516,8 +495,6 @@ function BBP.ClassIndicator(frame, foundID)
     local info = frame.BetterBlizzPlates.unitInfo
 
     if not config.classIndicatorInitialized or BBP.needsUpdate then
-        config.classIconArenaOnly = BetterBlizzPlatesDB.classIconArenaOnly
-        config.classIconBgOnly = BetterBlizzPlatesDB.classIconBgOnly
         config.classIndicatorFriendly = BetterBlizzPlatesDB.classIndicatorFriendly
         config.classIndicatorEnemy = BetterBlizzPlatesDB.classIndicatorEnemy
         config.classIndicatorSpecIcon = BetterBlizzPlatesDB.classIndicatorSpecIcon
@@ -548,7 +525,7 @@ function BBP.ClassIndicator(frame, foundID)
         config.classIconAlwaysShowHealer = BetterBlizzPlatesDB.classIconAlwaysShowHealer
         config.classIconAlwaysShowTank = BetterBlizzPlatesDB.classIconAlwaysShowTank
         config.classIndicatorHideName = BetterBlizzPlatesDB.classIndicatorHideName
-        config.classIndicatorOnlyHealer = BetterBlizzPlatesDB.classIndicatorOnlyHealer
+        config.classIndicatorRolesAll = BBP.VisibilityRolesAll(CLASS_ON)
         config.classIndicatorBackground = BetterBlizzPlatesDB.classIndicatorBackground
         config.classIndicatorBackgroundClassColor = BetterBlizzPlatesDB.classIndicatorBackgroundClassColor
         config.classIndicatorBackgroundRGB = BetterBlizzPlatesDB.classIndicatorBackgroundRGB
@@ -556,8 +533,6 @@ function BBP.ClassIndicator(frame, foundID)
         config.classIndicatorPinMode = BetterBlizzPlatesDB.classIndicatorPinMode
         config.classIndicatorShowPet = BetterBlizzPlatesDB.classIndicatorShowPet
         config.classIndicatorHideFriendlyHealthbar = BetterBlizzPlatesDB.classIndicatorHideFriendlyHealthbar
-        config.classIndicatorOnlyParty = BetterBlizzPlatesDB.classIndicatorOnlyParty
-        config.classIndicatorOnlyFriends = BetterBlizzPlatesDB.classIndicatorOnlyFriends
         config.classIndicatorAlwaysShowPet = BetterBlizzPlatesDB.classIndicatorAlwaysShowPet
         config.classIndicatorShowOthersPets = BetterBlizzPlatesDB.classIndicatorShowOthersPets
 
@@ -699,14 +674,14 @@ function BBP.ClassIndicator(frame, foundID)
     local alwaysShowTank = config.classIconAlwaysShowTank and TankSpecs[specID]
     local alwaysShowHealer = config.classIconAlwaysShowHealer and HealerSpecs[specID]
     local isHealer = HealerSpecs[specID]
-    local partyOnly = config.classIndicatorOnlyParty and not UnitInParty(frame.unit)
+    local groupHidden = info.isFriend and info.isPlayer and not BBP.VisibilityGroupRow(frame.unit, CLASS_ON)
 
     local shouldHide = not enabledOnThisUnit and not flagIcon and not alwaysShowHealer and not alwaysShowTank and not isPet
 
     if shouldHide
-        or (config.classIndicatorOnlyHealer and not isHealer and not secretIndex and not flagIcon and not alwaysShowHealer and not alwaysShowTank)
-        or partyOnly
-        or (config.classIndicatorOnlyFriends and not (BBP.isFriendlistFriend(frame.unit) or BBP.isUnitBNetFriend(frame.unit) or BBP.isUnitGuildmate(frame.unit)))
+        or (not config.classIndicatorRolesAll and not secretIndex and not flagIcon and not alwaysShowHealer and not alwaysShowTank
+            and not BBP.VisibilityRoleRow(CLASS_ON, isHealer, TankSpecs[specID]))
+        or groupHidden
     then
         if not isPetAndAlwaysShow then
             frame.classIndicator:Hide()
@@ -727,7 +702,7 @@ function BBP.ClassIndicator(frame, foundID)
             frame.classIndicator.mask:SetSize(20, 20)
             frame.classIndicator.mask:SetPoint("CENTER", frame.classIndicator.icon)
             frame.classIndicator.border:SetTexture(
-                "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-ActionBar-IconFrame-AddRow-Light"
+                "Interface\\AddOns\\BetterBlizzPlates\\media\\blizzTex\\UI-HUD-ActionBar-IconFrame-AddRow-Light.png"
             )
             frame.classIndicator.border:SetSize(29, 29)
             frame.classIndicator.border:ClearAllPoints()
@@ -805,20 +780,10 @@ function BBP.ClassIndicator(frame, foundID)
     frame.classIndicator:SetScale((flagIcon and scale * 1.15) or (isOthersPet and scale * 0.7) or scale)
 
     -- Visibility checks
-    if ((config.classIconArenaOnly and not BBP.isInArena) or (config.classIconBgOnly and not BBP.isInBg)) and not( config.classIconAlwaysShowBgObj and flagIcon) then
-        if config.classIconArenaOnly and config.classIconBgOnly then
-            if not BBP.isInPvP then
-                if not isPetAndAlwaysShow then
-                    frame.classIndicator:Hide()
-                    return
-                end
-            end
-        else
-            if not isPetAndAlwaysShow and not ((alwaysShowHealer or alwaysShowTank) and BBP.isInPvP) then
-                frame.classIndicator:Hide()
-                return
-            end
-        end
+    if not BBP.classIndicatorZoneOn and not (config.classIconAlwaysShowBgObj and flagIcon) and not isPetAndAlwaysShow
+        and not ((alwaysShowHealer or alwaysShowTank) and BBP.isInPvP) then
+        frame.classIndicator:Hide()
+        return
     end
 
     frame.classIndicator.icon:SetDesaturated(false)

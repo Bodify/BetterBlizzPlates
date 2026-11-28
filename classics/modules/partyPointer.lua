@@ -33,8 +33,6 @@ function BBP.PartyPointer(frame, fetchedSpecID)
 
     if not config.partyPointerInitialized or BBP.needsUpdate then
         config.partyPointerTestMode = BetterBlizzPlatesDB.partyPointerTestMode
-        config.partyPointerArenaOnly = BetterBlizzPlatesDB.partyPointerArenaOnly
-        config.partyPointerBgOnly = BetterBlizzPlatesDB.partyPointerBgOnly
         config.partyPointerHealer = BetterBlizzPlatesDB.partyPointerHealer
         config.partyPointerClassColor = BetterBlizzPlatesDB.partyPointerClassColor
 
@@ -97,16 +95,14 @@ function BBP.PartyPointer(frame, fetchedSpecID)
     frame.partyPointer.healerIcon:SetScale(config.partyPointerHealerScale or 1)
 
     -- Visibility checks
-    if ((config.partyPointerArenaOnly and not BBP.isInArena) or (config.partyPointerBgOnly and not BBP.isInBg)) and not config.partyPointerTestMode then
-        if not ((config.partyPointerArenaOnly and config.partyPointerBgOnly) and (BBP.isInArena or BBP.isInBg)) then
-            frame.partyPointer:Hide()
-            if config.partyPointerHideRaidmarker then
-                if not config.hideRaidmarkIndicator then
-                    frame.RaidTargetFrame.RaidTargetIcon:SetAlpha(1)
-                end
+    if (not BBP.partyPointerZoneOn or not BBP.VisibilityGroupRow(frame.unit, "partyPointerOn")) and not config.partyPointerTestMode then
+        frame.partyPointer:Hide()
+        if config.partyPointerHideRaidmarker then
+            if not config.hideRaidmarkIndicator then
+                frame.RaidTargetFrame.RaidTargetIcon:SetAlpha(1)
             end
-            return
         end
+        return
     end
 
     if config.partyPointerAnchor == "TOP" and ShouldShowName(frame) then
@@ -116,7 +112,7 @@ function BBP.PartyPointer(frame, fetchedSpecID)
         end
 
         local arenaPoint = nil
-        if BBP.isInArena or BetterBlizzPlatesDB.arenaIndicatorTestMode then
+        if (BBP.isInArena and BetterBlizzPlatesDB.arenaNames) or BetterBlizzPlatesDB.arenaIndicatorTestMode then
             local db = BetterBlizzPlatesDB
             if db.partyIndicatorModeOne then
                 arenaPoint = frame.arenaNumberText

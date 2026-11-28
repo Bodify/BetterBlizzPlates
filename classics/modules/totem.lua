@@ -127,6 +127,15 @@ function BBP.SetupUnifiedAnimation(frameWithAnimations)
 end
 
 -- Function to create the necessary components for the totem indicator
+local centeredNameAnchors = { TOP = true, BOTTOM = true, CENTER = true }
+
+local function NameIsOffCenter(frame)
+    local db = BetterBlizzPlatesDB
+    if not db.useFakeName then return false end
+    if db.useFakeNameAnchorBottom and frame.BetterBlizzPlates.unitInfo.isFriend then return false end
+    return not (centeredNameAnchors[db.fakeNameAnchor] and centeredNameAnchors[db.fakeNameAnchorRelative])
+end
+
 function BBP.CreateTotemComponents(frame, size)
     local config = frame.BetterBlizzPlates.config
     if not frame.totemIndicator then
@@ -149,7 +158,7 @@ function BBP.CreateTotemComponents(frame, size)
         totemIndicatorSwappingAnchor = frame.healthBar
     else
         if config.totemIndicatorAnchor == "TOP" then
-            totemIndicatorSwappingAnchor = frame.name
+            totemIndicatorSwappingAnchor = NameIsOffCenter(frame) and frame.healthBar or frame.name
         else
             totemIndicatorSwappingAnchor = frame.healthBar
         end
@@ -347,7 +356,7 @@ function BBP.ApplyTotemIconsAndColorNameplate(frame)
         totemIndicatorSwappingAnchor = frame.healthBar
     else
         if config.totemIndicatorAnchor == "TOP" then
-            totemIndicatorSwappingAnchor = frame.name
+            totemIndicatorSwappingAnchor = NameIsOffCenter(frame) and frame.healthBar or frame.name
         else
             totemIndicatorSwappingAnchor = frame.healthBar
         end
@@ -595,7 +604,7 @@ function BBP.UpdateTotemPos(frame)
         totemIndicatorSwappingAnchor = frame.healthBar
     else
         if config.totemIndicatorAnchor == "TOP" then
-            totemIndicatorSwappingAnchor = frame.name
+            totemIndicatorSwappingAnchor = NameIsOffCenter(frame) and frame.healthBar or frame.name
         else
             totemIndicatorSwappingAnchor = frame.healthBar
         end

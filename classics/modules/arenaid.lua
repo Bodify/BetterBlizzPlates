@@ -1170,12 +1170,29 @@ function BBP.CleanArenaIndicators(frame)
     end
 end
 
+function BBP.ToggleArenaNames(_, enabled)
+    local db = BetterBlizzPlatesDB
+    if enabled then
+        if db.arenaIndicatorModeOff and db.partyIndicatorModeOff then
+            db.arenaIndicatorModeOff = false
+            db.arenaIndicatorModeOne = true
+            for _, dropdown in ipairs(BBP.arenaModeDropdowns) do
+                dropdown:GenerateMenu()
+            end
+        end
+    else
+        for _, nameplate in pairs(C_NamePlate.GetNamePlates()) do
+            BBP.CleanArenaIndicators(nameplate.UnitFrame)
+        end
+    end
+end
+
 --#########################################################################################################
 -- The big consolidated caller
 function BBP.ArenaIndicatorCaller(frame)
     local db = BetterBlizzPlatesDB
     -- Arena and party logic
-    if IsActiveBattlefieldArena() and UnitIsPlayer(frame.unit) then
+    if db.arenaNames and IsActiveBattlefieldArena() and UnitIsPlayer(frame.unit) then
         local unitType
         if UnitIsEnemy("player", frame.unit) then
             unitType = "arena"

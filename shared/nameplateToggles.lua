@@ -470,6 +470,9 @@ function BBP.InitNameplateToggles(resetToDefaults)
         for _, category in ipairs(BBP.nameplateToggleCategories) do
             local set = NewDefaultSet()
             set.nameplateShowFriendlyPlayers = showFriendly
+            for field in pairs(simplifyFields) do
+                set[field] = false
+            end
             db[SetKey(category.key)] = set
         end
         db.nameplateToggleMode = "simple"
@@ -745,7 +748,7 @@ function BBP.BuildNameplateToggleTarget(active, category)
     target.nameplateShowFriendlyPlayers = (friendlySource and friendlySource.nameplateShowFriendlyPlayers) and true or false
 
     local inPvE = category == "dungeon" or category == "raid"
-    if inPvE and db.friendlyHideHealthBar and not db.doNotHideFriendlyHealthbarInPve then
+    if inPvE and BBP.HideHealthbarZoneAllows(category) then
         target[ONLY_NAME_CVAR] = true
     end
 
@@ -818,6 +821,7 @@ function BBP.EnableTotemIndicatorCVars()
 end
 
 local function DelayedToggleCheck()
+    BBP.UpdateVisibilityZone()
     BBP.UpdateNameplateToggles()
 end
 
@@ -842,6 +846,7 @@ toggleEventFrame:SetScript("OnEvent", function(self, event)
         BBP.UpdateNameplateToggles(true)
         return
     end
+    BBP.UpdateVisibilityZone()
     BBP.UpdateNameplateToggles(event == "PLAYER_ENTERING_WORLD")
     if event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" or event == "PLAYER_ENTERING_BATTLEGROUND" then
         C_Timer.After(1.5, DelayedToggleCheck)

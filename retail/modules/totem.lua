@@ -340,6 +340,19 @@ end
 
 BBP.DisableTotemAuraContainer = DisableTotemAuraContainer
 
+local centeredNameAnchors = { TOP = true, BOTTOM = true, CENTER = true }
+
+local function NameIsOffCenter(frame)
+    local db = BetterBlizzPlatesDB
+    if not db.useFakeName then return false end
+    local container = frame.HealthBarsContainer
+    if frame.BetterBlizzPlates.unitInfo.isFriend then
+        if db.useFakeNameAnchorBottom or (container and container.alphaZero) then return false end
+        return not (centeredNameAnchors[db.fakeNameAnchorFriendly] and centeredNameAnchors[db.fakeNameAnchorRelativeFriendly])
+    end
+    return not (centeredNameAnchors[db.fakeNameAnchor] and centeredNameAnchors[db.fakeNameAnchorRelative])
+end
+
 function BBP.CreateTotemComponents(frame, size)
     local config = frame.BetterBlizzPlates.config
     if not frame.totemIndicator then
@@ -360,7 +373,7 @@ function BBP.CreateTotemComponents(frame, size)
     if config.totemIndicatorHideNameAndShiftIconDown then
         anchorFrame = frame.healthBar
     elseif config.totemIndicatorAnchor == "TOP" then
-        anchorFrame = frame.name
+        anchorFrame = NameIsOffCenter(frame) and frame.healthBar or frame.name
     else
         anchorFrame = frame.healthBar
     end
@@ -512,7 +525,7 @@ function BBP.ApplyTotemIconsAndColorNameplate(frame)
     if config.totemIndicatorHideNameAndShiftIconDown then
         totemIndicatorSwappingAnchor = frame.healthBar
     elseif config.totemIndicatorAnchor == "TOP" then
-        totemIndicatorSwappingAnchor = frame.name
+        totemIndicatorSwappingAnchor = NameIsOffCenter(frame) and frame.healthBar or frame.name
     else
         totemIndicatorSwappingAnchor = frame.healthBar
     end
@@ -719,7 +732,7 @@ function BBP.UpdateTotemPos(frame)
     if config.totemIndicatorHideNameAndShiftIconDown then
         totemIndicatorSwappingAnchor = frame.healthBar
     elseif config.totemIndicatorAnchor == "TOP" then
-        totemIndicatorSwappingAnchor = frame.name
+        totemIndicatorSwappingAnchor = NameIsOffCenter(frame) and frame.healthBar or frame.name
     else
         totemIndicatorSwappingAnchor = frame.healthBar
     end

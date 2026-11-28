@@ -82,12 +82,13 @@ function BBP.GetTalentRole()
     return roles[bestIndex] or "DAMAGER"
 end
 
-local LEVEL_BADGE_SCALE = 1.2
 local LEVEL_BADGE_X_OFFSET = 5
-local LEVEL_BADGE_BOTTOM_INSET = 0.5
+local LEVEL_BADGE_SHARED_X_OFFSET = 1.5
+local BG_LEFT_OVERHANG, BG_RIGHT_OVERHANG = 2, 8.5
+local TARGET_BORDER_TOP_DROP = 0.5
+local NAME_RAISE = 1
 local LEVEL_BADGE_NAME_GAP = 3
-local LEVEL_BADGE_WIDTH = 22
-local CLASSIC_LEVEL_NAME_NUDGE = 14
+local CLASSIC_LEVEL_NAME_INSET = 3
 local SIDE_LEVEL_WIDTH = 17
 local SIDE_LEVEL_X_OFFSET = 4
 local SIDE_LEVEL_HEIGHT = 16
@@ -95,11 +96,11 @@ local LEVEL_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 local LEVEL_TEXT_SIZE = 10
 local LEVEL_SKULL_PER_FONT_SIZE = 1.6
 
-local function GetLevelBadgeWidth()
-    local blizzardWidth = NamePlateSetupOptions and NamePlateSetupOptions.playerLevelDiffWidth
-    local blizzardBase = NamePlateConstants and NamePlateConstants.LEVEL_INDICATOR_WIDTH
-    if not blizzardWidth or not blizzardBase or blizzardBase <= 0 then return LEVEL_BADGE_WIDTH end
-    return blizzardWidth * LEVEL_BADGE_WIDTH / blizzardBase
+local function GetLevelBadgeWidth(frame)
+    if BetterBlizzPlatesDB.levelKeepSquare then
+        return (BBP.GetHealthbarHeight(frame.unit) + 5) * BBP.LevelBadgeSquareRatio()
+    end
+    return NamePlateSetupOptions.playerLevelDiffWidth
 end
 
 local function KeepArtAlpha(texture, key, levelFrame)
@@ -112,32 +113,8 @@ end
 local function SetUpLevelBadgeArt(levelFrame)
     if levelFrame.bbpBadgeArtSetUp then return end
     levelFrame.bbpBadgeArtSetUp = true
-
-    local icon = levelFrame.playerLevelDiffIcon
-    local text = levelFrame.playerLevelDiffText
-    local border = levelFrame.selectedBorder
-    if icon then KeepArtAlpha(icon, "bbpArtAlpha", levelFrame) end
-    if border then KeepArtAlpha(border, "bbpBorderAlpha", levelFrame) end
-
-    if icon then
-        icon:ClearAllPoints()
-        icon:SetPoint("CENTER", levelFrame, "CENTER", 0, 0)
-        icon:SetScale(LEVEL_BADGE_SCALE)
-        if border then
-            border:ClearAllPoints()
-            border:SetPoint("TOPLEFT", icon, "TOPLEFT", -1, 1.5)
-            border:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 0, -1)
-        end
-    end
-    if text then
-        text:SetScale(LEVEL_BADGE_SCALE)
-    end
-end
-
-local function GetLevelBadgeSquish(healthBarHeight)
-    if healthBarHeight >= 27 then return 2 end
-    if healthBarHeight > 21 then return 1 end
-    return -1
+    if levelFrame.playerLevelDiffIcon then KeepArtAlpha(levelFrame.playerLevelDiffIcon, "bbpArtAlpha", levelFrame) end
+    if levelFrame.selectedBorder then KeepArtAlpha(levelFrame.selectedBorder, "bbpBorderAlpha", levelFrame) end
 end
 
 local function BarHidden(frame)
@@ -157,36 +134,7 @@ function BBP.SyncNameLevelScale(frame)
     holder:SetIgnoreParentScale(ignore)
 end
 
-local function AnchorLevelBadge(frame, levelFrame, followHealthBar, squish)
-    squish = followHealthBar and squish or 0
-    levelFrame.bbpClassicAnchor = not followHealthBar
-    if levelFrame.bbpFollowsHealthBar == followHealthBar and levelFrame.bbpBadgeSquish == squish then return end
-    levelFrame.bbpFollowsHealthBar = followHealthBar
-    levelFrame.bbpBadgeSquish = squish
-    levelFrame:ClearAllPoints()
-    if followHealthBar then
-        levelFrame:SetPoint("TOPLEFT", frame.HealthBarsContainer, "TOPRIGHT", LEVEL_BADGE_X_OFFSET, -squish)
-        levelFrame:SetPoint("BOTTOMLEFT", frame.HealthBarsContainer, "BOTTOMRIGHT", LEVEL_BADGE_X_OFFSET, LEVEL_BADGE_BOTTOM_INSET + squish)
-    else
-        levelFrame:SetPoint("RIGHT", frame.HealthBarsContainer, "LEFT", 0, 0)
-    end
-end
-
-local function SizeLevelBadgeArt(levelFrame, height)
-    local width = levelFrame:GetWidth()
-    height = height or levelFrame:GetHeight()
-    if not width or not height then return end
-    if issecretvalue(width) or issecretvalue(height) then return end
-    if height <= 0 then return end
-    if levelFrame.playerLevelDiffIcon then
-        levelFrame.playerLevelDiffIcon:SetSize(width, height)
-    end
-    if levelFrame.highLevelTexture then
-        levelFrame.highLevelTexture:SetSize(height, height)
-    end
-end
-
-local function LevelBadgeFollowsHealthBar()
+local function DefaultLook()
     local db = BetterBlizzPlatesDB
     return not (db.classicNameplates or db.classicRetailNameplates)
 end
@@ -196,14 +144,23 @@ function BBP.EliteRingActive()
     return db.eliteDragonTweaks and db.levelFrameEliteIcon and true or false
 end
 
+function BBP.LevelSharesWidth()
+    local db = BetterBlizzPlatesDB
+    if db.classicRetailNameplates or db.hideLevelFrameBackground or db.hideLevelFrame then return false end
+    if db.classicNameplates then return db.levelShareWidthClassic end
+    return db.levelShareWidth
+end
+
 local function UserHidesLevel(frame)
     local db = BetterBlizzPlatesDB
     if db.hideLevelFrame then return true end
     local unit = frame and frame.unit
     if not unit then return false end
+    if frame.classIndicatorHideName or frame.ppChange then return true end
     if db.hideMaxLevel and BBP.IsMaxLevel(unit) then return true end
+    if BBP.IsFriendlyPet(unit) then return true end
     if not db.hideLevelOnFriendly then return false end
-    return (BBP.isFriend and BBP.isFriend(unit)) and true or false
+    return BBP.IsLevelFriendly(unit)
 end
 
 function BBP.IsLevelHidden(frame)
@@ -218,39 +175,7 @@ local function SideLevel()
 end
 
 local function LevelOutsideHealthBar()
-    local db = BetterBlizzPlatesDB
-    if db.classicNameplates then return false end
-    return (db.classicRetailNameplates or db.hideLevelFrameBackground or db.centerNameplateHealthBar) and true or false
-end
-
-local function SyncLevelBadge(frame, height)
-    local levelFrame = frame.PlayerLevelDiffFrame
-    if not levelFrame or levelFrame:IsForbidden() then return end
-
-    local followHealthBar = LevelBadgeFollowsHealthBar()
-
-    if followHealthBar then
-        levelFrame:SetWidth(GetLevelBadgeWidth())
-        levelFrame.bbpWidthOverridden = true
-        height = height or frame.HealthBarsContainer:GetHeight()
-        if height and not issecretvalue(height) then
-            local squish = GetLevelBadgeSquish(height)
-            AnchorLevelBadge(frame, levelFrame, true, squish)
-            SizeLevelBadgeArt(levelFrame, height - LEVEL_BADGE_BOTTOM_INSET - squish * 2)
-        else
-            AnchorLevelBadge(frame, levelFrame, true, levelFrame.bbpBadgeSquish or 0)
-        end
-    else
-        AnchorLevelBadge(frame, levelFrame, false, 0)
-        if levelFrame.bbpWidthOverridden then
-            local blizzardWidth = NamePlateSetupOptions and NamePlateSetupOptions.playerLevelDiffWidth
-            if blizzardWidth then
-                levelFrame:SetWidth(blizzardWidth)
-            end
-            levelFrame.bbpWidthOverridden = nil
-        end
-        SizeLevelBadgeArt(levelFrame)
-    end
+    return not BBP.LevelSharesWidth()
 end
 
 local function NameRowHealthText(frame)
@@ -273,18 +198,31 @@ local function RefreshNameRow(frame, healthBar)
     RestoreBlizzardLevelBadgeLayout(frame)
 end
 
+local function LevelBadgeGap()
+    return BBP.LevelSharesWidth() and DefaultLook() and LEVEL_BADGE_SHARED_X_OFFSET or LEVEL_BADGE_X_OFFSET
+end
+
+local function PlaceLevelBadge(frame, levelFrame)
+    local gap = LevelBadgeGap()
+    if (levelFrame.bbpBadgeGap or LEVEL_BADGE_X_OFFSET) == gap then return end
+    levelFrame.bbpBadgeGap = gap
+    local healthBar = frame.HealthBarsContainer.healthBar
+    levelFrame:ClearAllPoints()
+    levelFrame:SetPoint("TOPLEFT", healthBar, "TOPRIGHT", gap, 3)
+    levelFrame:SetPoint("BOTTOMLEFT", healthBar, "BOTTOMRIGHT", gap, -2)
+end
+
 function RestoreBlizzardLevelBadgeLayout(frame)
     local levelFrame = frame.PlayerLevelDiffFrame
     if not levelFrame or levelFrame:IsForbidden() or not frame.unit then return end
-    local followsHealthBar = levelFrame.bbpFollowsHealthBar
-    local sideLevel = SideLevel()
-    if not followsHealthBar and not sideLevel and not BetterBlizzPlatesDB.classicNameplates then return end
+    levelFrame:SetWidth(GetLevelBadgeWidth(frame))
+    PlaceLevelBadge(frame, levelFrame)
+    BBP.UpdateTargetBorderSpan(frame)
     if BarHidden(frame) then return end
+    local db = BetterBlizzPlatesDB
 
-    local badgeSpace = BBP.GetLevelBadgeSpace(frame)
-    local auraOffset = 5 + badgeSpace
-
-    local auras = (followsHealthBar or sideLevel) and frame.AurasFrame
+    local auraOffset = 5 + BBP.GetLevelSpace(frame)
+    local auras = frame.AurasFrame
     if auras then
         if auras.CrowdControlListFrame then
             auras.CrowdControlListFrame:SetPoint("LEFT", frame.HealthBarsContainer, "RIGHT", auraOffset, 0)
@@ -293,7 +231,7 @@ function RestoreBlizzardLevelBadgeLayout(frame)
             auras.LossOfControlFrame:SetPoint("LEFT", frame.HealthBarsContainer, "RIGHT", auraOffset, 0)
         end
     end
-    if sideLevel and BetterBlizzPlatesDB.classicRetailNameplates then return end
+    if db.classicRetailNameplates then return end
 
     local setupOptions = NamePlateSetupOptions
     local styles = NamePlateConstants and NamePlateConstants.NAME_ANCHOR_STYLES
@@ -302,21 +240,17 @@ function RestoreBlizzardLevelBadgeLayout(frame)
     local style = setupOptions.unitNameAnchorStyle
     if style == styles.InsideHealthBar or style == styles.CenteredAboveHealthBar then return end
 
-    local nameSpacing = setupOptions.healthBarToNameAboveSpacing or 0
+    local nameSpacing = (setupOptions.healthBarToNameAboveSpacing or 0) + NAME_RAISE
     local healthText = NameRowHealthText(frame)
     frame.name:ClearAllPoints()
     frame.name:SetPoint("BOTTOMLEFT", frame.HealthBarsContainer, "TOPLEFT", 0, nameSpacing)
-    if not followsHealthBar then
-        local classicLevel = frame.ClassicLevelFrame
-        local levelShown = not BetterBlizzPlatesDB.hideLevelFrameBackground and classicLevel and ((classicLevel.text and classicLevel.text:IsShown()) or (classicLevel.skull and classicLevel.skull:IsShown()))
-        frame.name:SetPoint("BOTTOMRIGHT", frame.HealthBarsContainer, "TOPRIGHT", levelShown and CLASSIC_LEVEL_NAME_NUDGE or 0, nameSpacing)
-    elseif healthText then
+    if healthText and not db.classicNameplates then
         frame.name:SetPoint("RIGHT", healthText, "LEFT", -2, 0)
-    elseif badgeSpace > 0 and not LevelOutsideHealthBar() then
-        frame.name:SetPoint("RIGHT", frame.HealthBarsContainer, "RIGHT", badgeSpace, LEVEL_BADGE_BOTTOM_INSET / 2)
-    else
-        frame.name:SetPoint("BOTTOMRIGHT", frame.HealthBarsContainer, "TOPRIGHT", 0, nameSpacing)
+        return
     end
+    local span = BBP.GetLevelSpanAnchor(frame, "TOP")
+    local inset = (db.classicNameplates and BBP.LevelSharesWidth() and BBP.GetLevelSpace(frame) > 0) and -CLASSIC_LEVEL_NAME_INSET or 0
+    frame.name:SetPoint("BOTTOMRIGHT", span, "TOPRIGHT", inset, nameSpacing)
 end
 
 local function DisplayedLevelFrame(frame)
@@ -328,7 +262,7 @@ local function DisplayedLevelFrame(frame)
 end
 
 local function LevelBadgeFrame(frame)
-    if not LevelBadgeFollowsHealthBar() then return nil end
+    if not DefaultLook() then return nil end
     return DisplayedLevelFrame(frame)
 end
 
@@ -338,13 +272,9 @@ function BBP.GetLevelBadgeSpace(frame)
         return SIDE_LEVEL_X_OFFSET + SIDE_LEVEL_WIDTH, SIDE_LEVEL_X_OFFSET + SIDE_LEVEL_WIDTH / 2
     end
     if not LevelBadgeFrame(frame) then return 0, 0 end
-    local width = GetLevelBadgeWidth()
-    return width + LEVEL_BADGE_X_OFFSET, LEVEL_BADGE_X_OFFSET + width / 2
-end
-
-function BBP.GetLevelBarReserve(frame)
-    if LevelOutsideHealthBar() then return 0 end
-    return (BBP.GetLevelBadgeSpace(frame))
+    local width = GetLevelBadgeWidth(frame)
+    local gap = LevelBadgeGap()
+    return width + gap, gap + width / 2
 end
 
 local CLASSIC_LEVEL_SPACE = 17
@@ -352,6 +282,138 @@ local CLASSIC_LEVEL_SPACE = 17
 local function ClassicLevelSpace(frame)
     local db = BetterBlizzPlatesDB
     return (db.classicNameplates and not (db.hideLevelFrameBackground or BBP.IsLevelHidden(frame))) and CLASSIC_LEVEL_SPACE or 0
+end
+
+local function ClassicGlowShown(frame)
+    local db = BetterBlizzPlatesDB
+    return db.classicNameplates and db.classicNameplatesTargetGlow and not BarHidden(frame)
+end
+
+local function ClassicGlowSpace(frame)
+    if not ClassicGlowShown(frame) then return 0 end
+    return ClassicLevelSpace(frame)
+end
+
+BBP.classicGlow = { top = 0.5, bottom = -0.5, left = 1, right = 3, rightShift = -1, gap = 4 }
+local NO_GLOW_TUNE = { top = 0, bottom = 0, left = 0, right = 0, rightShift = 0 }
+
+local function MergesTargetBorder(frame)
+    if not BBP.LevelSharesWidth() or SideLevel() or BarHidden(frame) then return false end
+    return LevelBadgeFrame(frame) ~= nil
+end
+
+BBP.levelBridge = { top = 3, bottom = -1.5, left = 0, outerLeft = -3, right = 4, classicRight = 0, u = 0.3, r = 1, g = 1, b = 1 }
+
+local function SyncLevelBridge(healthBar)
+    local glow = healthBar.selectedBorder
+    local r, g, b, a = glow:GetVertexColor()
+    local tune = BBP.levelBridge
+    local alpha = glow:GetAlpha()
+    local desaturated = glow:IsDesaturated()
+    local shown = healthBar.bbpBridgeActive and glow:IsShown()
+    for _, strip in ipairs(healthBar.bbpLevelBridge) do
+        strip:SetDesaturated(desaturated)
+        strip:SetVertexColor(tune.r * r, tune.g * g, tune.b * b, a)
+        strip:SetAlpha(alpha)
+        strip:SetShown(shown)
+    end
+end
+
+local function LevelBridge(healthBar)
+    if healthBar.bbpLevelBridge then return healthBar.bbpLevelBridge end
+    local strips = {}
+    for i = 1, 3 do
+        strips[i] = healthBar:CreateTexture(nil, "BACKGROUND", nil, -8)
+    end
+    healthBar.bbpLevelBridge = strips
+    local glow = healthBar.selectedBorder
+    local function Sync() SyncLevelBridge(healthBar) end
+    hooksecurefunc(glow, "Show", Sync)
+    hooksecurefunc(glow, "Hide", Sync)
+    hooksecurefunc(glow, "SetShown", Sync)
+    hooksecurefunc(glow, "SetVertexColor", Sync)
+    hooksecurefunc(glow, "SetAlpha", Sync)
+    hooksecurefunc(glow, "SetDesaturated", Sync)
+    return strips
+end
+
+local function GlowEdgePiece(healthBar)
+    for _, slice in ipairs(healthBar.bbpBorderSlices or {}) do
+        if slice.tex == healthBar.selectedBorder then return slice.parts[4] end
+    end
+end
+
+local function SetBridgeArt(healthBar, strips)
+    local edge = GlowEdgePiece(healthBar)
+    if not edge then return false end
+    local left, top, _, _, _, _, right, bottom = edge:GetTexCoord()
+    local u = left + (right - left) * BBP.levelBridge.u
+    local v = (top + bottom) / 2
+    for _, strip in ipairs(strips) do
+        strip:SetTexture(edge:GetTexture())
+        strip:SetTexCoord(u, u + 0.0001, v, v + 0.0001)
+    end
+    return true
+end
+
+local function PlaceBridge(healthBar, strips, right, glow)
+    local tune = BBP.levelBridge
+    local above, beside, below = strips[1], strips[2], strips[3]
+    above:ClearAllPoints()
+    above:SetPoint("TOPLEFT", healthBar, "TOPRIGHT", tune.outerLeft, tune.top - glow.top)
+    above:SetPoint("BOTTOMRIGHT", healthBar, "TOPRIGHT", right, 0)
+    beside:ClearAllPoints()
+    beside:SetPoint("TOPLEFT", healthBar, "TOPRIGHT", tune.left, 0)
+    beside:SetPoint("BOTTOMRIGHT", healthBar, "BOTTOMRIGHT", right, 0)
+    below:ClearAllPoints()
+    below:SetPoint("TOPLEFT", healthBar, "BOTTOMRIGHT", tune.outerLeft, 0)
+    below:SetPoint("BOTTOMRIGHT", healthBar, "BOTTOMRIGHT", right, tune.bottom + glow.bottom)
+end
+
+local function SyncGlowSnap(frame, healthBar, classic)
+    if healthBar.bbpGlowSnapped == classic then return end
+    local border = frame.BetterBlizzPlates and frame.BetterBlizzPlates.bbpBorder
+    if classic and not border then return end
+    for _, slice in ipairs(healthBar.bbpBorderSlices or {}) do
+        if slice.tex == healthBar.selectedBorder then
+            local snap, bias = false, 0
+            if classic then snap, bias = border.left:IsSnappingToPixelGrid(), border.left:GetTexelSnappingBias() end
+            for _, part in ipairs(slice.parts) do
+                part:SetSnapToPixelGrid(snap)
+                part:SetTexelSnappingBias(bias)
+            end
+            healthBar.bbpGlowSnapped = classic
+        end
+    end
+end
+
+function BBP.UpdateTargetBorderSpan(frame)
+    local healthBar = frame.HealthBarsContainer.healthBar
+    local offsets = NamePlateConstants.SELECTED_BORDER_OFFSETS
+    local x = offsets.bottomRightX
+    local merged = MergesTargetBorder(frame)
+    local classicSpace = not merged and ClassicGlowSpace(frame) or 0
+    local bridged = merged or classicSpace > 0
+    local space = merged and BBP.GetLevelBadgeSpace(frame) or classicSpace + BBP.levelBridge.classicRight
+    local classicGlow = ClassicGlowShown(frame) and true or false
+    SyncGlowSnap(frame, healthBar, classicGlow)
+    local glow = classicGlow and BBP.classicGlow or NO_GLOW_TUNE
+    if bridged then
+        x = space + BG_LEFT_OVERHANG - offsets.topLeftX - BG_RIGHT_OVERHANG
+    end
+    x = x + (classicSpace > 0 and glow.right or -glow.left) + glow.rightShift
+    healthBar.selectedBorder:SetPoint("TOPLEFT", healthBar.bgTexture, "TOPLEFT", offsets.topLeftX + glow.left, offsets.topLeftY - TARGET_BORDER_TOP_DROP - glow.top)
+    healthBar.selectedBorder:SetPoint("BOTTOMRIGHT", healthBar.bgTexture, "BOTTOMRIGHT", x, offsets.bottomRightY + glow.bottom)
+    if not bridged and not healthBar.bbpLevelBridge then return end
+    local strips = LevelBridge(healthBar)
+    healthBar.bbpBridgeActive = bridged and SetBridgeArt(healthBar, strips)
+    if healthBar.bbpBridgeActive then PlaceBridge(healthBar, strips, merged and LevelBadgeGap() + BBP.levelBridge.right or BBP.classicGlow.gap, glow) end
+    SyncLevelBridge(healthBar)
+end
+
+function BBP.GetLevelBarReserve(frame)
+    if LevelOutsideHealthBar() then return 0 end
+    return (BBP.GetLevelBadgeSpace(frame))
 end
 
 function BBP.GetLevelSpace(frame)
@@ -363,22 +425,14 @@ function BBP.UpdateLevelSpan(frame, space)
     local healthBar = frame.HealthBarsContainer
     if not span or not healthBar then return end
 
-    local levelFrame = LevelBadgeFrame(frame)
     space = space or BBP.GetLevelSpace(frame)
-    if LevelOutsideHealthBar() or frame.bbpLevelOnName then
-        levelFrame, space = nil, 0
-    end
-    local relTo = levelFrame or healthBar
-    if span.bbpRelTo == relTo and span.bbpSpace == space then return end
-    span.bbpRelTo, span.bbpSpace = relTo, space
+    if LevelOutsideHealthBar() or frame.bbpLevelOnName then space = 0 end
+    if span.bbpSpace == space then return end
+    span.bbpSpace = space
 
     span:ClearAllPoints()
     span:SetPoint("TOPLEFT", healthBar, "TOPLEFT", 0, 0)
-    if levelFrame then
-        span:SetPoint("BOTTOMRIGHT", levelFrame, "BOTTOMRIGHT", 0, 0)
-    else
-        span:SetPoint("BOTTOMRIGHT", healthBar, "BOTTOMRIGHT", space, 0)
-    end
+    span:SetPoint("BOTTOMRIGHT", healthBar, "BOTTOMRIGHT", space, 0)
 end
 
 local centeredAnchors = { TOP = true, BOTTOM = true, CENTER = true }
@@ -396,7 +450,7 @@ local function RestoreBlizzardName(frame, setupOptions, styles)
     local name = frame.name
     local container = frame.HealthBarsContainer
     local style = setupOptions.unitNameAnchorStyle
-    local spacing = setupOptions.healthBarToNameAboveSpacing or 0
+    local spacing = (setupOptions.healthBarToNameAboveSpacing or 0) + NAME_RAISE
     local healthText = container.healthBar and container.healthBar.Text
     name:ClearAllPoints()
     if style == styles.InsideHealthBar then
@@ -460,7 +514,7 @@ end
 
 local function UpdateNameLevel(frame)
     local levelFrame = frame.PlayerLevelDiffFrame
-    local shown = frame.bbpLevelOnName and not frame.nameHidden and LevelBadgeFollowsHealthBar() and not UserHidesLevel(frame)
+    local shown = frame.bbpLevelOnName and not frame.nameHidden and not UserHidesLevel(frame)
         and levelFrame and not levelFrame:IsForbidden() and levelFrame:ShouldDisplay(frame.unit) and true or false
     local holder = frame.bbpNameLevel
     if not shown then
@@ -499,17 +553,14 @@ function BBP.UpdateHiddenBarName(frame)
     if frame:IsForbidden() or not frame.unit or not frame.name or not frame.HealthBarsContainer then return end
     local hidden = BarHidden(frame)
     frame.bbpLevelOnName = hidden
+    BBP.UpdateDefaultRaidmarker(frame)
     local levelFrame = frame.PlayerLevelDiffFrame
     if levelFrame and not levelFrame:IsForbidden() then
         levelFrame:SetAlpha(BlizzardLevelAlpha(frame))
     end
     local levelOnName = UpdateNameLevel(frame)
-    if not hidden then
-        SyncLevelBadge(frame)
+    if not hidden or BetterBlizzPlatesDB.useFakeName then
         BBP.UpdateLevelSpan(frame)
-    elseif BetterBlizzPlatesDB.useFakeName then
-        BBP.UpdateLevelSpan(frame)
-        SyncLevelBadge(frame)
     end
     if BetterBlizzPlatesDB.useFakeName then return end
     local setupOptions = NamePlateSetupOptions
@@ -546,7 +597,6 @@ function BBP.UpdateHiddenBarName(frame)
         name:SetPoint("BOTTOMLEFT", span, "TOPLEFT", 4, 2)
         name:SetPoint("BOTTOMRIGHT", span, "TOPRIGHT", -4, 2)
     end
-    SyncLevelBadge(frame)
 end
 
 function BBP.SetHealthBarHidden(frame, hidden)
@@ -633,7 +683,8 @@ local function GetLevelOverlay(frame, levelFrame)
     overlay.eliteRing = overlay:CreateTexture(nil, "ARTWORK")
 
     overlay.text = overlay:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    overlay.text:SetFont(LEVEL_TEXT_FONT, LEVEL_TEXT_SIZE)
+    overlay.text:SetFont(BBP.LevelFont(LEVEL_TEXT_FONT), LEVEL_TEXT_SIZE)
+    overlay.text:SetSmoothScaling(true)
     overlay.text:SetJustifyH("CENTER")
     overlay.text:SetPoint("CENTER", overlay, "CENTER", 0, 0)
     overlay.text:SetShadowColor(0, 0, 0, 1)
@@ -726,10 +777,11 @@ local function PlaceLevelText(frame, overlay, db)
     local x = moved and ((db.levelTextXPos or 0) + LevelTextSideGap(relPoint)) or 0
     local y = moved and (db.levelTextYPos or 0) or 0
     local relTo = moved and frame.HealthBarsContainer or overlay
-    local font, outline = LEVEL_TEXT_FONT, ""
-    if db.classicRetailNameplates and not db.classicNameplates and BBP.GetNameplateFont then
-        local npFont, npOutline = BBP.GetNameplateFont()
-        font, outline = npFont or font, npOutline or outline
+    local font = BBP.LevelFont(LEVEL_TEXT_FONT)
+    local npFont, outline = BBP.GetNameplateFont()
+    outline = outline or "OUTLINE, SLUG"
+    if db.classicRetailNameplates and not db.classicNameplates then
+        font = npFont or font
     end
     if overlay.bbpTextSize ~= size or overlay.bbpFont ~= font or overlay.bbpOutline ~= outline then
         overlay.bbpTextSize = size
@@ -772,10 +824,11 @@ function BBP.PlaceClassicLevelText(frame)
         textX = noBackground and 13 or 10
         skullX = noBackground and 4 or 2
     end
+    local font = BBP.LevelFont(LEVEL_TEXT_FONT)
     local layout = classicLevel.bbpLayout
-    if layout and layout[1] == textPoint and layout[2] == relPoint and layout[3] == textX and layout[4] == skullX and layout[5] == y and layout[6] == size then return end
-    classicLevel.bbpLayout = { textPoint, relPoint, textX, skullX, y, size }
-    classicLevel.text:SetFont(LEVEL_TEXT_FONT, size, "OUTLINE")
+    if layout and layout[1] == textPoint and layout[2] == relPoint and layout[3] == textX and layout[4] == skullX and layout[5] == y and layout[6] == size and layout[7] == font then return end
+    classicLevel.bbpLayout = { textPoint, relPoint, textX, skullX, y, size, font }
+    classicLevel.text:SetFont(font, size, "OUTLINE")
     classicLevel.text:ClearAllPoints()
     classicLevel.text:SetPoint(textPoint, relTo, relPoint, textX, y)
     classicLevel.skull:SetSize(skullSize, skullSize)
@@ -797,9 +850,15 @@ local function UpdateLevelOverlay(frame, levelFrame, db, levelHidden)
 
     local blizzardAlpha = hideBackground and 0 or 1
     levelFrame.bbpArtAlpha = blizzardAlpha
-    levelFrame.bbpBorderAlpha = db.hideTargetBorder and 0 or blizzardAlpha
+    levelFrame.bbpBorderAlpha = (db.hideTargetBorder or MergesTargetBorder(frame)) and 0 or blizzardAlpha
     if levelFrame.playerLevelDiffIcon then levelFrame.playerLevelDiffIcon:SetAlpha(blizzardAlpha) end
-    if levelFrame.playerLevelDiffText then levelFrame.playerLevelDiffText:SetAlpha(blizzardAlpha) end
+    if levelFrame.playerLevelDiffText then
+        levelFrame.playerLevelDiffText:SetAlpha(blizzardAlpha)
+        if not levelFrame.bbpSmoothText then
+            levelFrame.bbpSmoothText = true
+            levelFrame.playerLevelDiffText:SetSmoothScaling(true)
+        end
+    end
     if levelFrame.highLevelTexture then levelFrame.highLevelTexture:SetAlpha(blizzardAlpha) end
     if levelFrame.selectedBorder then levelFrame.selectedBorder:SetAlpha(levelFrame.bbpBorderAlpha) end
 
@@ -889,9 +948,6 @@ function BBP.UpdateBlizzardLevelFrame(frame)
     if frame.HealthBarsContainer and not frame.bbpLevelFrameHooked then
         frame.bbpLevelFrameHooked = true
         HookLevelDiffUpdates()
-        hooksecurefunc(frame.HealthBarsContainer, "SetHeight", function(_, height)
-            SyncLevelBadge(frame, height)
-        end)
         if frame.UpdateAnchors then
             hooksecurefunc(frame, "UpdateAnchors", function()
                 RestoreBlizzardLevelBadgeLayout(frame)
@@ -905,7 +961,6 @@ function BBP.UpdateBlizzardLevelFrame(frame)
             end)
         end
     end
-    SyncLevelBadge(frame)
     RestoreBlizzardLevelBadgeLayout(frame)
     RefreshLevelBadgeSpace(frame)
     UpdateLevelOverlay(frame, levelFrame, db, levelHidden)

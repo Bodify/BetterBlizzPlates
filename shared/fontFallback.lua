@@ -71,7 +71,7 @@ local function FindTextFamily(file, flags, size)
     return bySize and bySize[size]
 end
 
-local function CreateTextFamily(file, flags, size)
+local function CreateTextFamily(file, flags, size, key, shadow)
     local members = {}
     for i, alphabet in ipairs(ALPHABETS) do
         members[i] = {
@@ -83,38 +83,74 @@ local function CreateTextFamily(file, flags, size)
     end
     textFamiliesCount = textFamiliesCount + 1
     local family = CreateFontFamily("BBPTextFont" .. textFamiliesCount, members)
+    if shadow then
+        family:SetShadowColor(0, 0, 0, 1)
+        family:SetShadowOffset(1, -1)
+        for _, alphabet in ipairs(ALPHABETS) do
+            local member = family:GetFontObjectForAlphabet(alphabet)
+            member:SetShadowColor(0, 0, 0, 1)
+            member:SetShadowOffset(1, -1)
+        end
+    end
     local byFlags = textFamilies[file]
     if not byFlags then
         byFlags = {}
         textFamilies[file] = byFlags
     end
-    local bySize = byFlags[flags]
+    local bySize = byFlags[key]
     if not bySize then
         bySize = {}
-        byFlags[flags] = bySize
+        byFlags[key] = bySize
     end
     bySize[size] = family
     return family
 end
 
-function BBP.SetTextFont(fontString, file, size, flags)
+local function ShadowOn()
+    local db = BetterBlizzPlatesDB
+    return db.useCustomFont and db.customFontShadow or false
+end
+
+local function ApplyShadow(fontString, swapped)
+    if ShadowOn() then
+        local r, g, b, a = fontString:GetShadowColor()
+        local x, y = fontString:GetShadowOffset()
+        if r == 0 and g == 0 and b == 0 and a == 1 and x == 1 and y == -1 then
+            if not swapped then return end
+        else
+            fontString.bbpShadowSaved = { r, g, b, a, x, y }
+        end
+        fontString:SetShadowColor(0, 0, 0, 1)
+        fontString:SetShadowOffset(0, 0)
+        fontString:SetShadowOffset(1, -1)
+    elseif fontString.bbpShadowSaved then
+        local saved = fontString.bbpShadowSaved
+        fontString.bbpShadowSaved = nil
+        fontString:SetShadowColor(saved[1], saved[2], saved[3], saved[4])
+        fontString:SetShadowOffset(saved[5], saved[6])
+    end
+end
+
+local function ApplyTextFont(fontString, file, size, flags)
     flags = flags or ""
     if not supported or not file or not size then
         fontString:SetFont(file, size, flags)
-        return
+        return true
     end
     size = math.floor(size * 100 + 0.5) / 100
-    local family = FindTextFamily(file, flags, size) or CreateTextFamily(file, flags, size)
+    local shadow = ShadowOn()
+    local key = shadow and flags .. "|shadow" or flags
+    local family = FindTextFamily(file, key, size) or CreateTextFamily(file, flags, size, key, shadow)
     local _, height = fontString:GetFont()
     local resized = not height or height - size > 0.01 or size - height > 0.01
     local current = fontString:GetFontObject()
-    if current == family and not resized then return end
+    if current == family and not resized then return false end
     local r, g, b, a = fontString:GetTextColor()
     local sr, sg, sb, sa = fontString:GetShadowColor()
     local sx, sy = fontString:GetShadowOffset()
     local justifyH, justifyV = fontString:GetJustifyH(), fontString:GetJustifyV()
     if current == family then
-        fontString:SetFont(file, size, flags)
+        fontString:SetFontObject(stock)
     end
     fontString:SetFontObject(family)
     fontString:SetTextColor(r, g, b, a)
@@ -122,6 +158,11 @@ function BBP.SetTextFont(fontString, file, size, flags)
     fontString:SetShadowOffset(sx, sy)
     fontString:SetJustifyH(justifyH)
     fontString:SetJustifyV(justifyV)
+    return true
+end
+
+function BBP.SetTextFont(fontString, file, size, flags)
+    ApplyShadow(fontString, ApplyTextFont(fontString, file, size, flags))
 end
 
 local function SetHealthTextPart(text, file, size, flags)

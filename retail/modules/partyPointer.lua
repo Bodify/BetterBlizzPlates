@@ -9,6 +9,17 @@ local HealerSpecs = {
     [1468] = true,  --> preservation evoker  
 }
 
+local TankSpecs = {
+    [250] = true,
+    [581] = true,
+    [104] = true,
+    [268] = true,
+    [66] = true,
+    [73] = true,
+}
+
+local POINTER_ON = "partyPointerOn"
+
 local ppTextures = {
     [1] = "UI-QuestPoiImportant-QuestNumber-SuperTracked",
     [2] = "CreditsScreen-Assets-Buttons-Rewind", --rotate
@@ -40,8 +51,6 @@ function BBP.PartyPointer(frame)
 
     if not config.partyPointerInitialized or BBP.needsUpdate then
         config.partyPointerTestMode = BetterBlizzPlatesDB.partyPointerTestMode
-        config.partyPointerArenaOnly = BetterBlizzPlatesDB.partyPointerArenaOnly
-        config.partyPointerBgOnly = BetterBlizzPlatesDB.partyPointerBgOnly
         config.partyPointerHealer = BetterBlizzPlatesDB.partyPointerHealer
         config.partyPointerClassColor = BetterBlizzPlatesDB.partyPointerClassColor
 
@@ -55,11 +64,10 @@ function BBP.PartyPointer(frame)
         config.partyPointerHealerReplace = BetterBlizzPlatesDB.partyPointerHealerReplace
         config.partyPointerTargetIndicator = BetterBlizzPlatesDB.partyPointerTargetIndicator
         config.partyPointerHideAll = BetterBlizzPlatesDB.partyPointerHideAll
-        config.partyPointerHealerOnly = BetterBlizzPlatesDB.partyPointerHealerOnly
+        config.partyPointerRolesAll = BBP.VisibilityRolesAll(POINTER_ON)
         config.partyPointerShowPet = BetterBlizzPlatesDB.partyPointerShowPet
         config.partyPointerAlwaysShowPet = BetterBlizzPlatesDB.partyPointerAlwaysShowPet
         config.partyPointerShowOthersPets = BetterBlizzPlatesDB.partyPointerShowOthersPets
-        config.partyPointerOnlyParty = BetterBlizzPlatesDB.partyPointerOnlyParty
         config.partyPointerHighlight = BetterBlizzPlatesDB.partyPointerHighlight
         config.partyPointerHighlightRGB = BetterBlizzPlatesDB.partyPointerHighlightRGB
         config.partyPointerHighlightScale = BetterBlizzPlatesDB.partyPointerHighlightScale
@@ -67,7 +75,7 @@ function BBP.PartyPointer(frame)
         config.partyPointerInitialized = true
     end
 
-    local partyOnly = config.partyPointerOnlyParty and not UnitInParty(frame.unit)
+    local groupHidden = info.isFriend and info.isPlayer and not BBP.VisibilityGroupRow(frame.unit, POINTER_ON)
 
     local pointerMode = BetterBlizzPlatesDB.partyPointerTexture
     local xOffset = pointerOffsets[pointerMode] or 0
@@ -81,7 +89,7 @@ function BBP.PartyPointer(frame)
     local isOthersPet = config.partyPointerShowOthersPets and UnitIsOtherPlayersPet(frame.unit) and BBP.isInArena and info.isFriend
 
 
-    if not info.isFriend or info.isNpc or info.isSelf or partyOnly then
+    if not info.isFriend or info.isNpc or info.isSelf or groupHidden then
         if isPet or isOthersPet or isPetAndAlwaysShow then
             --
         else
@@ -249,10 +257,8 @@ function BBP.PartyPointer(frame)
             frame.RaidTargetFrame.RaidTargetIcon:SetAlpha(0)
         end
 
-        if config.partyPointerHealerOnly then
-            if not HealerSpecs[testSpecID] then
-                frame.partyPointer.icon:Hide()
-            end
+        if not config.partyPointerRolesAll and not BBP.VisibilityRoleRow(POINTER_ON, HealerSpecs[testSpecID], TankSpecs[testSpecID]) then
+            frame.partyPointer.icon:Hide()
         end
 
         return
@@ -264,16 +270,14 @@ function BBP.PartyPointer(frame)
     frame.partyPointer.healerIcon:SetScale(config.partyPointerHealerScale or 1)
 
     -- Visibility checks
-    if ((config.partyPointerArenaOnly and not BBP.isInArena) or (config.partyPointerBgOnly and not BBP.isInBg)) and not config.partyPointerTestMode then
-        if not ((config.partyPointerArenaOnly and config.partyPointerBgOnly) and (BBP.isInArena or BBP.isInBg)) then
-            frame.partyPointer:Hide()
-            if config.partyPointerHideRaidmarker then
-                if not config.hideRaidmarkIndicator then
-                    frame.RaidTargetFrame.RaidTargetIcon:SetAlpha(1)
-                end
+    if not BBP.partyPointerZoneOn and not config.partyPointerTestMode then
+        frame.partyPointer:Hide()
+        if config.partyPointerHideRaidmarker then
+            if not config.hideRaidmarkIndicator then
+                frame.RaidTargetFrame.RaidTargetIcon:SetAlpha(1)
             end
-            return
         end
+        return
     end
 
     if config.partyPointerAnchor == "TOP" and ShouldShowName(frame) then --isMidnight ShouldShowName == secret?
@@ -283,7 +287,7 @@ function BBP.PartyPointer(frame)
         end
 
         local arenaPoint = nil
-        if BBP.isInArena or BetterBlizzPlatesDB.arenaIndicatorTestMode then
+        if (BBP.isInArena and BetterBlizzPlatesDB.arenaNames) or BetterBlizzPlatesDB.arenaIndicatorTestMode then
             local db = BetterBlizzPlatesDB
             if db.partyIndicatorModeOne then
                 arenaPoint = frame.arenaNumberText
@@ -340,11 +344,9 @@ function BBP.PartyPointer(frame)
     -- Check for Healer Only Mode
     local specID = BBP.GetSpecID(frame)
 
-    if config.partyPointerHealerOnly then
-        if not HealerSpecs[specID] then
-            frame.partyPointer:Hide()
-            return
-        end
+    if not config.partyPointerRolesAll and not BBP.VisibilityRoleRow(POINTER_ON, HealerSpecs[specID], TankSpecs[specID]) then
+        frame.partyPointer:Hide()
+        return
     end
 
     if config.partyPointerHealer then

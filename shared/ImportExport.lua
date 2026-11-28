@@ -20,6 +20,7 @@ local exportKeepKeys = {
     smallPetsHeight = true,
     friendlyHealthBarColorNpcRGB = true,
     friendlyColorNameNpcRGB = true,
+    friendlyNameplateVerticalPosition = true,
 }
 
 local function SameValue(a, b)
