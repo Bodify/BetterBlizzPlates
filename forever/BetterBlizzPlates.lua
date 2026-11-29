@@ -5879,7 +5879,7 @@ function BBP.ColorNameplateBorder(frame) --classic border
     midnightBgBorder.bbpColor = nil
 
     if border then
-        border:SetBorderColor(1,1,1)
+        border:FollowBlizzardColor()
         border:SetDesaturated(false)
     end
 
@@ -5921,7 +5921,7 @@ function BBP.ColorNameplateBorder(frame) --classic border
         SetCastColor(unpack(config.npBorderTargetColorRGB))
         if border then
             border:SetDesaturated(true)
-            border:SetBorderColor(unpack(config.npBorderTargetColorRGB))
+            border:SetOwnColor(unpack(config.npBorderTargetColorRGB))
         elseif not nonMidnightBorder then
             ColorMidnightBorder(unpack(config.npBorderTargetColorRGB))
         end
@@ -5932,7 +5932,7 @@ function BBP.ColorNameplateBorder(frame) --classic border
         SetCastColor(unpack(config.npBorderFocusColorRGB))
         if border then
             border:SetDesaturated(true)
-            border:SetBorderColor(unpack(config.npBorderFocusColorRGB))
+            border:SetOwnColor(unpack(config.npBorderFocusColorRGB))
         elseif not nonMidnightBorder then
             ColorMidnightBorder(unpack(config.npBorderFocusColorRGB))
         end
@@ -5946,7 +5946,7 @@ function BBP.ColorNameplateBorder(frame) --classic border
                 SetCastColor(unpack(config.npBorderEnemyColorRGB))
                 if border then
                     border:SetDesaturated(true)
-                    border:SetBorderColor(unpack(config.npBorderEnemyColorRGB))
+                    border:SetOwnColor(unpack(config.npBorderEnemyColorRGB))
                 elseif not nonMidnightBorder then
                     ColorMidnightBorder(unpack(config.npBorderEnemyColorRGB))
                 end
@@ -5957,7 +5957,7 @@ function BBP.ColorNameplateBorder(frame) --classic border
                 SetCastColor(unpack(config.npBorderNeutralColorRGB))
                 if border then
                     border:SetDesaturated(true)
-                    border:SetBorderColor(unpack(config.npBorderNeutralColorRGB))
+                    border:SetOwnColor(unpack(config.npBorderNeutralColorRGB))
                 elseif not nonMidnightBorder then
                     ColorMidnightBorder(unpack(config.npBorderNeutralColorRGB))
                 end
@@ -5968,7 +5968,7 @@ function BBP.ColorNameplateBorder(frame) --classic border
                 SetCastColor(unpack(config.npBorderFriendlyColorRGB))
                 if border then
                     border:SetDesaturated(true)
-                    border:SetBorderColor(unpack(config.npBorderFriendlyColorRGB))
+                    border:SetOwnColor(unpack(config.npBorderFriendlyColorRGB))
                 elseif not nonMidnightBorder then
                     ColorMidnightBorder(unpack(config.npBorderFriendlyColorRGB))
                 end
@@ -5985,7 +5985,7 @@ function BBP.ColorNameplateBorder(frame) --classic border
                     SetCastColor(classColor.r, classColor.g, classColor.b, 1)
                     if border then
                         border:SetDesaturated(true)
-                        border:SetBorderColor(classColor.r, classColor.g, classColor.b, 1)
+                        border:SetOwnColor(classColor.r, classColor.g, classColor.b, 1)
                     elseif not nonMidnightBorder then
                         ColorMidnightBorder(classColor.r, classColor.g, classColor.b, 1)
                     end
@@ -5997,7 +5997,7 @@ function BBP.ColorNameplateBorder(frame) --classic border
                 SetCastColor(unpack(config.npBorderNpcColorRGB))
                 if border then
                     border:SetDesaturated(true)
-                    border:SetBorderColor(unpack(config.npBorderNpcColorRGB))
+                    border:SetOwnColor(unpack(config.npBorderNpcColorRGB))
                 elseif not nonMidnightBorder then
                     ColorMidnightBorder(unpack(config.npBorderNpcColorRGB))
                 end
@@ -6011,7 +6011,7 @@ function BBP.ColorNameplateBorder(frame) --classic border
             SetCastColor(unpack(config.npBorderNonTargetColorRGB))
             if border then
                 border:SetDesaturated(true)
-                border:SetBorderColor(unpack(config.npBorderNonTargetColorRGB))
+                border:SetOwnColor(unpack(config.npBorderNonTargetColorRGB))
             elseif not nonMidnightBorder then
                 ColorMidnightBorder(unpack(config.npBorderNonTargetColorRGB))
             end
@@ -7068,6 +7068,40 @@ local function CreateBetterClassicCastbarBorders(frame)
 end
 BBP.CreateBetterClassicCastbarBorders = CreateBetterClassicCastbarBorders
 
+BBP.classicMask = { left = 0, right = 0, top = 0, bottom = 0 }
+
+function BBP.UpdateClassicHealthMask(frame)
+    local container = frame.HealthBarsContainer
+    local healthBar = container.healthBar
+    local on = frame.BetterBlizzPlates.config.classicNameplates and true or false
+    local mask = healthBar.bbpClassicMask
+    if not mask then
+        if not on then return end
+        mask = healthBar:CreateMaskTexture()
+        mask:SetSnapToPixelGrid(false)
+        mask:SetTexelSnappingBias(0)
+        mask:SetTexture("Interface\\AddOns\\BetterBlizzPlates\\media\\masks\\classicNpMask.png", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        mask:SetTextureSliceMargins(4, 4, 4, 4)
+        mask:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
+        healthBar.bbpClassicMask = mask
+        healthBar.bbpClassicMasked = {}
+    end
+    local tune = BBP.classicMask
+    mask:ClearAllPoints()
+    mask:SetPoint("TOPLEFT", healthBar, "TOPLEFT", tune.left, -tune.top)
+    mask:SetPoint("BOTTOMRIGHT", healthBar, "BOTTOMRIGHT", -tune.right, tune.bottom)
+    local masked = healthBar.bbpClassicMasked
+    for _, target in ipairs({ healthBar:GetStatusBarTexture(), container.background }) do
+        if on and not masked[target] then
+            target:AddMaskTexture(mask)
+            masked[target] = true
+        elseif not on and masked[target] then
+            target:RemoveMaskTexture(mask)
+            masked[target] = nil
+        end
+    end
+end
+
 local function CreateBetterClassicHealthbarBorder(frame)
     local info = frame.BetterBlizzPlates.unitInfo
     local config = frame.BetterBlizzPlates and frame.BetterBlizzPlates.config or InitializeNameplateSettings(frame)
@@ -7076,7 +7110,6 @@ local function CreateBetterClassicHealthbarBorder(frame)
         if frame.HealthBarsContainer.border then
             frame.HealthBarsContainer.border:Hide()
         end
-        frame.HealthBarsContainer.healthBar.bgTexture:SetAlpha(0)
         if not frame.HealthBarsContainer.background then
             frame.HealthBarsContainer.background = frame.HealthBarsContainer:CreateTexture(nil, "BACKGROUND")
             frame.HealthBarsContainer.background:SetAllPoints(frame.HealthBarsContainer)
@@ -7132,6 +7165,22 @@ local function CreateBetterClassicHealthbarBorder(frame)
             self.center:SetVertexColor(r, g, b, a)
             self.right:SetVertexColor(r, g, b, a)
         end
+
+        local bgTexture = frame.HealthBarsContainer.healthBar.bgTexture
+        function border:SetOwnColor(r, g, b, a)
+            self.bbpOwn = true
+            self:SetBorderColor(r, g, b, a)
+        end
+
+        function border:FollowBlizzardColor()
+            self.bbpOwn = nil
+            self:SetBorderColor(bgTexture:GetVertexColor())
+        end
+
+        hooksecurefunc(bgTexture, "SetVertexColor", function()
+            if border.bbpOwn then return end
+            border:SetBorderColor(bgTexture:GetVertexColor())
+        end)
 
         --if not config.hideLevelFrame then
             frame.ClassicLevelFrame = CreateFrame("Frame", nil, border)
@@ -8012,6 +8061,7 @@ local function HandleNamePlateAdded(unit)
     if config.friendIndicator then FriendIndicator(frame) end
 
     CreateBetterClassicCastbarBorders(frame)
+    BBP.UpdateClassicHealthMask(frame)
     if config.classicNameplates then
         CreateBetterClassicHealthbarBorder(frame)
         frame.HealthBarsContainer.healthBar.selectedBorder:SetAlpha(BetterBlizzPlatesDB.classicNameplatesTargetGlow and 1 or 0)

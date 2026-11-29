@@ -4,6 +4,7 @@ local SPECS = {
     ["UI-HUD-Nameplates-Selected"] = { margins = { 12, 12, 12, 12 }, density = 2, scale = 0.95, pad = { -0.5, -0.5, -0.5, -0.5 }, tunable = true, layer = "OVERLAY", raised = true, extraW = 6, extraH = 7 },
 }
 local NO_PAD = { 0, 0, 0, 0 }
+local BLANK = "Interface\\AddOns\\BetterBlizzPlates\\media\\masks\\blank.png"
 local KEYS = { "bgTexture", "selectedBorder" }
 local SELECTED_RAISE = 2
 local PlaceCorners
@@ -36,6 +37,10 @@ local function IsActive(slice)
     return true
 end
 
+local function HidesBlizzardArt(slice)
+    return slice.key == "bgTexture" and BetterBlizzPlatesDB.classicNameplates and not BetterBlizzPlatesDB.classicRetailNameplates
+end
+
 local function TargetTune(spec)
     local db = BetterBlizzPlatesDB
     if not spec.tunable or not db.changeNameplateBorderSize then return spec.scale or 1, 0 end
@@ -61,7 +66,7 @@ local function Clear(slice)
     if slice.cleared then return end
     slice.cleared = true
     slice.busy = true
-    slice.tex:SetTexture(nil)
+    slice.tex:SetTexture(BLANK)
     slice.busy = nil
 end
 
@@ -99,6 +104,8 @@ local function Refresh(slice)
         Clear(slice)
         Layout(slice, barW, barH)
         PlaceCorners(slice)
+    elseif HidesBlizzardArt(slice) then
+        Clear(slice)
     elseif slice.cleared then
         slice.busy = true
         slice.tex:SetAtlas(slice.atlas)
@@ -191,6 +198,7 @@ local function HookTexture(slice)
         if slice.busy then return end
         slice.atlasOk = nil
         slice.cleared = false
+        if HidesBlizzardArt(slice) then Clear(slice) end
         SyncState(slice)
     end)
     local function Sync() SyncState(slice) end
@@ -379,7 +387,7 @@ local function Setup(frame, healthBar)
         local spec = SPECS[atlas]
         if spec then
             if not spec.coordsX then BuildCoords(spec, atlas) end
-            local slice = { spec = spec, atlas = atlas, tex = tex, frame = frame, atlasOk = true, cleared = false }
+            local slice = { key = key, spec = spec, atlas = atlas, tex = tex, frame = frame, atlasOk = true, cleared = false }
             slice.parts = CreateParts(healthBar, tex, spec)
             HookTexture(slice)
             slices[#slices + 1] = slice
