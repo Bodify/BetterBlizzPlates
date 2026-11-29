@@ -1,3 +1,11 @@
+# BetterBlizzPlates 2.2.6b
+## All versions
+### New
+- New popup systems to avoid using Blizzards
+## Forever
+### Bugfix
+- Fix some lua errors from 2.2.6
+
 # BetterBlizzPlates 2.2.6
 ## Forever
 ### New
