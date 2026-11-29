@@ -1,3 +1,8 @@
+# BetterBlizzPlates 2.2.6c
+## Forever
+### Bugfix
+- Fix timing issue moving guild name before rdy causing a lua error
+
 # BetterBlizzPlates 2.2.6b
 ## All versions
 ### New

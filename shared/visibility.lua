@@ -220,7 +220,7 @@ local UNDER_TEXT = {
 }
 
 local function ApplyUnderTextAlpha(frame, text)
-    if not text or not text.bbpSplit then return end
+    if not text or not text.bbpSplit or not text.bbpBarCopy then return end
     text:SetAlpha(BBP.HideHpGoneAlpha(frame))
     text.bbpBarCopy:SetAlpha(BBP.HideHpAlpha(frame, 1))
 end
@@ -249,17 +249,19 @@ function BBP.PlaceUnderText(frame, source, barAnchor, underName, barHidden, shif
     text:Show()
     BBP.SetNameShift(frame, source, shift)
     local split = not underName and barHidden and frame.bbpHideHp and BetterBlizzPlatesDB.friendlyHideHealthBarAbove or false
-    text.bbpSplit = split
     local copy = text.bbpBarCopy
     if not split then
+        text.bbpSplit = false
         text:SetAlpha(1)
         if copy then copy:Hide() end
         return
     end
     if not copy then
-        copy = frame:CreateFontString(nil, text:GetDrawLayer())
+        local layer, sublevel = text:GetDrawLayer()
+        copy = frame:CreateFontString(nil, layer, nil, sublevel)
         text.bbpBarCopy = copy
     end
+    text.bbpSplit = true
     copy:SetFont(text:GetFont())
     copy:SetText(text:GetText())
     copy:SetTextColor(text:GetTextColor())
