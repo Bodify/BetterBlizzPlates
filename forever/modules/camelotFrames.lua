@@ -302,18 +302,17 @@ local function MergesTargetBorder(frame)
     return LevelBadgeFrame(frame) ~= nil
 end
 
-BBP.levelBridge = { top = 3, bottom = -1.5, left = 0, outerLeft = -3, right = 4, classicRight = 0, u = 0.3, r = 1, g = 1, b = 1 }
+BBP.levelBridge = { top = 3, bottom = -1.5, left = 0, outerLeft = -3, right = 4, classicRight = 0, u = 0.3 }
 
 local function SyncLevelBridge(healthBar)
     local glow = healthBar.selectedBorder
     local r, g, b, a = glow:GetVertexColor()
-    local tune = BBP.levelBridge
     local alpha = glow:GetAlpha()
     local desaturated = glow:IsDesaturated()
     local shown = healthBar.bbpBridgeActive and glow:IsShown()
     for _, strip in ipairs(healthBar.bbpLevelBridge) do
         strip:SetDesaturated(desaturated)
-        strip:SetVertexColor(tune.r * r, tune.g * g, tune.b * b, a)
+        strip:SetVertexColor(r, g, b, a)
         strip:SetAlpha(alpha)
         strip:SetShown(shown)
     end

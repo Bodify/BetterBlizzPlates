@@ -5841,6 +5841,14 @@ local function GuildNameText(guildName)
     return "<"..guildName..">"
 end
 
+local ShowGuildName
+
+local function PlaceNpcTitle(frame)
+    local db = BetterBlizzPlatesDB
+    local shift = db.npcTitleUnderName and not db.npcTitleUnderNameNoMove and 12 * (db.npcTitleScale or 1) / (frame.name.bbpNameScale or 1) or 0
+    BBP.PlaceUnderText(frame, "npcTitle", frame.healthBar, db.npcTitleUnderName, frame.bbpHideHp or frame.healthBar:GetAlpha() == 0, shift)
+end
+
 local function HideFriendlyHealthbar(frame)
     local config = frame.BetterBlizzPlates.config
     local info = frame.BetterBlizzPlates.unitInfo
@@ -5848,55 +5856,8 @@ local function HideFriendlyHealthbar(frame)
     local hide = (frame.healthBar and BBP.ShouldHideFriendlyHealthbar(frame, info)) and true or false
     frame.bbpHideHp = hide
     BBP.ApplyHideHpAlpha(frame)
-    if hide and info.isPlayer then
-        if config.showGuildNames and BetterBlizzPlatesDB.guildNamesFriendly then
-            if not config.guildNameInitialized then
-                config.guildNameColor = BetterBlizzPlatesDB.guildNameColor
-                config.guildNameColorRGB = BetterBlizzPlatesDB.guildNameColorRGB
-                config.guildNameScale = BetterBlizzPlatesDB.guildNameScale
-
-                config.guildNameInitialized = true
-            end
-            if not frame.guildName then
-                frame.guildName = frame:CreateFontString(nil, "BACKGROUND", "SystemFont_NamePlateFixed")
-                local db = BetterBlizzPlatesDB
-                if db.useCustomFont then
-                    BBP.SetNameFontBasedOnOption(frame.guildName, 9, (db.useCustomFont and db.enableCustomFontOutline) and db.customFontOutline or "")
-                else
-                    local font, size, outline = frame.name:GetFont()
-                    BBP.SetTextFont(frame.guildName, font, 9, outline)
-                end
-
-                frame:HookScript("OnHide", function()
-                    if frame:IsForbidden() then return end
-                    frame.guildName:SetText("")
-                end)
-                frame.guildName:SetIgnoreParentScale(true)
-            end
-
-            local guildName, guildRankName, guildRankIndex = GetGuildInfo(frame.unit)
-            if guildName then
-                local font, size, outline = frame.name:GetFont()
-                local guildOutline = BetterBlizzPlatesDB.guildNameOutline
-                BBP.SetTextFont(frame.guildName, font, 9, guildOutline == "NONE" and "" or guildOutline or outline)
-                frame.guildName:SetText(GuildNameText(guildName))
-                if config.guildNameColor then
-                    frame.guildName:SetTextColor(unpack(config.guildNameColorRGB))
-                else
-                    local name = frame.name
-                    frame.guildName:SetTextColor(name:GetTextColor())
-                end
-                frame.guildName:SetPoint("TOP", frame.name, "BOTTOM", 0, 0)
-                frame.guildName:SetIgnoreParentScale(false)
-                frame.guildName:SetScale(config.guildNameScale or 1)
-                frame.guildName:SetIgnoreParentScale(true)
-            else
-                frame.guildName:SetText("")
-            end
-        end
-    elseif frame.guildName then
-        frame.guildName:SetText("")
-    end
+    if frame.guildName and config.showGuildNames then ShowGuildName(frame, frame.unit) end
+    if frame.npcTitle and frame.npcTitle:IsShown() and config.showNpcTitle then PlaceNpcTitle(frame) end
     if frame.questIndicator then BBP.PositionQuestIndicator(frame) end
     if frame.friendIndicator then BBP.PositionFriendIndicator(frame) end
     if frame.targetIndicator then BBP.PlaceTargetIndicator(frame) end
@@ -5906,6 +5867,7 @@ BBP.HideFriendlyHealthbar = HideFriendlyHealthbar
 function BBP.ApplyHideHpAlpha(frame)
     frame.healthBar:SetAlpha(BBP.HideHpAlpha(frame, 1))
     frame.selectionHighlight:SetAlpha(frame.BetterBlizzPlates.config.hideTargetHighlight and 0 or BBP.HideHpAlpha(frame, 0.22))
+    BBP.ApplyUnderTextAlpha(frame)
 end
 
 function BBP.PositionFriendIndicator(frame)
@@ -5955,7 +5917,7 @@ local function FriendIndicator(frame)
     indicator:Show()
 end
 
-local function ShowGuildName(frame, unit)
+function ShowGuildName(frame, unit)
     local config = frame.BetterBlizzPlates.config
     local info = frame.BetterBlizzPlates.unitInfo
     if not config.guildNameInitialized or BBP.needsUpdate then
@@ -5980,57 +5942,49 @@ local function ShowGuildName(frame, unit)
     else
         showGuild = config.guildNamesEnemy and info.isPlayer
     end
-    if config.showGuildNames and showGuild then
-        if not frame.guildName then
-            frame.guildName = frame:CreateFontString(nil, "BACKGROUND", "SystemFont_NamePlateFixed")
-            local db = BetterBlizzPlatesDB
-            if db.useCustomFont then
-                BBP.SetNameFontBasedOnOption(frame.guildName, 9, (db.useCustomFont and db.enableCustomFontOutline) and db.customFontOutline or "")
-            else
-                local font, size, outline = frame.name:GetFont()
-                BBP.SetTextFont(frame.guildName, font, 9, outline)
-            end
-
-            frame:HookScript("OnHide", function()
-                if frame:IsForbidden() then return end
-                frame.guildName:SetText("")
-            end)
-            frame.guildName:SetIgnoreParentScale(true)
-        end
-
-        local guildName, guildRankName, guildRankIndex = GetGuildInfo(unit)
-        if guildName then
-            if BBP.needsUpdate or frame.guildNameOutline ~= config.guildNameOutline then
-                local font, size, outline = frame.name:GetFont()
-                BBP.SetTextFont(frame.guildName, font, 9, config.guildNameOutline or outline)
-                frame.guildNameOutline = config.guildNameOutline
-            end
-            frame.guildName:SetText(GuildNameText(guildName))
-            if (isFriendly and config.guildNameColor) or (not isFriendly and config.guildNameEnemyColor) then
-                frame.guildName:SetTextColor(unpack(isFriendly and config.guildNameColorRGB or config.guildNameEnemyColorRGB))
-            else
-                frame.guildName:SetTextColor(frame.name:GetTextColor())
-            end
-            frame.guildName:ClearAllPoints()
-            if config.guildNameUnderName or frame.healthBar:GetAlpha() == 0 then
-                frame.guildName:SetPoint("TOP", frame.name, "BOTTOM", 0, 0)
-            else
-                frame.guildName:SetPoint("TOP", frame.healthBar, "BOTTOM", 0, -3)
-            end
-            frame.guildName:SetIgnoreParentScale(false)
-            frame.guildName:SetScale((isFriendly and config.guildNameScale or config.guildNameEnemyScale) or 1)
-            frame.guildName:SetIgnoreParentScale(true)
-            if config.guildNameUnderName and not config.guildNameUnderNameNoMove then
-                BBP.SetNameShift(frame, "guild", 9 * ((isFriendly and config.guildNameScale or config.guildNameEnemyScale) or 1) / (frame.name.bbpNameScale or 1))
-            else
-                BBP.SetNameShift(frame, "guild", 0)
-            end
-        else
-            frame.guildName:SetText("")
-        end
-    elseif frame.guildName then
-        frame.guildName:SetText("")
+    if not (config.showGuildNames and showGuild) then
+        if frame.guildName then BBP.HideUnderText(frame, "guild") end
+        return
     end
+    if not frame.guildName then
+        frame.guildName = frame:CreateFontString(nil, "BACKGROUND", "SystemFont_NamePlateFixed")
+        local db = BetterBlizzPlatesDB
+        if db.useCustomFont then
+            BBP.SetNameFontBasedOnOption(frame.guildName, 9, (db.useCustomFont and db.enableCustomFontOutline) and db.customFontOutline or "")
+        else
+            local font, size, outline = frame.name:GetFont()
+            BBP.SetTextFont(frame.guildName, font, 9, outline)
+        end
+
+        frame:HookScript("OnHide", function()
+            if frame:IsForbidden() then return end
+            BBP.HideUnderText(frame, "guild")
+        end)
+        frame.guildName:SetIgnoreParentScale(true)
+    end
+
+    local guildName = GetGuildInfo(unit)
+    if not guildName then
+        BBP.HideUnderText(frame, "guild")
+        return
+    end
+    if BBP.needsUpdate or frame.guildNameOutline ~= config.guildNameOutline then
+        local font, size, outline = frame.name:GetFont()
+        BBP.SetTextFont(frame.guildName, font, 9, config.guildNameOutline or outline)
+        frame.guildNameOutline = config.guildNameOutline
+    end
+    frame.guildName:SetText(GuildNameText(guildName))
+    if (isFriendly and config.guildNameColor) or (not isFriendly and config.guildNameEnemyColor) then
+        frame.guildName:SetTextColor(unpack(isFriendly and config.guildNameColorRGB or config.guildNameEnemyColorRGB))
+    else
+        frame.guildName:SetTextColor(frame.name:GetTextColor())
+    end
+    local scale = (isFriendly and config.guildNameScale or config.guildNameEnemyScale) or 1
+    frame.guildName:SetIgnoreParentScale(false)
+    frame.guildName:SetScale(scale)
+    frame.guildName:SetIgnoreParentScale(true)
+    local shift = config.guildNameUnderName and not config.guildNameUnderNameNoMove and 9 * scale / (frame.name.bbpNameScale or 1) or 0
+    BBP.PlaceUnderText(frame, "guild", frame.healthBar, config.guildNameUnderName, frame.bbpHideHp or frame.healthBar:GetAlpha() == 0, shift)
 end
 
 
@@ -6180,11 +6134,11 @@ local function HandleNamePlateRemoved(unit)
     end
 
     if frame.guildName then
-        frame.guildName:SetText("")
+        BBP.HideUnderText(frame, "guild")
     end
 
     if frame.npcTitle then
-        frame.npcTitle:Hide()
+        BBP.HideUnderText(frame, "npcTitle")
     end
 
     if frame.friendIndicator then
@@ -6378,42 +6332,25 @@ function BBP.UpdateNpcTitleScale()
 end
 
 local function NameplateNPCTitle(frame)
+    local info = frame.BetterBlizzPlates.unitInfo
+    local title = not info.isPlayer and info.isFriendlyNpc and not UnitIsOtherPlayersPet(frame.unit) and GetNPCTitle(frame.unit)
+    if not title or title == "" then
+        if frame.npcTitle then BBP.HideUnderText(frame, "npcTitle") end
+        return
+    end
     if not frame.npcTitle then
-        -- Create a FontString on the nameplate
         frame.npcTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         frame.npcTitle:SetIgnoreParentScale(true)
         BBP.SetFontBasedOnOption(frame.npcTitle, 10, (BetterBlizzPlatesDB.useCustomFont and BetterBlizzPlatesDB.enableCustomFontOutline) and BetterBlizzPlatesDB.customFontOutline or "")
     end
-
-    --local config = frame.BetterBlizzPlates.config
-    local info = frame.BetterBlizzPlates.unitInfo
-
-    -- Check if the unit is an NPC
-    if info.isPlayer or not info.isFriendlyNpc or UnitIsOtherPlayersPet(frame.unit) then
-        frame.npcTitle:Hide()
+    BBP.SetNpcTitleScale(frame.npcTitle)
+    frame.npcTitle:SetText(title)
+    if BetterBlizzPlatesDB.npcTitleColor then
+        frame.npcTitle:SetTextColor(unpack(BetterBlizzPlatesDB.npcTitleColorRGB))
     else
-        local title = GetNPCTitle(frame.unit)
-        BBP.SetNpcTitleScale(frame.npcTitle)
-        frame.npcTitle:SetText(title)
-        frame.npcTitle:ClearAllPoints()
-        local db = BetterBlizzPlatesDB
-        if db.npcTitleUnderName or frame.healthBar:GetAlpha() == 0 then
-            frame.npcTitle:SetPoint("TOP", frame.name, "BOTTOM", 0, -2)
-        else
-            frame.npcTitle:SetPoint("TOP", frame.healthBar, "BOTTOM", 0, -2)
-        end
-        if db.npcTitleUnderName and not db.npcTitleUnderNameNoMove and title and title ~= "" then
-            BBP.SetNameShift(frame, "npcTitle", 12 * (db.npcTitleScale or 1) / (frame.name.bbpNameScale or 1))
-        else
-            BBP.SetNameShift(frame, "npcTitle", 0)
-        end
-        if BetterBlizzPlatesDB.npcTitleColor then
-            frame.npcTitle:SetTextColor(unpack(BetterBlizzPlatesDB.npcTitleColorRGB))
-        else
-            frame.npcTitle:SetTextColor(1, 0.85, 0)
-        end
-        frame.npcTitle:Show()
+        frame.npcTitle:SetTextColor(1, 0.85, 0)
     end
+    PlaceNpcTitle(frame)
 end
 
 function BBP.ApplyMidnightMask(frame, targetTexture)

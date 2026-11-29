@@ -366,32 +366,9 @@ function BBP.ToggleUnderNameHooks()
 	end
 end
 
-local function HookShiftReset(frame, source)
-	if source == "guild" then
-		local guildName = frame.guildName
-		if guildName and not guildName.bbpShiftHooked then
-			guildName.bbpShiftHooked = true
-			hooksecurefunc(guildName, "SetText", function(_, text)
-				if not text or text == "" then
-					BBP.SetNameShift(frame, "guild", 0)
-				end
-			end)
-		end
-	elseif source == "npcTitle" then
-		local npcTitle = frame.npcTitle
-		if npcTitle and not npcTitle.bbpShiftHooked then
-			npcTitle.bbpShiftHooked = true
-			hooksecurefunc(npcTitle, "Hide", function()
-				BBP.SetNameShift(frame, "npcTitle", 0)
-			end)
-		end
-	end
-end
-
 function BBP.SetNameShift(frame, source, shift)
 	local name = frame.name
 	if not name then return end
-	HookShiftReset(frame, source)
 
 	local shifts = name.bbpShiftSources
 	if not shifts then

@@ -188,6 +188,90 @@ function BBP.HideHpAlpha(frame, shown)
     return shown
 end
 
+local goneCurves = {}
+
+local function GetGoneCurve(percent)
+    local curve = goneCurves[percent]
+    if not curve then
+        curve = C_CurveUtil.CreateCurve()
+        curve:SetType(Enum.LuaCurveType.Step)
+        curve:AddPoint(0, 0)
+        curve:AddPoint(percent / 100, 1)
+        goneCurves[percent] = curve
+    end
+    return curve
+end
+
+function BBP.HideHpGoneAlpha(frame)
+    local db = BetterBlizzPlatesDB
+    if db.friendlyHideHealthBarAboveParty and not UnitInParty(frame.unit) then return 1 end
+    local percent = db.friendlyHideHealthBarAbovePercent
+    if BBP.isMainline then
+        return UnitHealthPercent(frame.unit, true, GetGoneCurve(percent))
+    end
+    local max = UnitHealthMax(frame.unit)
+    if max > 0 and UnitHealth(frame.unit) / max * 100 >= percent then return 1 end
+    return 0
+end
+
+local UNDER_TEXT = {
+    guild = { key = "guildName", nameY = 0, barY = -3 },
+    npcTitle = { key = "npcTitle", nameY = -2, barY = -2 },
+}
+
+local function ApplyUnderTextAlpha(frame, text)
+    if not text or not text.bbpSplit then return end
+    text:SetAlpha(BBP.HideHpGoneAlpha(frame))
+    text.bbpBarCopy:SetAlpha(BBP.HideHpAlpha(frame, 1))
+end
+
+function BBP.ApplyUnderTextAlpha(frame)
+    ApplyUnderTextAlpha(frame, frame.guildName)
+    ApplyUnderTextAlpha(frame, frame.npcTitle)
+end
+
+function BBP.HideUnderText(frame, source)
+    local text = frame[UNDER_TEXT[source].key]
+    text:Hide()
+    if text.bbpBarCopy then text.bbpBarCopy:Hide() end
+    BBP.SetNameShift(frame, source, 0)
+end
+
+function BBP.PlaceUnderText(frame, source, barAnchor, underName, barHidden, shift)
+    local spec = UNDER_TEXT[source]
+    local text = frame[spec.key]
+    text:ClearAllPoints()
+    if underName or barHidden then
+        text:SetPoint("TOP", frame.name, "BOTTOM", 0, spec.nameY)
+    else
+        text:SetPoint("TOP", barAnchor, "BOTTOM", 0, spec.barY)
+    end
+    text:Show()
+    BBP.SetNameShift(frame, source, shift)
+    local split = not underName and barHidden and frame.bbpHideHp and BetterBlizzPlatesDB.friendlyHideHealthBarAbove or false
+    text.bbpSplit = split
+    local copy = text.bbpBarCopy
+    if not split then
+        text:SetAlpha(1)
+        if copy then copy:Hide() end
+        return
+    end
+    if not copy then
+        copy = frame:CreateFontString(nil, text:GetDrawLayer())
+        text.bbpBarCopy = copy
+    end
+    copy:SetFont(text:GetFont())
+    copy:SetText(text:GetText())
+    copy:SetTextColor(text:GetTextColor())
+    copy:SetIgnoreParentScale(false)
+    copy:SetScale(text:GetScale())
+    copy:SetIgnoreParentScale(true)
+    copy:ClearAllPoints()
+    copy:SetPoint("TOP", barAnchor, "BOTTOM", 0, spec.barY)
+    copy:Show()
+    ApplyUnderTextAlpha(frame, text)
+end
+
 local healthAboveFrame
 function BBP.ToggleHideHealthbarAbove()
     local db = BetterBlizzPlatesDB

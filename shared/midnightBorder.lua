@@ -72,7 +72,13 @@ local function SyncState(slice)
         healthBar.bbpBorderRaised:SetFrameLevel(healthBar:GetFrameLevel() + SELECTED_RAISE)
     end
     local shown = IsActive(slice) and slice.cleared and tex:IsShown()
-    local r, g, b, a = tex:GetVertexColor()
+    local own = tex.bbpColor
+    local r, g, b, a
+    if own then
+        r, g, b, a = own[1], own[2], own[3], own[4]
+    else
+        r, g, b, a = tex:GetVertexColor()
+    end
     local alpha = tex:GetAlpha()
     local desaturated = tex:IsDesaturated()
     for i = 1, 9 do
@@ -158,6 +164,19 @@ local function CreateParts(healthBar, tex, spec, subLevel)
     parts[5]:SetPoint("TOPLEFT", parts[1], "BOTTOMRIGHT")
     parts[5]:SetPoint("BOTTOMRIGHT", parts[9], "TOPLEFT")
     return parts
+end
+
+function BBP.SetOwnBorderColor(tex, r, g, b, a)
+    local own = tex.bbpColor or {}
+    own[1], own[2], own[3], own[4] = r, g, b, a or 1
+    tex.bbpColor = own
+    tex:SetVertexColor(r, g, b, a)
+end
+
+function BBP.ClearOwnBorderColor(tex)
+    if not tex.bbpColor then return end
+    tex.bbpColor = nil
+    tex:SetVertexColor(tex:GetVertexColor())
 end
 
 local function HookTexture(slice)
