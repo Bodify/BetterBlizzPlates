@@ -2295,6 +2295,7 @@ L["Popup_New_Np_Defaults_Retail"] = "BBP의 기본 설정이 이제 블리자드
 L["Popup_New_Np_Defaults_Changes_Retail"] = "- 이름 텍스트가 이제 이름표와 함께 크기가 조절됩니다.\n- 이름표 글꼴이 블리자드처럼 더 커졌습니다.\n- 나머지는 변경 내역을 읽어 주시고 도움이 필요하면 연락해 주세요.\n\n원하는 작업을 선택하세요:"
 L["Popup_New_Np_Defaults_B_Retail"] = "블리자드와 더 비슷한 새 기본값으로 전환합니다. 이후 이름 크기를 조정하고 싶을 수 있습니다."
 L["Option_A"] = "옵션 A"
+L["Option_A_Recommended"] = "(아마 이걸 원하실 거예요)"
 L["Option_B"] = "옵션 B"
 L["Popup_Hide_Max_Level"] = "클래식 이름표가 더 이상 PvP에서 최고 레벨 대상의 레벨을 숨기지 않습니다.\n\n레벨 옵션의 \"최고 레벨 숨기기\"를 사용하세요."
 L["Print_Legacy_Look_For_PRD_Has_Been"] = "한밤 이전 이름표 설정이 켜져 있어 PRD 기존 모양을 활성화했습니다. 다시 끄려면 /bbp -> 기타 섹션 -> 개인 자원 표시: 기존 모양에서 체크를 해제하세요."

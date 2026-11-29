@@ -1095,17 +1095,19 @@ local function InitializeSavedVariables()
         TempClassicNpFix()
         BBP.ResetTotemList()
         BetterBlizzPlatesDB.classicExport = nil
-        StaticPopupDialogs["BBP_EXPORT_MISMATCH"] = {
-            text = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates: \n\n" .. L["Popup_Youve_Imported_A_Classic_Profile_Into"],
-            button1 = L["Ok"],
-            OnAccept = function()
-                BetterBlizzPlatesDB.reopenOptions = true
-                ReloadUI()
-            end,
-            timeout = 0,
-            whileDead = true,
-        }
-        StaticPopup_Show("BBP_EXPORT_MISMATCH")
+        BBP.popupBuilders["BBP_EXPORT_MISMATCH"] = function() return {
+            text = L["Popup_Youve_Imported_A_Classic_Profile_Into"],
+            buttons = {
+                {
+                    text = L["Ok"],
+                    onClick = function()
+                        BetterBlizzPlatesDB.reopenOptions = true
+                        ReloadUI()
+                    end,
+                },
+            },
+        } end
+        BBP.ShowPopup("BBP_EXPORT_MISMATCH")
     end
 
     local db = BetterBlizzPlatesDB
@@ -1807,39 +1809,37 @@ local function ResetBBP()
 end
 
 BBP.popupBuilders["CONFIRM_RESET_BETTERBLIZZPLATESDB"] = function() return {
-    text = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates: \n\n" .. L["Popup_Are_You_Sure_You_Want_To_2"],
-    button1 = L["Confirm"],
-    button2 = L["Cancel"],
-    OnAccept = function()
-        ResetBBP()
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    preferredIndex = 3,
+    text = L["Popup_Are_You_Sure_You_Want_To_2"],
+    buttons = {
+        {
+            text = L["Confirm"],
+            onClick = function()
+                ResetBBP()
+            end,
+        },
+        { text = L["Cancel"] },
+    },
 } end
 
 BBP.popupBuilders["CONFIRM_FIX_NAMEPLATES_BBP"] = function() return {
     text = L["Popup_Are_You_Sure_You_Want_To_3"],
-    button1 = L["Confirm"],
-    button2 = L["Cancel"],
-    OnAccept = function()
-        ResetNameplates()
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    preferredIndex = 3,
+    buttons = {
+        {
+            text = L["Confirm"],
+            onClick = function()
+                ResetNameplates()
+            end,
+        },
+        { text = L["Cancel"] },
+    },
 } end
 
 
 BBP.popupBuilders["BETTERBLIZZPLATES_COMBAT_WARNING"] = function() return {
     text = L["Popup_Combat_Warning"],
-    button1 = L["Okay"],
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    preferredIndex = 3,
+    buttons = {
+        { text = L["Okay"] },
+    },
 } end
 
 -- Update message
@@ -1867,13 +1867,13 @@ local function SendUpdateMessage()
                 -- DEFAULT_CHAT_FRAME:AddMessage("|A:Professions-Crafting-Orders-Icon:16:16|a Bugfixes/Tweaks:")
                 -- DEFAULT_CHAT_FRAME:AddMessage("   - Fix aura color module not working on buffs.")
                 -- DEFAULT_CHAT_FRAME:AddMessage("   - Fix class icon module causing a lua error sometimes.")
-                StaticPopupDialogs["BBP_NP_UPDATE"] = {
-                text = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates: \n\n" .. L["Popup_Nameplate_Width_Height_Settings_Have_Got"],
-                button1 = L["Ok"],
-                timeout = 0,
-                whileDead = true,
-                }
-                StaticPopup_Show("BBP_NP_UPDATE")
+                BBP.popupBuilders["BBP_NP_UPDATE"] = function() return {
+                    text = L["Popup_Nameplate_Width_Height_Settings_Have_Got"],
+                    buttons = {
+                        { text = L["Ok"] },
+                    },
+                } end
+                BBP.ShowPopup("BBP_NP_UPDATE")
             end)
         else
             BetterBlizzPlatesDB.scStart = nil
@@ -6056,7 +6056,10 @@ local function HideFriendlyHealthbar(frame)
     BBP.PlaceLevelFrame(frame)
     if frame.questIndicator then BBP.PositionQuestIndicator(frame) end
     if frame.friendIndicator then BBP.PositionFriendIndicator(frame) end
-    if frame.targetIndicator then BBP.PlaceTargetIndicator(frame) end
+    if frame.targetIndicator then
+        BBP.PlaceTargetIndicator(frame)
+        BBP.RefreshTargetIndicatorShown(frame)
+    end
 end
 
 BBP.HideFriendlyHealthbar = HideFriendlyHealthbar
@@ -8540,6 +8543,10 @@ function BBP.ConsolidatedUpdateName(frame)
 end
 -- Use the consolidated function to hook into CompactUnitFrame_UpdateName
 hooksecurefunc("CompactUnitFrame_UpdateName", BBP.ConsolidatedUpdateName)
+hooksecurefunc("CompactUnitFrame_UpdateName", function(frame)
+    if issecretvalue(frame) or not frame or frame:IsForbidden() or not frame.targetIndicator then return end
+    BBP.RefreshTargetIndicatorShown(frame)
+end)
 
 local function setNil(table, member)
     TextureLoadingGroupMixin.RemoveTexture(
@@ -9348,18 +9355,22 @@ function BBP.DisableBigAuraIconsForMiniAuras()
 end
 
 BBP.popupBuilders["BBP_MINIAURAS_OVERLAP"] = function() return {
-    text = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates:\n\n" .. L["Popup_MiniAuras_Detected_Do_You_Want_To"],
-    button1 = L["Yes_Disable_In_BBP"],
-    button2 = L["No_Ill_Fix_Myself"],
-    button3 = L["Ill_Fix_Myself_Never_Show_Again"],
-    OnAccept = function()
-        BBP.DisableBigAuraIconsForMiniAuras()
-    end,
-    OnAlt = function()
-        BetterBlizzPlatesDB.miniAurasOverlapNeverShow = true
-    end,
-    timeout = 0,
-    whileDead = true,
+    text = L["Popup_MiniAuras_Detected_Do_You_Want_To"],
+    buttons = {
+        {
+            text = L["Yes_Disable_In_BBP"],
+            onClick = function()
+                BBP.DisableBigAuraIconsForMiniAuras()
+            end,
+        },
+        { text = L["No_Ill_Fix_Myself"] },
+        {
+            text = L["Ill_Fix_Myself_Never_Show_Again"],
+            onClick = function()
+                BetterBlizzPlatesDB.miniAurasOverlapNeverShow = true
+            end,
+        },
+    },
 } end
 
 function BBP.CheckMiniAurasOverlap()
@@ -9674,14 +9685,16 @@ First:SetScript("OnEvent", function(_, event, addonName)
 
                 local skipUpdateMsg = skipPopups
                 if db.firstSaveComplete and not skipUpdateMsg then
-                    StaticPopupDialogs["BBP_MIDNIGHT_AURA_OVERHAUL"] = {
-                        text = BBP.ICON_NAME.."\n\n|A:services-icon-warning:20:20|a " .. L["Popup_IMPORTANT_READ_Lots_Of_Nameplate_Aura"],
-                        button1 = L["Okay"],
-                        timeout = 0,
-                        whileDead = true,
-                    }
+                    BBP.popupBuilders["BBP_MIDNIGHT_AURA_OVERHAUL"] = function() return {
+                        text = "|A:services-icon-warning:20:20|a " .. L["Popup_IMPORTANT_READ_Lots_Of_Nameplate_Aura"],
+                        width = 440,
+                        textJustify = "LEFT",
+                        buttons = {
+                            { text = L["Okay"] },
+                        },
+                    } end
                     C_Timer.After(6, function()
-                        StaticPopup_Show("BBP_MIDNIGHT_AURA_OVERHAUL")
+                        BBP.ShowPopup("BBP_MIDNIGHT_AURA_OVERHAUL")
                     end)
                 end
             end
@@ -9721,13 +9734,13 @@ First:SetScript("OnEvent", function(_, event, addonName)
 
                 if db.showNameplateTargetText and not skipPopups then
                     C_Timer.After(3, function()
-                        StaticPopupDialogs["BBP_TT_UPDATE"] = {
-                            text = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates: \n\n" .. L["Popup_Show_Target_Underneath_Castbar_Has_Been"],
-                            button1 = L["Ok"],
-                            timeout = 0,
-                            whileDead = true,
-                        }
-                        StaticPopup_Show("BBP_TT_UPDATE")
+                        BBP.popupBuilders["BBP_TT_UPDATE"] = function() return {
+                            text = L["Popup_Show_Target_Underneath_Castbar_Has_Been"],
+                            buttons = {
+                                { text = L["Ok"] },
+                            },
+                        } end
+                        BBP.ShowPopup("BBP_TT_UPDATE")
                     end)
                 end
             end
@@ -9765,14 +9778,14 @@ First:SetScript("OnEvent", function(_, event, addonName)
 
             if db.hideNameplateAuras ~= nil then
                 if db.hideNameplateAuras and not skipPopups then
-                    StaticPopupDialogs["BBP_HIDE_NP_AURAS_REMOVED"] = {
-                        text = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates: \n\n" .. L["Popup_The_Hide_Nameplate_Auras_Setting_Has"],
-                        button1 = L["Ok"],
-                        timeout = 0,
-                        whileDead = true,
-                    }
+                    BBP.popupBuilders["BBP_HIDE_NP_AURAS_REMOVED"] = function() return {
+                        text = L["Popup_The_Hide_Nameplate_Auras_Setting_Has"],
+                        buttons = {
+                            { text = L["Ok"] },
+                        },
+                    } end
                     C_Timer.After(5, function()
-                        StaticPopup_Show("BBP_HIDE_NP_AURAS_REMOVED")
+                        BBP.ShowPopup("BBP_HIDE_NP_AURAS_REMOVED")
                     end)
                 end
                 db.hideNameplateAuras = nil
@@ -9783,24 +9796,28 @@ First:SetScript("OnEvent", function(_, event, addonName)
             if db.totemIndicator and not db.totemIndicatorUpdatedForMidnight then
                 if db.firstSaveComplete and not skipPopups then
                     -- Existing user from before Midnight: ask what to do
-                    StaticPopupDialogs["BBP_TOTEM_MIDNIGHT_UPDATE"] = {
-                        text = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates:\n\n" .. L["Popup_Totem_Indicator_Is_Back_For_Midnight"],
-                        button1 = L["Keep_Totem_Indicator_On"],
-                        button2 = L["Turn_Off_Totem_Indicator"],
-                        OnAccept = function()
-                            db.totemIndicatorUpdatedForMidnight = true
-                            BBP.UpdateNameplateToggles(true, true)
-                        end,
+                    BBP.popupBuilders["BBP_TOTEM_MIDNIGHT_UPDATE"] = function() return {
+                        text = L["Popup_Totem_Indicator_Is_Back_For_Midnight"],
+                        width = 440,
+                        textJustify = "LEFT",
+                        buttons = {
+                            {
+                                text = L["Keep_Totem_Indicator_On"],
+                                onClick = function()
+                                    db.totemIndicatorUpdatedForMidnight = true
+                                    BBP.UpdateNameplateToggles(true, true)
+                                end,
+                            },
+                            { text = L["Turn_Off_Totem_Indicator"] },
+                        },
                         OnCancel = function()
                             db.totemIndicator = false
                             db.totemIndicatorUpdatedForMidnight = true
                             BBP.UpdateNameplateToggles(true, true)
                         end,
-                        timeout = 0,
-                        whileDead = true,
-                    }
+                    } end
                     C_Timer.After(5, function()
-                        StaticPopup_Show("BBP_TOTEM_MIDNIGHT_UPDATE")
+                        BBP.ShowPopup("BBP_TOTEM_MIDNIGHT_UPDATE")
                     end)
                 else
                     db.totemIndicatorUpdatedForMidnight = true
@@ -9814,14 +9831,14 @@ First:SetScript("OnEvent", function(_, event, addonName)
             if not db.midnight121AuraUpdateMsg then
                 db.midnight121AuraUpdateMsg = true
                 if db.firstSaveComplete and not skipPopups then
-                    StaticPopupDialogs["BBP_MIDNIGHT_121_AURA_UPDATE"] = {
-                        text = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates:\n\n" .. L["Popup_BetterBlizzPlates_Has_Been_Updated_For_Midnight"],
-                        button1 = L["Ok"],
-                        timeout = 0,
-                        whileDead = true,
-                    }
+                    BBP.popupBuilders["BBP_MIDNIGHT_121_AURA_UPDATE"] = function() return {
+                        text = L["Popup_BetterBlizzPlates_Has_Been_Updated_For_Midnight"],
+                        buttons = {
+                            { text = L["Ok"] },
+                        },
+                    } end
                     C_Timer.After(7, function()
-                        StaticPopup_Show("BBP_MIDNIGHT_121_AURA_UPDATE")
+                        BBP.ShowPopup("BBP_MIDNIGHT_121_AURA_UPDATE")
                     end)
                 end
             end
@@ -9834,25 +9851,23 @@ First:SetScript("OnEvent", function(_, event, addonName)
                     elseif skipPopups then
                         BBP.KeepOldNpLook()
                     else
-                        StaticPopupDialogs["BBP_NEW_NP_DEFAULTS"] = {
-                            text = "|A:services-icon-warning:16:16|a " .. L["Popup_Important_Read"] .. " |A:services-icon-warning:16:16|a\n\n|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates:\n\n" .. L["Popup_New_Np_Defaults_Retail"]
+                        BBP.popupBuilders["BBP_NEW_NP_DEFAULTS"] = function() return {
+                            text = "|A:services-icon-warning:16:16|a " .. L["Popup_Important_Read"] .. " |A:services-icon-warning:16:16|a\n\n" .. L["Popup_New_Np_Defaults_Retail"]
                                 .. "\n\n|cffffd100" .. L["Popup_New_Np_Defaults_Overview"] .. "|r\n" .. L["Popup_New_Np_Defaults_Changes_Retail"]
-                                .. "\n\n|cff32f795" .. L["Option_A"] .. "|r\n" .. L["Popup_New_Np_Defaults_A"]
+                                .. "\n\n|cff32f795" .. L["Option_A"] .. " " .. L["Option_A_Recommended"] .. "|r\n" .. L["Popup_New_Np_Defaults_A"]
                                 .. "\n\n|cff00c0ff" .. L["Option_B"] .. "|r\n" .. L["Popup_New_Np_Defaults_B_Retail"]
                                 .. "\n\n" .. L["Popup_New_Np_Defaults_Sorry"],
-                            button1 = "|cff32f795" .. L["Option_A"] .. "|r",
-                            button2 = "|cff00c0ff" .. L["Option_B"] .. "|r",
-                            OnAccept = BBP.KeepOldNpLook,
-                            OnCancel = function(_, _, reason)
-                                if reason == "clicked" then BBP.ApplyNewNpDefaults() end
-                            end,
-                            timeout = 0,
-                            whileDead = true,
+                            width = 520,
+                            textJustify = "LEFT",
                             hideOnEscape = false,
-                            noCancelOnEscape = true,
-                        }
+                            closeButton = false,
+                            buttons = {
+                                { text = "|cff32f795" .. L["Option_A"] .. "|r", onClick = BBP.KeepOldNpLook, delay = 11 },
+                                { text = "|cff00c0ff" .. L["Option_B"] .. "|r", onClick = BBP.ApplyNewNpDefaults, delay = 11 },
+                            },
+                        } end
                         C_Timer.After(8, function()
-                            StaticPopup_Show("BBP_NEW_NP_DEFAULTS")
+                            BBP.ShowPopup("BBP_NEW_NP_DEFAULTS")
                         end)
                     end
                 end)
@@ -9976,17 +9991,21 @@ First:SetScript("OnEvent", function(_, event, addonName)
 
                 if not skipPopups then
                     local extraMention = db.enableNpVerticalPos and ("\n\n" .. L["Popup_Stackfix_Vertical_Pos"]) or ""
-                    StaticPopupDialogs["BBP_STACKFIX"] = {
-                        text = BBP.ICON_NAME.."\n\n|A:services-icon-warning:20:20|a |cffff8800" .. L["Important_Read"] .. "|r |A:services-icon-warning:20:20|a\n\n" .. string.format(L["Popup_Stackfix"], extraMention),
-                        button1 = L["Okay"],
-                        OnAccept = function()
-                            BBP.LoadGUI()
-                        end,
-                        timeout = 0,
-                        whileDead = true,
-                    }
+                    BBP.popupBuilders["BBP_STACKFIX"] = function() return {
+                        text = "|A:services-icon-warning:20:20|a |cffff8800" .. L["Important_Read"] .. "|r |A:services-icon-warning:20:20|a\n\n" .. string.format(L["Popup_Stackfix"], extraMention),
+                        width = 440,
+                        textJustify = "LEFT",
+                        buttons = {
+                            {
+                                text = L["Okay"],
+                                onClick = function()
+                                    BBP.LoadGUI()
+                                end,
+                            },
+                        },
+                    } end
                     C_Timer.After(4, function()
-                        StaticPopup_Show("BBP_STACKFIX")
+                        BBP.ShowPopup("BBP_STACKFIX")
                     end)
                 end
             end

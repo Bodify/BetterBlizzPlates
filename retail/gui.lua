@@ -183,7 +183,6 @@ local AURA_SLIDER_ELEMENTS = {
 local pixelsBetweenBoxedWSlider = -4
 local pixelsOnFirstBox = -1
 local npcEditFrame = nil
-local titleText = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates: \n\n"
 
 local checkBoxList = {}
 local checkboxByOption = {}
@@ -196,149 +195,116 @@ local MAX_SEARCH_DROPDOWNS = 3
 local SEARCH_DROPDOWN_SCALE = 0.8
 
 BBP.popupBuilders["BBP_CONFIRM_RELOAD"] = function() return {
-    text = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates: \n\n" .. L["Popup_Reload_Required"],
-    button1 = L["Yes"],
-    button2 = L["No"],
-    OnAccept = function()
-        BetterBlizzPlatesDB.reopenOptions = true
-        ReloadUI()
-    end,
-    timeout = 0,
-    whileDead = true,
+    text = L["Popup_Reload_Required"],
+    buttons = {
+        {
+            text = L["Yes"],
+            onClick = function()
+                BetterBlizzPlatesDB.reopenOptions = true
+                ReloadUI()
+            end,
+        },
+        { text = L["No"] },
+    },
 } end
 
 BBP.popupBuilders["BBP_CLASSIC_NAMEPLATES_SETUP"] = function() return {
-    text = titleText..L["Popup_Classic_Nameplates_Toggle_Only_Enables_The"],
-    button1 = L["Yes_Fix_It_Up"],
-    button2 = L["No_Ill_Sort_It"],
-    OnAccept = function()
-        local db = BetterBlizzPlatesDB
-        db.nameplateGeneralHpHeight = 12
-        if db.changeHealthbarHeight then
-            db.hpHeightEnemy = 12
-            db.hpHeightFriendly = 12
-        end
-        db.nameplateEnemyWidth = 172
-        db.nameplateFriendlyWidth = 172
-        db.classicCastbar = true
-        db.classicCastbarTextures = true
-        db.castBarHeight = 11
-        db.friendlyCastBarHeight = 11
-        db.useCustomTextureForBars = true
-        db.useCustomTextureForEnemy = true
-        db.useCustomTextureForFriendly = true
-        db.customTexture = "Blizzard DF"
-        db.customTextureFriendly = "Blizzard DF"
-        db.useFakeName = true
-        db.reopenOptions = true
-        ReloadUI()
-    end,
+    text = L["Popup_Classic_Nameplates_Toggle_Only_Enables_The"],
+    buttons = {
+        {
+            text = L["Yes_Fix_It_Up"],
+            onClick = function()
+                local db = BetterBlizzPlatesDB
+                db.nameplateGeneralHpHeight = 12
+                if db.changeHealthbarHeight then
+                    db.hpHeightEnemy = 12
+                    db.hpHeightFriendly = 12
+                end
+                db.nameplateEnemyWidth = 172
+                db.nameplateFriendlyWidth = 172
+                db.classicCastbar = true
+                db.classicCastbarTextures = true
+                db.castBarHeight = 11
+                db.friendlyCastBarHeight = 11
+                db.useCustomTextureForBars = true
+                db.useCustomTextureForEnemy = true
+                db.useCustomTextureForFriendly = true
+                db.customTexture = "Blizzard DF"
+                db.customTextureFriendly = "Blizzard DF"
+                db.useFakeName = true
+                db.reopenOptions = true
+                ReloadUI()
+            end,
+        },
+        { text = L["No_Ill_Sort_It"] },
+    },
     OnCancel = function()
         BBP.ShowPopup("BBP_CONFIRM_RELOAD")
     end,
-    timeout = 0,
-    whileDead = true,
 } end
 
 BBP.popupBuilders["BBP_CLASSIC_CASTBAR_SETUP"] = function() return {
-    text = titleText..L["Popup_Do_You_Want_To_Use_Classic"],
-    button1 = L["Use_Classic"],
-    button2 = L["Use_New_Defaults"],
-    OnAccept = function()
-        local db = BetterBlizzPlatesDB
-        db.classicCastbarTextures = true
-        db.reopenOptions = true
-        ReloadUI()
-    end,
-    OnCancel = function(_, _, reason)
-        if reason == "clicked" then
-            BetterBlizzPlatesDB.classicCastbarTextures = false
-            BetterBlizzPlatesDB.reopenOptions = true
-            ReloadUI()
-        end
-    end,
-    timeout = 0,
-    whileDead = true,
+    text = L["Popup_Do_You_Want_To_Use_Classic"],
+    buttons = {
+        {
+            text = L["Use_Classic"],
+            onClick = function()
+                local db = BetterBlizzPlatesDB
+                db.classicCastbarTextures = true
+                db.reopenOptions = true
+                ReloadUI()
+            end,
+        },
+        {
+            text = L["Use_New_Defaults"],
+            onClick = function()
+                BetterBlizzPlatesDB.classicCastbarTextures = false
+                BetterBlizzPlatesDB.reopenOptions = true
+                ReloadUI()
+            end,
+        },
+    },
 } end
 
-BBP.popupBuilders["BBP_CONFIRM_WIPE_NPCCOLOR"] = function() return {
-    text = titleText..L["Popup_This_Will_Delete_The_Entire_Npc"],
-    button1 = L["Yes"],
-    button2 = L["No"],
-    OnAccept = function()
-        BetterBlizzPlatesDB.colorNpcList = {}
-        BetterBlizzPlatesDB.reopenOptions = true
-        ReloadUI()
-    end,
-    timeout = 0,
-    whileDead = true,
-} end
-
-BBP.popupBuilders["BBP_CONFIRM_IMPORT_NPCCOLOR"] = function() return {
-    text = titleText..L["Popup_This_Will_Add_Mythic_Plus_Season"],
-    button1 = L["Yes"],
-    button2 = L["No"],
-    OnAccept = function()
-        BBP.MythicSeason3NPCColors()
-    end,
-    timeout = 0,
-    whileDead = true,
-} end
-
-
-BBP.popupBuilders["BBP_CONFIRM_WIPE_CASTEMPHASIS"] = function() return {
-    text = titleText..L["Popup_This_Will_Delete_The_Entire_Cast"],
-    button1 = L["Yes"],
-    button2 = L["No"],
-    OnAccept = function()
-        BetterBlizzPlatesDB.castEmphasisList = {}
-        ReloadUI()
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-} end
-
-BBP.popupBuilders["BBP_CONFIRM_PROFILE"] = function() return {
-    text = "",
-    button1 = L["Yes"],
-    button2 = L["No"],
-    OnAccept = function(self)
-        if self.data and self.data.func then
-            self.data.func()
-        end
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
+BBP.popupBuilders["BBP_CONFIRM_PROFILE"] = function(data) return {
+    text = data.text,
+    buttons = {
+        {
+            text = L["Yes"],
+            onClick = function() data.func() end,
+        },
+        { text = L["No"] },
+    },
 } end
 
 BBP.popupBuilders["BBP_RESET_NP_AURAS"] = function() return {
-    text = titleText..L["Popup_Are_You_Sure_You_Want_To"],
-    button1 = L["Yes"],
-    button2 = L["No"],
-    OnAccept = function()
-        BBP.ResetNameplateAuraSettings()
-        BetterBlizzPlatesDB.reopenOptions = true
-        ReloadUI()
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
+    text = L["Popup_Are_You_Sure_You_Want_To"],
+    buttons = {
+        {
+            text = L["Yes"],
+            onClick = function()
+                BBP.ResetNameplateAuraSettings()
+                BetterBlizzPlatesDB.reopenOptions = true
+                ReloadUI()
+            end,
+        },
+        { text = L["No"] },
+    },
 } end
 
 BBP.popupBuilders["BBP_TOTEMLIST_RESET"] = function() return {
-    text = titleText..L["Popup_This_Will_Delete_The_Entire_Totem"],
-    button1 = L["Yes"],
-    button2 = L["No"],
-    OnAccept = function()
-        BBP.ResetTotemList()
-        BetterBlizzPlatesDB.reopenOptions = true
-        ReloadUI()
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
+    text = L["Popup_This_Will_Delete_The_Entire_Totem"],
+    buttons = {
+        {
+            text = L["Yes"],
+            onClick = function()
+                BBP.ResetTotemList()
+                BetterBlizzPlatesDB.reopenOptions = true
+                ReloadUI()
+            end,
+        },
+        { text = L["No"] },
+    },
 } end
 
 
@@ -2154,10 +2120,9 @@ local function ShowProfileConfirmation(profileName, class, profileFunction, addi
     local color = CLASS_COLORS[class] or "|cffffffff"
     local icon = CLASS_ICONS[class] or "groupfinder-icon-role-leader"
     local profileText = string.format("|A:%s:16:16|a %s%s|r", icon, color, string.format(L["Profile_Name_Title"], profileName == "Starter" and L["Starter"] or profileName))
-    local confirmationText = titleText .. string.format(L["Popup_Apply_Profile_Confirm"], profileText, noteText)
+    local confirmationText = string.format(L["Popup_Apply_Profile_Confirm"], profileText, noteText)
 
-    BBP.GetPopup("BBP_CONFIRM_PROFILE").text = confirmationText
-    BBP.ShowPopup("BBP_CONFIRM_PROFILE", nil, nil, { func = profileFunction })
+    BBP.ShowPopup("BBP_CONFIRM_PROFILE", { text = confirmationText, func = profileFunction })
 end
 
 function BBP.ShowProfileLink(link)
@@ -3221,7 +3186,7 @@ local function CreateList(subPanel, listName, listData, refreshFunc, enableColor
                     deleteEntry(button.npcData)
                 else
                     entryToDelete = button.npcData
-                    StaticPopup_Show("BBP_DELETE_NPC_CONFIRM_" .. listName)
+                    BBP.ShowPopup("BBP_DELETE_NPC_CONFIRM_" .. listName)
                 end
             end)
             button.deleteButton = deleteButton
@@ -3611,32 +3576,34 @@ local function CreateList(subPanel, listName, listData, refreshFunc, enableColor
     editBox:SetPoint("TOP", scrollFrame, "BOTTOM", -15, -5)
     editBox:SetAutoFocus(false)
 
-    StaticPopupDialogs["BBP_DUPLICATE_NPC_CONFIRM_" .. listName] = {
+    BBP.popupBuilders["BBP_DUPLICATE_NPC_CONFIRM_" .. listName] = function() return {
         text = L["Popup_This_Name_Or_NpcID_Is_Already"],
-        button1 = L["Yes"],
-        button2 = L["No"],
-        OnAccept = function()
-            setSearchFilter("")
-            editBox:SetText("")
-            deleteEntry(duplicateEntry)
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-    }
+        buttons = {
+            {
+                text = L["Yes"],
+                onClick = function()
+                    setSearchFilter("")
+                    editBox:SetText("")
+                    deleteEntry(duplicateEntry)
+                end,
+            },
+            { text = L["No"] },
+        },
+    } end
 
-    StaticPopupDialogs["BBP_DELETE_NPC_CONFIRM_" .. listName] = {
+    BBP.popupBuilders["BBP_DELETE_NPC_CONFIRM_" .. listName] = function() return {
         text = L["Dialog_Confirm_Delete"],
-        button1 = L["Yes"],
-        button2 = L["No"],
-        OnAccept = function()
-            deleteEntry(entryToDelete)
-            entryToDelete = nil
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-    }
+        buttons = {
+            {
+                text = L["Yes"],
+                onClick = function()
+                    deleteEntry(entryToDelete)
+                    entryToDelete = nil
+                end,
+            },
+            { text = L["No"] },
+        },
+    } end
 
     if listName == "auraWhitelist" then
         CreateTooltipTwo(editBox, L["Add_Whitelist_Aura"],
@@ -3723,7 +3690,7 @@ local function CreateList(subPanel, listName, listData, refreshFunc, enableColor
         end
 
         if isDuplicate then
-            StaticPopup_Show("BBP_DUPLICATE_NPC_CONFIRM_" .. listName)
+            BBP.ShowPopup("BBP_DUPLICATE_NPC_CONFIRM_" .. listName)
         else
             if isKeyed then
                 list[id] = {
@@ -3826,7 +3793,7 @@ local function CreateNpcList(subPanel, npcList, refreshFunc, width, height)
                     deleteEntry(i)
                 else
                     selectedLineIndex = i
-                    StaticPopup_Show("BBP_DELETE_NPC_CONFIRM")
+                    BBP.ShowPopup("BBP_DELETE_NPC_CONFIRM")
                 end
             end)
         end
@@ -3835,17 +3802,18 @@ local function CreateNpcList(subPanel, npcList, refreshFunc, width, height)
         refreshFunc()
     end
 
-    StaticPopupDialogs["BBP_DELETE_NPC_CONFIRM"] = {
+    BBP.popupBuilders["BBP_DELETE_NPC_CONFIRM"] = function() return {
         text = L["Dialog_Confirm_Delete"],
-        button1 = L["Yes"],
-        button2 = L["No"],
-        OnAccept = function()
-            deleteEntry(selectedLineIndex)
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-    }
+        buttons = {
+            {
+                text = L["Yes"],
+                onClick = function()
+                    deleteEntry(selectedLineIndex)
+                end,
+            },
+            { text = L["No"] },
+        },
+    } end
 
     local function updateImportantFlag(npcId, importantFlag)
         if not npcId then return end
@@ -3944,7 +3912,7 @@ local function CreateNpcList(subPanel, npcList, refreshFunc, width, height)
                 deleteEntry(index)
             else
                 selectedLineIndex = index
-                StaticPopup_Show("BBP_DELETE_NPC_CONFIRM")
+                BBP.ShowPopup("BBP_DELETE_NPC_CONFIRM")
             end
         end)
         button.deleteButton = deleteButton
@@ -4366,51 +4334,19 @@ local function CreateNpcList(subPanel, npcList, refreshFunc, width, height)
         return button
     end
 
-    StaticPopupDialogs["BBP_SET_SIZE"] = {
-        text = L["Popup_Enter_New_Size_Minimum_10"],
-        button1 = L["Set"],
-        button2 = L["Cancel"],
-        hasEditBox = true,
-        maxLetters = 3,
-        OnAccept = function(self)
-            local newSize = self.editBox:GetText()
-            self.data(newSize)
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-        preferredIndex = 3,
-    }
-
-    -- Static popup for setting duration
-    StaticPopupDialogs["BBP_SET_DURATION"] = {
-        text = L["Popup_Enter_New_Duration_0_For_No"],
-        button1 = L["Set"],
-        button2 = L["Cancel"],
-        hasEditBox = true,
-        maxLetters = 6,
-        OnAccept = function(self)
-            local input = self.editBox:GetText()
-            self.data(input)
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-        preferredIndex = 3,
-    }
-
-    StaticPopupDialogs["BBP_DUPLICATE_NPC_CONFIRM_TOTEM"] = {
+    BBP.popupBuilders["BBP_DUPLICATE_NPC_CONFIRM_TOTEM"] = function() return {
         text = L["Popup_This_Name_Or_NpcID_Is_Already"],
-        button1 = L["Yes"],
-        button2 = L["No"],
-        OnAccept = function()
-            deleteEntry(selectedLineIndex)
-            BBP.refreshNpcList()
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-    }
+        buttons = {
+            {
+                text = L["Yes"],
+                onClick = function()
+                    deleteEntry(selectedLineIndex)
+                    BBP.refreshNpcList()
+                end,
+            },
+            { text = L["No"] },
+        },
+    } end
 
     local function getSortedNpcList()
         local sortableNpcList = {}
@@ -4488,7 +4424,7 @@ local function CreateNpcList(subPanel, npcList, refreshFunc, width, height)
         for index, line in ipairs(textLines) do
             if line.npcId == npcId then
                 selectedLineIndex = index  -- Set the index of the duplicate entry
-                StaticPopup_Show("BBP_DUPLICATE_NPC_CONFIRM_TOTEM")
+                BBP.ShowPopup("BBP_DUPLICATE_NPC_CONFIRM_TOTEM")
                 return
             end
         end
@@ -4574,7 +4510,7 @@ local function CreateNpcListWidth(subPanel, npcList, refreshFunc, width, height)
                     deleteEntry(i)
                 else
                     selectedLineIndex = i
-                    StaticPopup_Show("BBP_DELETE_NPC_CONFIRM")
+                    BBP.ShowPopup("BBP_DELETE_NPC_CONFIRM")
                 end
             end)
         end
@@ -4583,17 +4519,18 @@ local function CreateNpcListWidth(subPanel, npcList, refreshFunc, width, height)
         refreshFunc()
     end
 
-    StaticPopupDialogs["BBP_DELETE_NPC_CONFIRM"] = {
+    BBP.popupBuilders["BBP_DELETE_NPC_CONFIRM"] = function() return {
         text = L["Dialog_Confirm_Delete"],
-        button1 = L["Yes"],
-        button2 = L["No"],
-        OnAccept = function()
-            deleteEntry(selectedLineIndex)
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-    }
+        buttons = {
+            {
+                text = L["Yes"],
+                onClick = function()
+                    deleteEntry(selectedLineIndex)
+                end,
+            },
+            { text = L["No"] },
+        },
+    } end
 
     local function updateImportantFlag(npcId, importantFlag)
         if not npcId then return end
@@ -4703,7 +4640,7 @@ local function CreateNpcListWidth(subPanel, npcList, refreshFunc, width, height)
                 deleteEntry(index)
             else
                 selectedLineIndex = index
-                StaticPopup_Show("BBP_DELETE_NPC_CONFIRM")
+                BBP.ShowPopup("BBP_DELETE_NPC_CONFIRM")
             end
         end)
         button.deleteButton = deleteButton
@@ -5218,51 +5155,19 @@ local function CreateNpcListWidth(subPanel, npcList, refreshFunc, width, height)
         return button
     end
 
-    StaticPopupDialogs["BBP_SET_SIZE"] = {
-        text = L["Popup_Enter_New_Size_Minimum_10"],
-        button1 = L["Set"],
-        button2 = L["Cancel"],
-        hasEditBox = true,
-        maxLetters = 3,
-        OnAccept = function(self)
-            local newSize = self.editBox:GetText()
-            self.data(newSize)
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-        preferredIndex = 3,
-    }
-
-    -- Static popup for setting duration
-    StaticPopupDialogs["BBP_SET_DURATION"] = {
-        text = L["Popup_Enter_New_Duration_0_For_No"],
-        button1 = L["Set"],
-        button2 = L["Cancel"],
-        hasEditBox = true,
-        maxLetters = 6,
-        OnAccept = function(self)
-            local input = self.editBox:GetText()
-            self.data(input)
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-        preferredIndex = 3,
-    }
-
-    StaticPopupDialogs["BBP_DUPLICATE_NPC_CONFIRM_TOTEM"] = {
+    BBP.popupBuilders["BBP_DUPLICATE_NPC_CONFIRM_TOTEM"] = function() return {
         text = L["Popup_This_Name_Or_NpcID_Is_Already"],
-        button1 = L["Yes"],
-        button2 = L["No"],
-        OnAccept = function()
-            deleteEntry(selectedLineIndex)
-            BBP.refreshNpcList()
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-    }
+        buttons = {
+            {
+                text = L["Yes"],
+                onClick = function()
+                    deleteEntry(selectedLineIndex)
+                    BBP.refreshNpcList()
+                end,
+            },
+            { text = L["No"] },
+        },
+    } end
 
     local function getSortedNpcList()
         local sortableNpcList = {}
@@ -5340,7 +5245,7 @@ local function CreateNpcListWidth(subPanel, npcList, refreshFunc, width, height)
         for index, line in ipairs(textLines) do
             if line.npcId == npcId then
                 selectedLineIndex = index  -- Set the index of the duplicate entry
-                StaticPopup_Show("BBP_DUPLICATE_NPC_CONFIRM_TOTEM")
+                BBP.ShowPopup("BBP_DUPLICATE_NPC_CONFIRM_TOTEM")
                 return
             end
         end
@@ -14793,9 +14698,8 @@ function BBP.CreateIntroMessageWindow()
         local color = CLASS_COLORS[class] or "|cffffffff"
         local icon = CLASS_ICONS[class] or "groupfinder-icon-role-leader"
         local profileText = string.format("|A:%s:16:16|a %s%s|r", icon, color, string.format(L["Profile_Name_Title"], profileName == "Starter" and L["Starter"] or profileName))
-        local confirmationText = titleText .. string.format(L["Popup_Intro_Profile_Confirm"], profileText, noteText)
-        BBP.GetPopup("BBP_CONFIRM_PROFILE").text = confirmationText
-        BBP.ShowPopup("BBP_CONFIRM_PROFILE", nil, nil, { func = profileFunction })
+        local confirmationText = string.format(L["Popup_Intro_Profile_Confirm"], profileText, noteText)
+        BBP.ShowPopup("BBP_CONFIRM_PROFILE", { text = confirmationText, func = profileFunction })
     end
 
     local starterButton = CreateClassButton(BBP.IntroMessageWindow, "STARTER", "Starter", nil, function()

@@ -1,4 +1,3 @@
-BBP.popups = {}
 BBP.popupBuilders = {}
 
 function BBP.KnownSpellRank(spellID, isPet)
@@ -9,31 +8,22 @@ function BBP.KnownSpellRank(spellID, isPet)
     if slot then return C_SpellBook.GetSpellBookItemInfo(slot, bank).spellID end
 end
 
-function BBP.GetPopup(name)
-	local popup = BBP.popups[name]
-	if not popup then
-		popup = BBP.popupBuilders[name]()
-		BBP.popups[name] = popup
-		StaticPopupDialogs[name] = popup
-	end
-	return popup
-end
+BBP.BBG.SetPopupBranding({ title = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates" })
 
-function BBP.ShowPopup(name, ...)
-	BBP.GetPopup(name)
-	return StaticPopup_Show(name, ...)
+function BBP.ShowPopup(name, data)
+	local config = BBP.popupBuilders[name](data)
+	config.key = name
+	config.data = data
+	return BBP.BBG.ShowPopup(config)
 end
 
 BBP.popupBuilders["BB_PRD_AURAS_CLASH"] = function()
 	return {
 		text = BBP.L["Popup_PRD_Auras_Clash"],
-		button1 = "BetterBlizzFrames",
-		button2 = "BetterBlizzPlates",
-		OnAccept = function() BBP.SetPrdAuraOwner("BBF") end,
-		OnButton2 = function() BBP.SetPrdAuraOwner("BBP") end,
-		timeout = 0,
-		whileDead = true,
-		preferredIndex = 3,
+		buttons = {
+			{ text = "BetterBlizzFrames", onClick = function() BBP.SetPrdAuraOwner("BBF") end },
+			{ text = "BetterBlizzPlates", onClick = function() BBP.SetPrdAuraOwner("BBP") end },
+		},
 	}
 end
 

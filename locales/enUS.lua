@@ -2290,6 +2290,7 @@ L["Popup_New_Np_Defaults_Retail"] = "BBP's default settings now match Blizzard's
 L["Popup_New_Np_Defaults_Changes_Retail"] = "- Name text now scales with nameplates.\n- The nameplate font is bigger, like Blizzard's.\n- Please read the changelog for the rest and contact me if you need any help.\n\nPick what you want to do:"
 L["Popup_New_Np_Defaults_B_Retail"] = "Switch to the new defaults that are more similar to Blizzard's. You may still want to tweak name size afterwards."
 L["Option_A"] = "Option A"
+L["Option_A_Recommended"] = "(you probably want this)"
 L["Option_B"] = "Option B"
 L["Popup_Hide_Max_Level"] = "Classic Nameplates no longer hide the level of max level units in PvP.\n\nUse \"Hide Max Level\" in Level Options instead."
 L["Print_Legacy_Look_For_PRD_Has_Been"] = "Legacy look for PRD has been enabled since you had Pre-Midnight nameplates setting enabled. If you want to turn it back off you can go to /bbp -> Misc section -> Personal Resource Display: Legacy Look and uncheck it."

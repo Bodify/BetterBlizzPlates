@@ -2295,6 +2295,7 @@ L["Popup_New_Np_Defaults_Retail"] = "BBP 的默认设置现在更准确地匹配
 L["Popup_New_Np_Defaults_Changes_Retail"] = "- 名字文字现在随姓名板缩放。\n- 姓名板字体更大，与暴雪一致。\n- 其余内容请阅读更新日志，如需帮助请联系我。\n\n请选择："
 L["Popup_New_Np_Defaults_B_Retail"] = "切换到更接近暴雪的新默认设置。之后你可能仍需调整名字大小。"
 L["Option_A"] = "选项 A"
+L["Option_A_Recommended"] = "（你多半想选这个）"
 L["Option_B"] = "选项 B"
 L["Popup_Hide_Max_Level"] = "经典姓名板不再在PvP中隐藏满级单位的等级。\n\n请改用等级选项中的“隐藏满级”。"
 L["Print_Legacy_Look_For_PRD_Has_Been"] = "由于你启用了至暗之夜前姓名板设置，已启用个人资源显示的旧版外观。如需关闭，请前往 /bbp -> 杂项 -> 个人资源显示：旧版外观 并取消勾选。"

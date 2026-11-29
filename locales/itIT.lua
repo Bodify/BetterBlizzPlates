@@ -2295,6 +2295,7 @@ L["Popup_New_Np_Defaults_Retail"] = "Le impostazioni predefinite di BBP ora corr
 L["Popup_New_Np_Defaults_Changes_Retail"] = "- Il testo del nome ora scala con le barre dei nomi.\n- Il carattere delle barre dei nomi è più grande, come quello di Blizzard.\n- Leggi il changelog per il resto e contattami se ti serve aiuto.\n\nScegli cosa vuoi fare:"
 L["Popup_New_Np_Defaults_B_Retail"] = "Passa alle nuove impostazioni predefinite, più simili a quelle di Blizzard. Potresti comunque voler regolare la dimensione del nome."
 L["Option_A"] = "Opzione A"
+L["Option_A_Recommended"] = "(probabilmente vuoi questa)"
 L["Option_B"] = "Opzione B"
 L["Popup_Hide_Max_Level"] = "Le targhette classiche non nascondono più il livello delle unità al livello massimo in PvP.\n\nUsa \"Nascondi livello massimo\" in Opzioni livello."
 L["Print_Legacy_Look_For_PRD_Has_Been"] = "L'aspetto classico della PRD è stato attivato perché avevi attiva l'impostazione targhette pre-Midnight. Per disattivarlo vai in /bbp -> sezione Varie -> Schermata risorse personali: aspetto classico e deselezionalo."

@@ -2295,6 +2295,7 @@ L["Popup_New_Np_Defaults_Retail"] = "Los ajustes predeterminados de BBP ahora se
 L["Popup_New_Np_Defaults_Changes_Retail"] = "- El texto del nombre ahora escala con las placas de nombre.\n- La fuente de las placas de nombre es más grande, como la de Blizzard.\n- Lee el registro de cambios para el resto y contáctame si necesitas ayuda.\n\nElige qué quieres hacer:"
 L["Popup_New_Np_Defaults_B_Retail"] = "Cambiar a los nuevos valores predeterminados, más parecidos a los de Blizzard. Puede que aún quieras ajustar el tamaño del nombre después."
 L["Option_A"] = "Opción A"
+L["Option_A_Recommended"] = "(probablemente quieras esto)"
 L["Option_B"] = "Opción B"
 L["Popup_Hide_Max_Level"] = "Las placas de nombre clásicas ya no ocultan el nivel de las unidades de nivel máximo en JcJ.\n\nUsa \"Ocultar nivel máximo\" en Opciones de nivel."
 L["Print_Legacy_Look_For_PRD_Has_Been"] = "Se activó el aspecto antiguo de la PRD porque tenías activadas las placas anteriores a Midnight. Si quieres desactivarlo, ve a /bbp -> sección Varios -> Visualización de recursos personales: aspecto antiguo y desmárcalo."

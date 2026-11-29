@@ -2295,6 +2295,7 @@ L["Popup_New_Np_Defaults_Retail"] = "Die Standardeinstellungen von BBP entsprech
 L["Popup_New_Np_Defaults_Changes_Retail"] = "- Namenstext skaliert jetzt mit den Namensplaketten.\n- Die Schrift der Namensplaketten ist größer, wie bei Blizzard.\n- Bitte lies das Changelog für den Rest und melde dich, wenn du Hilfe brauchst.\n\nWähle, was du tun möchtest:"
 L["Popup_New_Np_Defaults_B_Retail"] = "Zu den neuen Standards wechseln, die Blizzard ähnlicher sind. Eventuell möchtest du danach die Namensgröße anpassen."
 L["Option_A"] = "Option A"
+L["Option_A_Recommended"] = "(das willst du wahrscheinlich)"
 L["Option_B"] = "Option B"
 L["Popup_Hide_Max_Level"] = "Klassische Namensplaketten blenden die Stufe von Einheiten auf Höchststufe im PvP nicht mehr aus.\n\nNutze stattdessen \"Höchststufe ausblenden\" in den Stufenoptionen."
 L["Print_Legacy_Look_For_PRD_Has_Been"] = "Der alte Look für die PRD wurde aktiviert, da du Namensplaketten vor Midnight aktiviert hattest. Zum Ausschalten: /bbp -> Abschnitt Sonstiges -> Persönliche Ressourcenanzeige: Alter Look, Haken entfernen."

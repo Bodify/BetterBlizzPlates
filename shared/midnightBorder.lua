@@ -320,6 +320,7 @@ local function GetsCustomTexture(frame)
     local db = BetterBlizzPlatesDB
     if not db.useCustomTextureForBars then return false end
     local info = frame.BetterBlizzPlates.unitInfo
+    if not info then return false end
     if info.isEnemy or info.isNeutral then return db.useCustomTextureForEnemy end
     return info.isFriend and db.useCustomTextureForFriendly
 end

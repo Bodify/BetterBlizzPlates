@@ -637,7 +637,7 @@ local function RefreshLevelBadgeSpace(frame)
     BBP.UpdateLevelRow(frame, space)
     if previous == nil or previous == space then return end
     local nameplate = frame:GetParent()
-    if not nameplate then return end
+    if not nameplate or nameplate.UnitFrame ~= frame then return end
     BBP.UpdateClickableArea(nameplate)
     BBP.UpdateStackingZone(nameplate)
 end

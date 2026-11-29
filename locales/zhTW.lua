@@ -2295,6 +2295,7 @@ L["Popup_New_Np_Defaults_Retail"] = "BBP 的預設設定現在更準確地符合
 L["Popup_New_Np_Defaults_Changes_Retail"] = "- 名字文字現在會隨名條縮放。\n- 名條字型更大，與暴雪一致。\n- 其餘內容請閱讀更新日誌，如需協助請聯絡我。\n\n請選擇："
 L["Popup_New_Np_Defaults_B_Retail"] = "切換到更接近暴雪的新預設值。之後你可能仍需調整名字大小。"
 L["Option_A"] = "選項 A"
+L["Option_A_Recommended"] = "（你多半想選這個）"
 L["Option_B"] = "選項 B"
 L["Popup_Hide_Max_Level"] = "經典名條不再於PvP中隱藏滿級單位的等級。\n\n請改用等級選項中的「隱藏滿級」。"
 L["Print_Legacy_Look_For_PRD_Has_Been"] = "由於你啟用了 Midnight 前名條設定，已為個人資源顯示啟用舊版外觀。若要關閉，請前往 /bbp -> 其他區塊 -> 個人資源顯示：舊版外觀，並取消勾選。"

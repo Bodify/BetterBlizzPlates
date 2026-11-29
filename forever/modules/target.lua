@@ -256,6 +256,30 @@ local function ShowsOnReaction(info, config)
     return config.targetIndicatorShowEnemy
 end
 
+local function NameHidden(frame)
+    if not frame.nameHidden then return false end
+    if frame.classIndicatorHideName then return true end
+    return not (BetterBlizzPlatesDB.hideNameShowTarget and UnitIsUnit(frame.unit, "target"))
+end
+
+local function TargetIndicatorWanted(frame, config, info)
+    return not config.targetIndicatorHideIcon and not frame.isMurloc and ShowsOnReaction(info, config)
+        and not (frame.targetIndicator.bbpOnName and NameHidden(frame))
+end
+
+function BBP.RefreshTargetIndicatorShown(frame)
+    local indicator = frame.targetIndicator
+    if not indicator or not BetterBlizzPlatesDB.targetIndicator or not frame.unit then return end
+    local info = frame.BetterBlizzPlates.unitInfo
+    if not info then return end
+    local config = frame.BetterBlizzPlates.config
+    local show = UnitIsUnit(frame.unit, "target") and TargetIndicatorWanted(frame, config, info)
+    indicator:SetShown(show)
+    if config.targetIndicatorDouble and frame.targetIndicatorMirror then
+        frame.targetIndicatorMirror:SetShown(show)
+    end
+end
+
 function BBP.PlaceTargetIndicator(frame)
     local config = frame.BetterBlizzPlates.config
     local indicator = frame.targetIndicator
@@ -353,7 +377,7 @@ function BBP.TargetIndicator(frame)
 
     -- Show or hide Target Indicator
     if UnitIsUnit(frame.unit, "target") then
-        local showIcon = not config.targetIndicatorHideIcon and not frame.isMurloc and ShowsOnReaction(info, config)
+        local showIcon = TargetIndicatorWanted(frame, config, info)
         frame.targetIndicator:SetShown(showIcon)
         if config.targetIndicatorDouble and frame.targetIndicatorMirror then
             frame.targetIndicatorMirror:SetShown(showIcon)

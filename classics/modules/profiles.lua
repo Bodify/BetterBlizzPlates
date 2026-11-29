@@ -1,23 +1,24 @@
 local L = BBP.L
 function BBP.StarterChoice()
-    StaticPopupDialogs["BBP_STARTER_CHOICE"] = {
+    BBP.popupBuilders["BBP_STARTER_CHOICE"] = function() return {
         text = L["Popup_Starter_Choice"],
-        button1 = "Classic",
-        button2 = "Retail",
-        OnAccept = function()
-            BBP.StarterProfile("Classic")
-        end,
+        buttons = {
+            {
+                text = "Classic",
+                onClick = function()
+                    BBP.StarterProfile("Classic")
+                end,
+            },
+            { text = "Retail" },
+        },
         OnCancel = function ()
             BBP.StarterProfile("Retail")
         end,
-        timeout = 30,
-        whileDead = true,
-        hideOnEscape = true,
-    }
+    } end
     if BBP.IntroMessageWindow then
         BBP.IntroMessageWindow:SetAlpha(0.5)
     end
-    StaticPopup_Show("BBP_STARTER_CHOICE")
+    BBP.ShowPopup("BBP_STARTER_CHOICE")
 end
 
 local function TBCProfileFix()

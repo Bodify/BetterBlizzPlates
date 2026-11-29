@@ -2295,6 +2295,7 @@ L["Popup_New_Np_Defaults_Retail"] = "Les réglages par défaut de BBP correspond
 L["Popup_New_Np_Defaults_Changes_Retail"] = "- Le texte du nom s'adapte maintenant à la taille des barres de nom.\n- La police des barres de nom est plus grande, comme celle de Blizzard.\n- Lisez le journal des modifications pour le reste et contactez-moi si vous avez besoin d'aide.\n\nChoisissez ce que vous voulez faire :"
 L["Popup_New_Np_Defaults_B_Retail"] = "Passer aux nouveaux réglages par défaut, plus proches de ceux de Blizzard. Vous voudrez peut-être ajuster la taille du nom ensuite."
 L["Option_A"] = "Option A"
+L["Option_A_Recommended"] = "(c'est probablement ce que vous voulez)"
 L["Option_B"] = "Option B"
 L["Popup_Hide_Max_Level"] = "Les barres de nom classiques ne masquent plus le niveau des unités au niveau maximum en JcJ.\n\nUtilisez \"Masquer niveau max\" dans Options de niveau."
 L["Print_Legacy_Look_For_PRD_Has_Been"] = "L'apparence classique du PRD a été activée car vous aviez les barres de nom pré-Midnight activées. Pour la désactiver, allez dans /bbp -> section Divers -> Affichage des ressources personnelles : apparence classique et décochez-la."
