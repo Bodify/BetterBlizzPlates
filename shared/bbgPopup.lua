@@ -354,7 +354,16 @@ local function LayoutPopup(popup)
     local config = popup.config
     local alert  = config.alert and true or false
     local extra  = alert and (ALERT_SIZE + ALERT_GAP) or 0
-    local width  = config.width or 330
+    local rowWidth, count = 0, 0
+    for _, btn in ipairs(popup.buttons) do
+        if btn:IsShown() then
+            count = count + 1
+            rowWidth = rowWidth + btn:GetWidth() + (count > 1 and BTN_GAP or 0)
+        end
+    end
+
+    local width  = math.max(config.width or 330, math.ceil(rowWidth) + PAD_X * 2)
+    if popup.content then width = math.max(width, math.ceil(popup.content:GetWidth()) + PAD_X * 2) end
     local maxTextWidth = width - PAD_X * 2 - extra
 
     popup.Text:SetWidth(0)
@@ -368,14 +377,6 @@ local function LayoutPopup(popup)
 
     popup.Text:SetWidth(contentWidth)
     if popup.SubText:IsShown() then popup.SubText:SetWidth(contentWidth) end
-
-    local rowWidth, count = 0, 0
-    for _, btn in ipairs(popup.buttons) do
-        if btn:IsShown() then
-            count = count + 1
-            rowWidth = rowWidth + btn:GetWidth() + (count > 1 and BTN_GAP or 0)
-        end
-    end
 
     local y = -34
 
