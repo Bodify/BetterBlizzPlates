@@ -513,7 +513,9 @@ end
 
 local function UpdateNameLevel(frame)
     local levelFrame = frame.PlayerLevelDiffFrame
+    local unit = frame.unit
     local shown = frame.bbpLevelOnName and not frame.nameHidden and not UserHidesLevel(frame)
+        and not BBP.IsTotemUnit(unit) and not BBP.IsProbablyTotem(unit)
         and levelFrame and not levelFrame:IsForbidden() and levelFrame:ShouldDisplay(frame.unit) and true or false
     local holder = frame.bbpNameLevel
     if not shown then
