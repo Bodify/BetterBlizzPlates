@@ -2183,6 +2183,8 @@ local function CreateImportExportUI(parent, title, dataTable, posX, posY, tableN
                 --for k in pairs(dataTable) do dataTable[k] = nil end -- Clear current table
                 if tableName == "fullProfile" then
                     for k in pairs(BBP.exportDefaults) do dataTable[k] = nil end
+                    dataTable.hideLevelRowsMigrated = nil
+                    dataTable.hideLevelFrame = nil
                 end
                 for k, v in pairs(profileData) do
                     dataTable[k] = v -- Populate with new data
@@ -5786,10 +5788,16 @@ local function guiGeneralTab()
         levelEliteIconOptionsFrame:Show()
     end
 
-    local levelAreaKeys = { hideLevelFrame = true, hideLevelOnFriendly = true, hideMaxLevel = true, hideLevelFrameBackground = true }
+    local function LevelHideOn()
+        return BetterBlizzPlatesDB.hideLevelFrame
+    end
+    local levelAreaKeys = { hideLevelFrame = true, hideLevelEnemyPlayer = true, hideLevelEnemyNpc = true, hideLevelFriendlyPlayer = true, hideLevelFriendlyNpc = true, hideMaxLevel = true, hideLevelFrameBackground = true }
     local levelOptions = CreateMultiSelectDropdown(L["Level_Options"], BetterBlizzPlates, {
         { key = "hideLevelFrame", label = L["Hide_Level"], tooltip = L["Tooltip_Hide_The_Level"] },
-        { key = "hideLevelOnFriendly", label = L["Hide_Level_On_Friendly"], tooltip = L["Tooltip_Hide_The_Level_On_Friendly_Nameplates"] },
+        { key = "hideLevelEnemyPlayer", label = L["Level_Enemy_Players"], indent = true, isEnabled = LevelHideOn },
+        { key = "hideLevelEnemyNpc", label = L["Level_Enemy_NPCs"], indent = true, isEnabled = LevelHideOn },
+        { key = "hideLevelFriendlyPlayer", label = L["Level_Friendly_Players"], indent = true, isEnabled = LevelHideOn },
+        { key = "hideLevelFriendlyNpc", label = L["Level_Friendly_NPCs"], indent = true, isEnabled = LevelHideOn },
         { key = "hideMaxLevel", label = L["Hide_Max_Level"], tooltip = L["Tooltip_Hide_Max_Level"] },
         { key = "levelFollowsNameFont", label = L["Level_Follows_Name_Font"], tooltip = L["Tooltip_Level_Follows_Name_Font"] },
         { key = "hideLevelFrameBackground", label = L["Hide_Level_Background"], tooltip = L["Tooltip_Show_Only_The_Level_Text"], tooltipNote = function() return not BetterBlizzPlatesDB.classicNameplates and L["Tooltip_Always_On_Without_Classic_Nameplates"] or nil end, isForced = function() return not BetterBlizzPlatesDB.classicNameplates end },
@@ -5816,12 +5824,10 @@ local function guiGeneralTab()
             BetterBlizzPlatesDB.nameplateEnemyWidth = 150
             BetterBlizzPlatesDB.nameplateFriendlyWidth = 150
             BetterBlizzPlatesDB.castBarHeight = 11
-            BetterBlizzPlatesDB.hideLevelFrame = false
         else
             BetterBlizzPlatesDB.nameplateEnemyWidth = 145
             BetterBlizzPlatesDB.nameplateFriendlyWidth = 145
             BetterBlizzPlatesDB.castBarHeight = 16
-            BetterBlizzPlatesDB.hideLevelFrame = true
         end
         if not InCombatLockdown() then
             BBP.ApplyNameplateWidth()

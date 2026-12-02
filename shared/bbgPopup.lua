@@ -1,6 +1,24 @@
-local addonName = "BetterBlizzPlates"
 local BBG = {}
 BBP.BBG = BBG
+
+local VERSION = 1
+
+local lib = BBGPopupLib
+if not lib then
+    lib = { consumers = {} }
+    BBGPopupLib = lib
+end
+lib.consumers[BBG] = lib.consumers[BBG] or {
+    title     = "BetterBlizzGUI",
+    showSound = SOUNDKIT.IG_MAINMENU_OPEN,
+    hideSound = SOUNDKIT.IG_MAINMENU_CLOSE,
+}
+if lib.version and lib.version >= VERSION then
+    lib.Embed(BBG)
+    return
+end
+if lib.HideEverything then lib.HideEverything() end
+lib.version = VERSION
 
 local CONTENT_X      = 2
 local PAD_X          = 22
@@ -12,17 +30,11 @@ local ALERT_GAP      = 10
 local EDITBOX_HEIGHT = 22
 local BASE_LEVEL     = 1000
 local GLOW_FILE      = "Interface\\TutorialFrame\\UI-TutorialFrame-CalloutGlow"
-local GLOW_SIZE      = 16
-local GLOW_SIDES     = 4
-local GLOW_TOP       = 10
-local GLOW_BOTTOM    = 8
-
-local branding = {
-    title     = "BetterBlizzGUI",
-    icon      = nil,
-    showSound = SOUNDKIT.IG_MAINMENU_OPEN,
-    hideSound = SOUNDKIT.IG_MAINMENU_CLOSE,
-}
+local GLOW_SIZE      = 14
+local GLOW_LEFT      = 2
+local GLOW_RIGHT     = 5
+local GLOW_TOP       = 8
+local GLOW_BOTTOM    = 7
 
 local pool  = {}
 local shown = {}
@@ -122,7 +134,7 @@ local function ButtonClicked(popup, btn)
     end
 end
 
-local function BrandingTitle()
+local function BrandingTitle(branding)
     local title = branding.title or ""
     local icon  = branding.icon
     if not icon then return title end
@@ -137,7 +149,7 @@ local function BrandingTitle()
 end
 
 local function ApplyBranding(popup)
-    popup.NineSlice.Text:SetText(BrandingTitle())
+    popup.NineSlice.Text:SetText(BrandingTitle(lib.consumers[popup.owner]))
 end
 
 local function PopupOnHide(popup)
@@ -145,6 +157,7 @@ local function PopupOnHide(popup)
     popup.config = nil
     popup.data   = nil
     popup.key    = nil
+    local branding = lib.consumers[popup.owner]
     popup.timeleft = nil
     popup.lockRemaining = nil
     popup:SetScript("OnUpdate", nil)
@@ -201,7 +214,7 @@ local function EditBoxConfig(popup)
 end
 
 local function CreatePopupFrame(index)
-    local popup = CreateFrame("Frame", addonName .. "_BBGPopup" .. index, UIParent, "SettingsFrameTemplate")
+    local popup = CreateFrame("Frame", "BBGPopup" .. VERSION .. "_" .. index, UIParent, "SettingsFrameTemplate")
     popup:SetFrameStrata("FULLSCREEN_DIALOG")
     popup:SetFrameLevel(BASE_LEVEL)
     popup:EnableMouse(true)
@@ -212,8 +225,8 @@ local function CreatePopupFrame(index)
     popup.ClosePanelButton:SetScript("OnClick", function(self) self:GetParent():Hide() end)
 
     local glow = CreateFrame("Frame", nil, popup, "BackdropTemplate")
-    glow:SetPoint("TOPLEFT",     popup, "TOPLEFT",     -GLOW_SIDES,  GLOW_TOP)
-    glow:SetPoint("BOTTOMRIGHT", popup, "BOTTOMRIGHT",  GLOW_SIDES, -GLOW_BOTTOM)
+    glow:SetPoint("TOPLEFT",     popup, "TOPLEFT",     -GLOW_LEFT,   GLOW_TOP)
+    glow:SetPoint("BOTTOMRIGHT", popup, "BOTTOMRIGHT",  GLOW_RIGHT, -GLOW_BOTTOM)
     glow:SetBackdrop({ edgeFile = GLOW_FILE, edgeSize = GLOW_SIZE, tileEdge = true })
     glow:SetBorderBlendMode("ADD")
     for _, piece in ipairs({ glow:GetRegions() }) do
@@ -449,42 +462,50 @@ function RepositionPopups()
     end
 end
 
-function BBG.SetPopupBranding(config)
+local function SetPopupBranding(owner, config)
+    local branding = lib.consumers[owner]
     for key, value in pairs(config or {}) do
         branding[key] = value
     end
     for _, popup in ipairs(pool) do
-        if popup.inUse then ApplyBranding(popup) end
+        if popup.inUse and popup.owner == owner then ApplyBranding(popup) end
     end
 end
 
-function BBG.IsPopupShown(key)
+local function IsPopupShown(owner, key)
     if not key then return nil end
     for _, popup in ipairs(shown) do
-        if popup.key == key then return popup end
+        if popup.owner == owner and popup.key == key then return popup end
     end
 end
 
-function BBG.HidePopup(key)
+local function HidePopup(owner, key)
     if not key then return end
     for i = #shown, 1, -1 do
-        if shown[i].key == key then shown[i]:Hide() end
+        if shown[i].owner == owner and shown[i].key == key then shown[i]:Hide() end
     end
 end
 
-function BBG.HideAllPopups()
+local function HideAllPopups(owner)
+    for i = #shown, 1, -1 do
+        if shown[i].owner == owner then shown[i]:Hide() end
+    end
+end
+
+function lib.HideEverything()
     for i = #shown, 1, -1 do
         shown[i]:Hide()
     end
 end
 
-function BBG.ShowPopup(config)
+local function ShowPopup(owner, config)
     if type(config) ~= "table" then return nil end
 
-    BBG.HidePopup(config.key)
+    HidePopup(owner, config.key)
 
     local popup = AcquirePopup()
     popup.inUse        = true
+    popup.owner        = owner
     popup.config       = config
     popup.data         = config.data
     popup.key          = config.key
@@ -567,8 +588,20 @@ function BBG.ShowPopup(config)
         if edit.highlight ~= false then popup.EditBox:HighlightText() end
     end
 
-    PlaySound(config.showSound or branding.showSound)
+    PlaySound(config.showSound or lib.consumers[owner].showSound)
 
     if config.OnShow then config.OnShow(popup, popup.data) end
     return popup
+end
+
+function lib.Embed(target)
+    target.SetPopupBranding = function(config) SetPopupBranding(target, config) end
+    target.IsPopupShown     = function(key) return IsPopupShown(target, key) end
+    target.HidePopup        = function(key) HidePopup(target, key) end
+    target.HideAllPopups    = function() HideAllPopups(target) end
+    target.ShowPopup        = function(config) return ShowPopup(target, config) end
+end
+
+for target in pairs(lib.consumers) do
+    lib.Embed(target)
 end

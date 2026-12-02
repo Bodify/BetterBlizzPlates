@@ -36,6 +36,10 @@ local defaults = {
     friendlyHideHealthBarAbove = false,
     friendlyHideHealthBarAbovePercent = 95,
     friendlyHideHealthBarAboveParty = false,
+    hideLevelEnemyPlayer = false,
+    hideLevelEnemyNpc = false,
+    hideLevelFriendlyPlayer = true,
+    hideLevelFriendlyNpc = true,
 }
 for _, feature in ipairs(features) do
     for _, zone in ipairs(zoneRows) do
@@ -121,6 +125,53 @@ function BBP.IsLevelFriendly(unit)
     local reaction = UnitReaction(unit, "player")
     if not reaction then return false end
     return reaction >= 5 or (reaction == 4 and not UnitCanAttack("player", unit))
+end
+
+local levelHideKeys = {
+    [true] = { [true] = "hideLevelFriendlyPlayer", [false] = "hideLevelFriendlyNpc" },
+    [false] = { [true] = "hideLevelEnemyPlayer", [false] = "hideLevelEnemyNpc" },
+}
+
+function BBP.HideLevelForUnit(unit)
+    local db = BetterBlizzPlatesDB
+    if not db.hideLevelFrame then return false end
+    return db[levelHideKeys[BBP.IsLevelFriendly(unit)][UnitIsPlayer(unit) and true or false]] and true or false
+end
+
+function BBP.HideLevelForAll()
+    local db = BetterBlizzPlatesDB
+    return (db.hideLevelFrame and db.hideLevelEnemyPlayer and db.hideLevelEnemyNpc and db.hideLevelFriendlyPlayer and db.hideLevelFriendlyNpc) and true or false
+end
+
+function BBP.HideLevelEverywhere()
+    local db = BetterBlizzPlatesDB
+    db.hideLevelFrame = true
+    db.hideLevelEnemyPlayer = true
+    db.hideLevelEnemyNpc = true
+    db.hideLevelFriendlyPlayer = true
+    db.hideLevelFriendlyNpc = true
+end
+
+function BBP.MigrateLevelHideRows(legacyFriendly)
+    local db = BetterBlizzPlatesDB
+    if db.hideLevelRowsMigrated then return end
+    if db.version then
+        local hideAll = db.hideLevelFrame
+        if hideAll == nil then hideAll = BBP.exportDefaults.hideLevelFrame end
+        local friendly = db.hideLevelOnFriendly
+        if friendly == nil then friendly = legacyFriendly end
+        if hideAll then
+            BBP.HideLevelEverywhere()
+        elseif friendly then
+            db.hideLevelFrame = true
+            db.hideLevelEnemyPlayer = false
+            db.hideLevelEnemyNpc = false
+            db.hideLevelFriendlyPlayer = true
+            db.hideLevelFriendlyNpc = true
+        end
+    end
+    db.hideLevelOnFriendly = nil
+    db.hideLevelRowsMigrated = true
 end
 
 function BBP.IsFriendlyPet(unit)

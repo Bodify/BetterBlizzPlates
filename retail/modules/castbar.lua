@@ -30,6 +30,7 @@ local interruptSpells = {
 
 -- Local variable to store the known interrupt spell ID
 local playerKick = nil
+local kickOnCooldown = false
 
 -- Recheck interrupt spells when lock resummons/sacrifices pet
 local petSummonSpells = {
@@ -62,6 +63,7 @@ BBP.interruptIcon = CreateFrame("Frame")
 BBP.interruptIcon.cooldown = CreateFrame("Cooldown", nil, BBP.interruptIcon, "CooldownFrameTemplate")
 BBP.interruptIcon.cooldown:SetMinimumCountdownDuration(0)
 BBP.interruptIcon.cooldown:HookScript("OnCooldownDone", function()
+    kickOnCooldown = false
     BBP.interruptReady = true
     BBP.UpdateCastbarInterruptStatus()
 end)
@@ -71,11 +73,12 @@ local function UpdateInterruptTracking()
         playerKick = GetInterruptSpell()
     end
     if playerKick then
-        local cooldownInfo = C_Spell.GetSpellCooldownDuration(playerKick, true)
-        if cooldownInfo then
-            BBP.interruptIcon.cooldown:SetCooldownFromDurationObject(cooldownInfo)
-            BBP.interruptReady = not BBP.interruptIcon.cooldown:IsShown()
+        if kickOnCooldown then
+            BBP.interruptIcon.cooldown:SetCooldownFromDurationObject(C_Spell.GetSpellCooldownDuration(playerKick, true))
+        else
+            BBP.interruptIcon.cooldown:Clear()
         end
+        BBP.interruptReady = not kickOnCooldown
     else
         BBP.interruptReady = nil
     end
@@ -136,7 +139,13 @@ cooldownFrame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
 cooldownFrame:RegisterEvent("SPELL_UPDATE_USABLE")
 cooldownFrame:SetScript("OnEvent", function(self, event, spellID)
     if event == "SPELL_UPDATE_COOLDOWN" then
-        if spellID ~= playerKick then return end
+        if not playerKick or spellID ~= playerKick then return end
+        local info = C_Spell.GetSpellCooldown(playerKick)
+        if not info.isActive then
+            kickOnCooldown = false
+        elseif info.isOnGCD == false then
+            kickOnCooldown = true
+        end
         UpdateInterruptTracking()
         BBP.UpdateCastbarInterruptStatus()
     else

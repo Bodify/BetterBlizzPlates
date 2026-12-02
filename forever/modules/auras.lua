@@ -2194,10 +2194,10 @@ local function ApplyProfile(container, profileKey, perRow)
             container:SetAuraGroupFilterString(groupKey, cfg.filter)
             ApplyGroupCandidateFilters(container, groupKey, cfg.filters)
             local index = LayoutIndex(kind, groupKey)
+            local cellW, cellH = GetCell(kind, groupKey)
             if overlap then
-                ApplyGroupLayout(container, groupKey, 0, 0, 0, 0, index)
+                ApplyGroupLayout(container, groupKey, -cellW, 0, cellW, cellH, index)
             else
-                local cellW, cellH = GetCell(kind, groupKey)
                 ApplyGroupLayout(container, groupKey, S.gapX, S.gapY, cellW, cellH, index)
             end
             local sort = SortFor(kind)

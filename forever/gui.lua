@@ -6397,9 +6397,15 @@ local function guiGeneralTab()
         end
     end
 
+    local function LevelHideOn()
+        return BetterBlizzPlatesDB.hideLevelFrame
+    end
     local levelOptions = CreateMultiSelectDropdown(L["Level_Options"], BetterBlizzPlates, {
         { key = "hideLevelFrame", label = L["Hide_Level"], tooltip = L["Tooltip_Hide_Level_Desc"] },
-        { key = "hideLevelOnFriendly", label = L["Hide_Level_On_Friendly"], tooltip = L["Tooltip_Hide_The_Level_Display_On_Friendly"] },
+        { key = "hideLevelEnemyPlayer", label = L["Level_Enemy_Players"], indent = true, isEnabled = LevelHideOn },
+        { key = "hideLevelEnemyNpc", label = L["Level_Enemy_NPCs"], indent = true, isEnabled = LevelHideOn },
+        { key = "hideLevelFriendlyPlayer", label = L["Level_Friendly_Players"], indent = true, isEnabled = LevelHideOn },
+        { key = "hideLevelFriendlyNpc", label = L["Level_Friendly_NPCs"], indent = true, isEnabled = LevelHideOn },
         { key = "hideMaxLevel", label = L["Hide_Max_Level"], tooltip = L["Tooltip_Hide_Max_Level"] },
         { key = "levelFollowsNameFont", label = L["Level_Follows_Name_Font"], tooltip = L["Tooltip_Level_Follows_Name_Font"] },
         { key = "hideLevelFrameBackground", label = L["Hide_Level_Background"], tooltip = L["Tooltip_Hide_The_Level_Background_Texture_And"], tooltipNote = function() return BetterBlizzPlatesDB.classicRetailNameplates and L["Tooltip_Always_On_With_Pre_Midnight_Look"] or nil end, isForced = function() return BetterBlizzPlatesDB.classicRetailNameplates end },
@@ -6428,7 +6434,7 @@ local function guiGeneralTab()
                 BBP.needsUpdate = true
                 BBP.RefreshAllNameplates()
             end,
-            isEnabled = function() local db = BetterBlizzPlatesDB return not (db.classicRetailNameplates or db.hideLevelFrameBackground or db.hideLevelFrame) end },
+            isEnabled = function() local db = BetterBlizzPlatesDB return not (db.classicRetailNameplates or db.hideLevelFrameBackground or BBP.HideLevelForAll()) end },
         { key = "levelKeepSquare", label = L["Level_Keep_Square"], tooltip = L["Tooltip_Level_Keep_Square"] },
         { key = "moveLevelText", label = L["Move_Level"], tooltipTitle = L["Move_And_Size_Level_Text"], tooltip = L["Tooltip_Move_And_Size_The_Level_Text"], tooltipNote = L["Tooltip_Needs_Hide_Level_Background_With_Classic"], onRightClick = OpenLevelTextOptionsWindow, isEnabled = BBP.CanMoveLevelText },
         { key = "eliteDragonTweaks", label = L["Elite_Dragon_Tweaks"], tooltip = L["Tooltip_Size_Position_And_Look_Of_The"], onRightClick = OpenLevelEliteIconOptionsWindow },
@@ -6444,10 +6450,7 @@ local function guiGeneralTab()
 
     classicNameplates:HookScript("OnClick", function(self)
         if self:GetChecked() then
-            BetterBlizzPlatesDB.hideLevelFrame = false
             BetterBlizzPlatesDB.classicRetailNameplates = nil
-        else
-            BetterBlizzPlatesDB.hideLevelFrame = true
         end
         BBP.RefreshAllNameplates()
     end)

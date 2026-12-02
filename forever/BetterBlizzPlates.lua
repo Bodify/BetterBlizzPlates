@@ -140,7 +140,6 @@ local defaultSettings = {
     classicCastbar = false,
     castBarBorder = false,
     hideLevelFrame = false,
-    hideLevelOnFriendly = false,
     hideMaxLevel = false,
     levelFollowsNameFont = true,
     levelShareWidth = false,
@@ -1105,6 +1104,8 @@ local function InitializeSavedVariables(isNewProfile)
         end
         BetterBlizzPlatesDB.castbarBgStandalone = true
     end
+
+    BBP.MigrateLevelHideRows(false)
 
     if BetterBlizzPlatesDB.classicExport then
         TempClassicNpFix()
@@ -10026,7 +10027,7 @@ First:SetScript("OnEvent", function(_, event, addonName)
 
             if not db.hideMaxLevelMsg then
                 db.hideMaxLevelMsg = true
-                if db.firstSaveComplete and not skipPopups and db.classicNameplates and not db.hideLevelFrame then
+                if db.firstSaveComplete and not skipPopups and db.classicNameplates and not BBP.HideLevelForAll() then
                     BBP.popupBuilders["BBP_HIDE_MAX_LEVEL"] = function() return {
                         text = L["Popup_Hide_Max_Level"],
                         buttons = {

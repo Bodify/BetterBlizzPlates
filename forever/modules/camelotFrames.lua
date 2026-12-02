@@ -146,21 +146,20 @@ end
 
 function BBP.LevelSharesWidth()
     local db = BetterBlizzPlatesDB
-    if db.classicRetailNameplates or db.hideLevelFrameBackground or db.hideLevelFrame then return false end
+    if db.classicRetailNameplates or db.hideLevelFrameBackground then return false end
     if db.classicNameplates then return db.levelShareWidthClassic end
     return db.levelShareWidth
 end
 
 local function UserHidesLevel(frame)
     local db = BetterBlizzPlatesDB
-    if db.hideLevelFrame then return true end
+    if BBP.HideLevelForAll() then return true end
     local unit = frame and frame.unit
     if not unit then return false end
     if frame.classIndicatorHideName or frame.ppChange then return true end
     if db.hideMaxLevel and BBP.IsMaxLevel(unit) then return true end
     if BBP.IsFriendlyPet(unit) then return true end
-    if not db.hideLevelOnFriendly then return false end
-    return BBP.IsLevelFriendly(unit)
+    return BBP.HideLevelForUnit(unit)
 end
 
 function BBP.IsLevelHidden(frame)

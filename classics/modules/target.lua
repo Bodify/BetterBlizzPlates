@@ -111,9 +111,9 @@ local function GetTargetIndicatorAnchor(frame, config)
     return frame.healthBar, false
 end
 
-local function GetClassicLevelOffset(anchorPoint)
+local function GetClassicLevelOffset(frame, anchorPoint)
     if not rightSideAnchors[anchorPoint] then return 0 end
-    if not BetterBlizzPlatesDB.classicNameplates or BetterBlizzPlatesDB.hideLevelFrame then return 0 end
+    if not BetterBlizzPlatesDB.classicNameplates or BBP.IsLevelHidden(frame) then return 0 end
     return 9
 end
 
@@ -282,16 +282,18 @@ function BBP.PlaceTargetIndicator(frame)
     local config = frame.BetterBlizzPlates.config
     local indicator = frame.targetIndicator
     local anchorFrame, onName = GetTargetIndicatorAnchor(frame, config)
-    if indicator.bbpOnName == onName then return end
+    local levelHidden = BBP.IsLevelHidden(frame)
+    if indicator.bbpOnName == onName and indicator.bbpLevelHidden == levelHidden then return end
     indicator.bbpOnName = onName
+    indicator.bbpLevelHidden = levelHidden
     indicator:ClearAllPoints()
-    indicator:SetPoint("CENTER", anchorFrame, config.targetIndicatorAnchor, config.targetIndicatorXPos + (onName and GetNamePad(config.targetIndicatorAnchor) or GetClassicLevelOffset(config.targetIndicatorAnchor)), config.targetIndicatorYPos)
+    indicator:SetPoint("CENTER", anchorFrame, config.targetIndicatorAnchor, config.targetIndicatorXPos + (onName and GetNamePad(config.targetIndicatorAnchor) or GetClassicLevelOffset(frame, config.targetIndicatorAnchor)), config.targetIndicatorYPos)
     local mirror = frame.targetIndicatorMirror
     if config.targetIndicatorDouble and mirror then
         local mirrorAnchor = mirroredAnchors[config.targetIndicatorAnchor] or config.targetIndicatorAnchor
         local mirrorXPos, mirrorYPos = GetMirroredOffsets(config.targetIndicatorAnchor, mirrorAnchor, config.targetIndicatorXPos, config.targetIndicatorYPos)
         mirror:ClearAllPoints()
-        mirror:SetPoint("CENTER", anchorFrame, mirrorAnchor, mirrorXPos + (onName and GetNamePad(mirrorAnchor) or GetClassicLevelOffset(mirrorAnchor)), mirrorYPos)
+        mirror:SetPoint("CENTER", anchorFrame, mirrorAnchor, mirrorXPos + (onName and GetNamePad(mirrorAnchor) or GetClassicLevelOffset(frame, mirrorAnchor)), mirrorYPos)
     end
 end
 

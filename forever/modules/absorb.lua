@@ -25,6 +25,7 @@ function BBP.AbsorbIndicator(frame)
     if not frame.absorbIndicator then
         frame.absorbIndicator = frame.bbpOverlay:CreateFontString(nil, "OVERLAY")
         frame.absorbIndicator:SetTextColor(1, 1, 1)
+        frame.absorbIndicator:SetSmoothScaling(true)
     end
 
     frame.absorbIndicator:ClearAllPoints()

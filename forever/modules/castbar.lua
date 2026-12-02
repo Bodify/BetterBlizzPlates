@@ -74,11 +74,10 @@ local function UpdateInterruptTracking()
     if playerKick then
         if kickOnCooldown then
             BBP.interruptIcon.cooldown:SetCooldownFromDurationObject(C_Spell.GetSpellCooldownDuration(playerKick, true))
-            BBP.interruptReady = not BBP.interruptIcon.cooldown:IsShown()
         else
             BBP.interruptIcon.cooldown:Clear()
-            BBP.interruptReady = true
         end
+        BBP.interruptReady = not kickOnCooldown
     else
         BBP.interruptReady = nil
     end

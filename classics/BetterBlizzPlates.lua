@@ -163,7 +163,6 @@ local defaultSettings = {
     threatColorRoleHeal = false,
     npBgColorRGB = {1, 1, 1, 1},
     levelFrameFontSize = 12,
-    hideLevelOnFriendly = true,
     hideMaxLevel = false,
     levelFollowsNameFont = true,
     hideLevelFrameBackground = false,
@@ -1338,9 +1337,7 @@ local function InitializeSavedVariables()
         BetterBlizzPlatesDB.castbarBgStandalone = true
     end
 
-    if BetterBlizzPlatesDB.hideLevelOnFriendly == nil and BetterBlizzPlatesDB.version then
-        BetterBlizzPlatesDB.hideLevelOnFriendly = not (BetterBlizzPlatesDB.classicNameplates or BetterBlizzPlatesDB.showLevelFrameOnFriendly)
-    end
+    BBP.MigrateLevelHideRows(not (BetterBlizzPlatesDB.classicNameplates or BetterBlizzPlatesDB.showLevelFrameOnFriendly))
 
     if BetterBlizzPlatesDB.version and not BetterBlizzPlatesDB.visibilityRowsMigrated then
         if BetterBlizzPlatesDB.friendlyHideHealthBarNpc == nil then
@@ -4507,7 +4504,6 @@ local function CreateBetterClassicCastbarBorders(frame)
     local info = frame.BetterBlizzPlates.unitInfo
     --local width = info.isFriend and BetterBlizzPlatesDB.nameplateFriendlyWidth or BetterBlizzPlatesDB.nameplateEnemyWidth
     local width = frame.castBar:GetWidth() + 25
-    local levelFrameAdjustment = BetterBlizzPlatesDB.hideLevelFrame and -17 or 0
 
     local function CreateBorder(frame, textureLeft, textureCenter, textureRight, yPos)
         local border = CreateFrame("Frame", nil, frame.CastBarsContainer.castBar)
@@ -4691,14 +4687,14 @@ local LEVEL_FONT_FILE, _, LEVEL_FONT_FLAGS = SystemFont_NamePlateLevel:GetFont()
 
 function BBP.IsLevelHidden(frame)
     local db = BetterBlizzPlatesDB
-    if db.hideLevelFrame then return true end
+    if BBP.HideLevelForAll() then return true end
     if not db.classicNameplates and BBP.isInPvP then return true end
     local unit = frame and frame.unit
     if not unit then return false end
     if frame.ppChange then return true end
     if db.hideMaxLevel and BBP.IsMaxLevel(unit) then return true end
     if BBP.IsFriendlyPet(unit) then return true end
-    return (db.hideLevelOnFriendly and BBP.IsLevelFriendly(unit)) and true or false
+    return BBP.HideLevelForUnit(unit)
 end
 
 function BBP.ClassicNoLevelBox(frame)
@@ -7043,7 +7039,7 @@ local unitFaction = CreateFrame("Frame")
 unitFaction:RegisterEvent("UNIT_FACTION")
 unitFaction:SetScript("OnEvent", function(self, event, unit)
     if not BBP.isInPvP then
-        if not BetterBlizzPlatesDB.hideLevelOnFriendly or not unit or not unit:find("nameplate") then return end
+        if not BetterBlizzPlatesDB.hideLevelFrame or not unit or not unit:find("nameplate") then return end
         local _, frame = BBP.GetSafeNameplate(unit)
         if frame and frame.bbpLevelHidden ~= nil and frame.bbpLevelHidden ~= BBP.IsLevelHidden(frame) then
             HandleNamePlateAdded(unit)

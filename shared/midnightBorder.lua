@@ -243,7 +243,7 @@ local function CreateFill(healthBar)
     local fill = { pieces = {}, clip = clip }
     for row = 1, 3 do
         for col = 1, 3 do
-            local p = healthBar:CreateTexture(nil, "ARTWORK", nil, 1)
+            local p = healthBar:CreateTexture(nil, "ARTWORK", nil, 0)
             p:SetTexture(fillFile)
             p:SetTexCoord(fillXs[col], fillXs[col + 1], fillYs[row], fillYs[row + 1])
             p:AddMaskTexture(clip)

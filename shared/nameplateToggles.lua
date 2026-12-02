@@ -68,7 +68,6 @@ local CITY_MAPS = {
     [2339] = true,
 }
 
-local EPIC_BG_BRACKET = 3
 local ONLY_NAME_CVAR = "nameplateShowOnlyNameForFriendlyPlayerUnits"
 local STACKING_CVAR = "nameplateStackingTypes"
 local SIMPLIFY_CVAR = "nameplateSimplifiedTypes"
@@ -292,13 +291,7 @@ local EPIC_BG_INSTANCES = {
 
 local function IsEpicBG()
     local _, _, _, _, maxPlayers, _, _, instanceMapID = GetInstanceInfo()
-    if instanceMapID and EPIC_BG_INSTANCES[instanceMapID] then return true end
-    if C_PvP.GetActiveMatchBracket then
-        local bracket = C_PvP.GetActiveMatchBracket()
-        if bracket == EPIC_BG_BRACKET then return true end
-        if bracket ~= nil and bracket ~= 0 then return false end
-    end
-    return (tonumber(maxPlayers) or 0) >= 40
+    return EPIC_BG_INSTANCES[instanceMapID] or maxPlayers >= 40
 end
 
 local function IsInCity()

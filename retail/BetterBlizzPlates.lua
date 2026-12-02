@@ -140,7 +140,6 @@ local defaultSettings = {
     preMidnightSecondBorder = false,
     preMidnightSecondBorderGap = 1,
     hideLevelFrame = true,
-    hideLevelOnFriendly = true,
     hideMaxLevel = false,
     levelFollowsNameFont = true,
     hideLevelFrameBackground = false,
@@ -983,6 +982,8 @@ local defaultSettings = {
 for key, value in pairs(BBP.visibilityRowDefaults) do
     defaultSettings[key] = value
 end
+defaultSettings.hideLevelEnemyPlayer = true
+defaultSettings.hideLevelEnemyNpc = true
 
 local function MidnightDBClean()
     local settingsToNil = {
@@ -1087,9 +1088,7 @@ local function InitializeSavedVariables()
         BetterBlizzPlatesDB.castbarBgStandalone = true
     end
 
-    if BetterBlizzPlatesDB.hideLevelOnFriendly == nil and BetterBlizzPlatesDB.version then
-        BetterBlizzPlatesDB.hideLevelOnFriendly = not (BetterBlizzPlatesDB.classicNameplates or BetterBlizzPlatesDB.showLevelFrameOnFriendly)
-    end
+    BBP.MigrateLevelHideRows(not (BetterBlizzPlatesDB.classicNameplates or BetterBlizzPlatesDB.showLevelFrameOnFriendly))
 
     if BetterBlizzPlatesDB.classicExport then
         TempClassicNpFix()
@@ -6808,14 +6807,13 @@ end
 
 function BBP.IsLevelHidden(frame)
     local db = BetterBlizzPlatesDB
-    if db.hideLevelFrame then return true end
+    if BBP.HideLevelForAll() then return true end
     local unit = frame and frame.unit
     if not unit then return false end
     if frame.classIndicatorHideName or frame.ppChange then return true end
     if db.hideMaxLevel and BBP.IsMaxLevel(unit) then return true end
     if BBP.IsFriendlyPet(unit) then return true end
-    if not db.hideLevelOnFriendly then return false end
-    return BBP.IsLevelFriendly(unit)
+    return BBP.HideLevelForUnit(unit)
 end
 
 function BBP.HideLevelInPvP()
