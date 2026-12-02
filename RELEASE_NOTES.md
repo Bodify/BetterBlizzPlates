@@ -1,3 +1,18 @@
+# BetterBlizzPlates 2.2.6d
+## All versions
+### Tweak
+- Level Options: Hide Level now has Enemy Players, Enemy NPCs, Friendly Players and Friendly NPCs. The old "Hide level onf riendly" setting is moved into that.
+- Fix bgs like Arathi Basin, Darkspear Isles, EoTS etc counting as Epic BGs.
+## Retail & Forever
+### Bugfix
+- Fix real CC and Important Buff icons sitting slightly to the right when anchored on top with a limit of 1, while test mode showed it centered properly.
+- Fix a lua error from 12.1.7
+## Forever
+### Tweak
+- Update Snupy profile (www.twitch.tv/snupy). Thank you for sharing!
+### Bugfix
+- Fix level showing next to the name on totem nameplates with a hidden healthbar.
+
 # BetterBlizzPlates 2.2.6c
 ## Forever
 ### Bugfix
