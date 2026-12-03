@@ -10295,6 +10295,11 @@ local function guiPositionAndScale()
     contentFrame.totemIndicatorHideHealthBar = CreateCheckbox("totemIndicatorHideHealthBar", L["Hide_HP"], contentFrame.anchorSubTotem.extendedSettings)
     contentFrame.totemIndicatorHideHealthBar:SetPoint("LEFT", contentFrame.totemIndicatorHideNameAndShiftIconDown.text, "RIGHT", 0, 0)
     CreateTooltip(contentFrame.totemIndicatorHideHealthBar, L["Tooltip_Hide_The_Healthbar_On_Totems_Will"])
+    contentFrame.totemIndicatorHideHealthBar:HookScript("OnClick", function(self)
+        if not self:GetChecked() then
+            BBP.ShowPopup("BBP_CONFIRM_RELOAD")
+        end
+    end)
 
     contentFrame.totemIndicatorHideCastbar = CreateCheckbox("totemIndicatorHideCastbar", L["Hide_Castbar"], contentFrame.anchorSubTotem.extendedSettings)
     contentFrame.totemIndicatorHideCastbar:SetPoint("LEFT", contentFrame.totemIndicatorHideHealthBar.text, "RIGHT", 0, 0)
@@ -14318,7 +14323,7 @@ local function guiSupport()
     discordLinkEditBox:SetSize(180, 20)
     discordLinkEditBox:SetAutoFocus(false)
     discordLinkEditBox:SetFontObject("ChatFontNormal")
-    discordLinkEditBox:SetText("https://discord.gg/cjqVaEMm25")
+    discordLinkEditBox:SetText(BBP.DISCORD_LINK)
     discordLinkEditBox:SetCursorPosition(0) -- Places cursor at start of the text
     discordLinkEditBox:ClearFocus() -- Removes focus from the EditBox
     discordLinkEditBox:SetScript("OnEscapePressed", function(self)
@@ -14327,7 +14332,7 @@ local function guiSupport()
 
     -- Make the EditBox text selectable and readonly
     discordLinkEditBox:SetScript("OnTextChanged", function(self)
-        self:SetText("https://discord.gg/cjqVaEMm25")
+        self:SetText(BBP.DISCORD_LINK)
     end)
     --discordLinkEditBox:HighlightText() -- Highlights the text for easy copying
     discordLinkEditBox:SetScript("OnCursorChanged", function() end) -- Prevents cursor changes
@@ -14356,7 +14361,7 @@ local function guiSupport()
     boxOne:SetSize(180, 20)
     boxOne:SetAutoFocus(false)
     boxOne:SetFontObject("ChatFontNormal")
-    boxOne:SetText("https://patreon.com/bodifydev")
+    boxOne:SetText(BBP.PATREON_LINK)
     boxOne:SetCursorPosition(0) -- Places cursor at start of the text
     boxOne:ClearFocus() -- Removes focus from the EditBox
     boxOne:SetScript("OnEscapePressed", function(self)
@@ -14365,7 +14370,7 @@ local function guiSupport()
 
     -- Make the EditBox text selectable and readonly
     boxOne:SetScript("OnTextChanged", function(self)
-        self:SetText("https://patreon.com/bodifydev")
+        self:SetText(BBP.PATREON_LINK)
     end)
     --boxOne:HighlightText() -- Highlights the text for easy copying
     boxOne:SetScript("OnCursorChanged", function() end) -- Prevents cursor changes
@@ -14386,7 +14391,7 @@ local function guiSupport()
     boxTwo:SetSize(180, 20)
     boxTwo:SetAutoFocus(false)
     boxTwo:SetFontObject("ChatFontNormal")
-    boxTwo:SetText("https://paypal.me/bodifydev")
+    boxTwo:SetText(BBP.PAYPAL_LINK)
     boxTwo:SetCursorPosition(0) -- Places cursor at start of the text
     boxTwo:ClearFocus() -- Removes focus from the EditBox
     boxTwo:SetScript("OnEscapePressed", function(self)
@@ -14395,7 +14400,7 @@ local function guiSupport()
 
     -- Make the EditBox text selectable and readonly
     boxTwo:SetScript("OnTextChanged", function(self)
-        self:SetText("https://paypal.me/bodifydev")
+        self:SetText(BBP.PAYPAL_LINK)
     end)
     --boxTwo:HighlightText() -- Highlights the text for easy copying
     boxTwo:SetScript("OnCursorChanged", function() end) -- Prevents cursor changes

@@ -1,7 +1,7 @@
 local BBG = {}
 BBP.BBG = BBG
 
-local VERSION = 1
+local VERSION = 2
 
 local lib = BBGPopupLib
 if not lib then
@@ -29,12 +29,13 @@ local ALERT_SIZE     = 26
 local ALERT_GAP      = 10
 local EDITBOX_HEIGHT = 22
 local BASE_LEVEL     = 1000
+local IS_RETAIL      = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local GLOW_FILE      = "Interface\\TutorialFrame\\UI-TutorialFrame-CalloutGlow"
 local GLOW_SIZE      = 14
 local GLOW_LEFT      = 2
 local GLOW_RIGHT     = 5
-local GLOW_TOP       = 8
-local GLOW_BOTTOM    = 7
+local GLOW_TOP       = IS_RETAIL and 6 or 8
+local GLOW_BOTTOM    = IS_RETAIL and 6 or 7
 
 local pool  = {}
 local shown = {}

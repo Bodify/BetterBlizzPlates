@@ -173,6 +173,15 @@ local function ResetCastbarAfterFadeout(frame, unitToken)
     end)
 end
 
+function BBP.KeepKickColor(castBar)
+    local db = BetterBlizzPlatesDB
+    if not castBar.bbpKickColor or not db.castBarRecolorInterrupt or not db.enableCastbarCustomization then return end
+    if castBar.barType == "interrupted" or (castBar.stoppedCast and not castBar.bbpChannelDone) then return end
+    castBar:GetStatusBarTexture():SetDesaturated(true)
+    castBar.colorActive = true
+    castBar:SetStatusBarColor(unpack(castBar.bbpKickColor))
+end
+
 -- Cast emphasis
 function BBP.CustomizeCastbar(frame, unitToken, event)
     local db = BetterBlizzPlatesDB
@@ -539,6 +548,7 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
 
     if castBarRecolorInterrupt then
         if spellName or spellID then
+            castBar.bbpKickColor = nil
             local isEnemy, isFriend, isNeutral = BBP.GetUnitReaction(unitToken)
             if not isFriend then
                 --for _, interruptSpellIDx in ipairs(interruptSpellIDs) do
@@ -560,12 +570,14 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
                                 castBarTexture:SetDesaturated(true)
                             end
                             castBar.colorActive = true
+                            castBar.bbpKickColor = castBarNoInterruptColor
                             castBar:SetStatusBarColor(unpack(castBarNoInterruptColor))
                         elseif cooldownRemaining > 0 and cooldownRemaining <= castRemaining then
                             if castBarTexture then
                                 castBarTexture:SetDesaturated(true)
                             end
                             castBar.colorActive = true
+                            castBar.bbpKickColor = castBarDelayedInterruptColor
                             castBar:SetStatusBarColor(unpack(castBarDelayedInterruptColor))
 
                             if cooldownRemaining < castRemaining then
@@ -599,6 +611,7 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
                                 -- Schedule the color update for when the interrupt will be ready
                                 C_Timer.After(cooldownRemaining, function()
                                     if castBar then
+                                        castBar.bbpKickColor = nil
                                         if not castBarRecolor and not useCustomCastbarTexture then
                                             if castBarTexture then
                                                 castBarTexture:SetDesaturated(false)
@@ -652,6 +665,8 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
                     end
                 end
             end
+        else
+            BBP.KeepKickColor(castBar)
         end
     end
 
@@ -1483,6 +1498,11 @@ function BBP.HookCastbarOnEvent(frame)
     SyncTradeSkillCast(frame.castBar)
     if not frame.hookedCastbarOnEvent then
         hooksecurefunc(frame.castBar, "SetUnit", SyncTradeSkillCast)
+        hooksecurefunc(frame.castBar, "UpdateBarFillTexture", function(castBar, isFull)
+            if isFull and not castBar:IsForbidden() then
+                BBP.KeepKickColor(castBar)
+            end
+        end)
         frame.castBar:HookScript("OnEvent", function(castBar, event, eventUnit, castGUID, spellID, interruptedByOrCastBarID)
             if frame and not frame:IsForbidden() then
                 if event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_CHANNEL_START" then
@@ -1493,6 +1513,7 @@ function BBP.HookCastbarOnEvent(frame)
                 end
                 if CastStopEvents[event] then
                     if event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
+                        castBar.bbpChannelDone = event == "UNIT_SPELLCAST_CHANNEL_STOP" and interruptedByOrCastBarID == nil and (castBar.bbpChannelDone or not castBar.stoppedCast)
                         castBar.stoppedCast = true
                         if interruptedByOrCastBarID ~= nil then
                             castBar.wasKicked = true
@@ -1506,6 +1527,9 @@ function BBP.HookCastbarOnEvent(frame)
                 elseif CastStartEvents[event] then
                     castBar.wasKicked = nil
                     castBar.stoppedCast = nil
+                    castBar.bbpChannelDone = nil
+                    castBar.bbpKickColor = nil
+                    castBar.colorActive = false
                 end
                 BBP.CastbarOnEvent(frame, event)
             end

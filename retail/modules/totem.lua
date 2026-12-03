@@ -170,7 +170,9 @@ local function RefreshTotemOverlayAnchor(frame)
     local anchor = frame.totemOverlayAnchor
     if not anchor then return end
 
-    local fill = BetterBlizzPlatesDB.totemIndicatorColorHealthBar and GetHealthbarFill(frame) or nil
+    local db = BetterBlizzPlatesDB
+    local showOverlay = db.totemIndicatorColorHealthBar and not db.totemIndicatorHideHealthBar
+    local fill = showOverlay and GetHealthbarFill(frame) or nil
 
     anchor:ClearAllPoints()
 
@@ -197,6 +199,7 @@ local function RaiseTotemNameplateName(frame)
 end
 
 local function InitTotemAuraOverlay(auraFrame, frame, color)
+    if BetterBlizzPlatesDB.totemIndicatorHideHealthBar then return end
     local anchor = frame.totemOverlayAnchor
     local bar = frame.healthBar
     if not anchor or not bar then return end

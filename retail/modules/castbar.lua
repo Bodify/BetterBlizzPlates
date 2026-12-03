@@ -73,6 +73,9 @@ local function UpdateInterruptTracking()
         playerKick = GetInterruptSpell()
     end
     if playerKick then
+        if kickOnCooldown and not C_Spell.GetSpellCooldown(playerKick).isActive then
+            kickOnCooldown = false
+        end
         if kickOnCooldown then
             BBP.interruptIcon.cooldown:SetCooldownFromDurationObject(C_Spell.GetSpellCooldownDuration(playerKick, true))
         else
@@ -137,13 +140,11 @@ interruptSpellUpdate:SetScript("OnEvent", OnPetEvent)
 local cooldownFrame = CreateFrame("Frame")
 cooldownFrame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
 cooldownFrame:RegisterEvent("SPELL_UPDATE_USABLE")
-cooldownFrame:SetScript("OnEvent", function(self, event, spellID)
+cooldownFrame:SetScript("OnEvent", function(self, event, spellID, baseSpellID)
     if event == "SPELL_UPDATE_COOLDOWN" then
-        if not playerKick or spellID ~= playerKick then return end
+        if not playerKick or (spellID ~= playerKick and baseSpellID ~= playerKick) then return end
         local info = C_Spell.GetSpellCooldown(playerKick)
-        if not info.isActive then
-            kickOnCooldown = false
-        elseif info.isOnGCD == false then
+        if info.isActive and not info.isOnGCD then
             kickOnCooldown = true
         end
         UpdateInterruptTracking()
@@ -293,6 +294,36 @@ function BBP.UpdateCastbarNonIntOverlay(castBar, notInterruptible, active)
     end
 end
 
+local function IsKickNotReady(unit)
+    return BetterBlizzPlatesDB.castBarRecolorInterrupt and BBP.interruptReady == false and UnitCanAttack("player", unit)
+end
+
+local function ApplyKickNotReadyColor(castBar)
+    local db = BetterBlizzPlatesDB
+    local castBarTexture = castBar:GetStatusBarTexture()
+    local notInterruptible = castBar.bbpNotInterruptible
+    local notReadyColor = CreateColor(unpack(db.castBarNoInterruptColor or CASTBAR_GREY))
+    local nonIntColor = CASTBAR_WHITE_COLOR
+    if db.castBarRecolor or db.useCustomCastbarTexture then
+        castBarTexture:SetDesaturated(true)
+        nonIntColor = CreateColor(unpack(db.castBarRecolor and db.castBarNoninterruptibleColor or CASTBAR_GREY))
+    end
+    if notInterruptible ~= nil then
+        castBarTexture:SetVertexColorFromBoolean(notInterruptible, nonIntColor, notReadyColor)
+    else
+        castBarTexture:SetVertexColor(notReadyColor:GetRGBA())
+    end
+end
+
+function BBP.KeepKickColor(castBar)
+    local unit = castBar.unit
+    if not unit or unit == "player" or not BetterBlizzPlatesDB.enableCastbarCustomization then return end
+    if castBar.stoppedCast and not castBar.bbpChannelDone then return end
+    if IsKickNotReady(unit) then
+        ApplyKickNotReadyColor(castBar)
+    end
+end
+
 function BBP.CustomizeCastbar(frame, unitToken, event)
     local db = BetterBlizzPlatesDB
     local enableCastbarCustomization = db.enableCastbarCustomization
@@ -317,7 +348,6 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
     local castBarTextScale = BBP.CastbarSetting(frame, "castBarTextScale")
     local castBarCastColor = db.castBarCastColor
     local castBarNonInterruptibleColor = db.castBarNoninterruptibleColor
-    local interruptNotReady = db.castBarNoInterruptColor
     local castBarChanneledColor = db.castBarChanneledColor
     local useCustomCastbarTexture = db.useCustomCastbarTexture
     local hideCastbarText = db.hideCastbarText
@@ -325,6 +355,7 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
     local castBarIconPixelBorder = db.castBarIconPixelBorder
     local castBarPixelBorder = db.castBarPixelBorder
     local isAttackable = UnitCanAttack("player", unitToken)
+    local kickNotReady = IsKickNotReady(unitToken)
 
     if not castBarRecolor then
         if castBarTexture then
@@ -458,6 +489,10 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
         end
     end
 
+    if notInterruptible ~= nil then
+        castBar.bbpNotInterruptible = notInterruptible
+    end
+
     if useCustomCastbarTexture then
         local textureName = BetterBlizzPlatesDB.customCastbarTexture
         local texturePath = LSM:Fetch(LSM.MediaType.STATUSBAR, textureName)
@@ -491,17 +526,8 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
     if castBarRecolor or useCustomCastbarTexture then
         if castBarTexture then
             castBarTexture:SetDesaturated(true)
-            if db.castBarRecolorInterrupt and BBP.interruptReady == false and isAttackable then
-                if notInterruptible ~= nil then
-                    local unIntColor = castBarRecolor and castBarNonInterruptibleColor or CASTBAR_GREY
-                    castBarTexture:SetVertexColorFromBoolean(
-                        notInterruptible,
-                        CreateColor(unpack(unIntColor)),
-                        CreateColor(unpack(interruptNotReady or CASTBAR_GREY))
-                    )
-                else
-                    castBarTexture:SetVertexColor(unpack(interruptNotReady or CASTBAR_GREY))
-                end
+            if kickNotReady then
+                ApplyKickNotReadyColor(castBar)
             elseif castBar.channeling then
                 if notInterruptible ~= nil then
                     local unIntColor = castBarRecolor and castBarNonInterruptibleColor or CASTBAR_GREY
@@ -528,27 +554,19 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
                 castBarTexture:SetVertexColor(unpack(castBarCastColor))
             end
         end
-        if castBar.stoppedCast and not (castBar.casting or castBar.channeling) then
+        if castBar.stoppedCast and not (castBar.casting or castBar.channeling) and not (kickNotReady and castBar.bbpChannelDone) then
             castBarTexture:SetDesaturated(false)
             castBar:SetStatusBarColor(1, 0, 0, 1)
         end
     else
         if castBarTexture then
-            if db.castBarRecolorInterrupt and BBP.interruptReady == false and isAttackable then
-                if notInterruptible ~= nil then
-                    castBarTexture:SetVertexColorFromBoolean(
-                        notInterruptible,
-                        CASTBAR_WHITE_COLOR,
-                        CreateColor(unpack(interruptNotReady or CASTBAR_GREY))
-                    )
-                else
-                    castBarTexture:SetVertexColor(unpack(interruptNotReady or CASTBAR_GREY))
-                end
+            if kickNotReady then
+                ApplyKickNotReadyColor(castBar)
             else
                 castBarTexture:SetVertexColor(1,1,1)
             end
         end
-        if castBar.stoppedCast and not (castBar.casting or castBar.channeling) then
+        if castBar.stoppedCast and not (castBar.casting or castBar.channeling) and not (kickNotReady and castBar.bbpChannelDone) then
             if castBarTexture then
                 castBarTexture:SetDesaturated(false)
             end
@@ -1450,6 +1468,7 @@ function BBP.CastbarOnEvent(frame, event)
                     if frame.castBar.lastColor then
                         frame.castBar:SetStatusBarColor(unpack(frame.castBar.lastColor))
                     end
+                    BBP.KeepKickColor(frame.castBar)
                 end)
                 self.hooked = true
             end
@@ -1616,6 +1635,11 @@ end
 function BBP.HookCastbarOnEvent(frame)
     if frame.hookedCastbarOnEvent then return end
     HookTradeSkillUnit(frame.castBar)
+    hooksecurefunc(frame.castBar, "UpdateBarFillTexture", function(castBar, isFull)
+        if isFull and not castBar:IsForbidden() then
+            BBP.KeepKickColor(castBar)
+        end
+    end)
     frame.castBar:HookScript("OnEvent", function(castBar, event, eventUnit, castGUID, spellID, interruptedByOrCastBarID)
         if frame and not frame:IsForbidden() then
             if event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_CHANNEL_START" then
@@ -1626,6 +1650,7 @@ function BBP.HookCastbarOnEvent(frame)
             end
             if CastStopEvents[event] then
                 if event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
+                    castBar.bbpChannelDone = event == "UNIT_SPELLCAST_CHANNEL_STOP" and interruptedByOrCastBarID == nil and (castBar.bbpChannelDone or not castBar.stoppedCast)
                     castBar.stoppedCast = true
                     if interruptedByOrCastBarID ~= nil then
                         castBar.wasKicked = true
@@ -1639,6 +1664,8 @@ function BBP.HookCastbarOnEvent(frame)
             elseif CastStartEvents[event] then
                 castBar.wasKicked = nil
                 castBar.stoppedCast = nil
+                castBar.bbpChannelDone = nil
+                castBar.bbpNotInterruptible = nil
                 ShowHiddenEnemyCastbar(castBar)
             end
             BBP.CastbarOnEvent(frame, event)

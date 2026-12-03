@@ -1917,7 +1917,7 @@ local function NewsUpdateMessage()
         "|A:Professions-Crafting-Orders-Icon:16:16|a Bugfixes:",
         "   - Fix \"Castbar Quick Hide\" setting.",
         "   - Fixed the \"Center auras\" fix... They should now work properly.",
-        "|A:GarrisonTroops-Health:16:16|a Patreon link: www.patreon.com/bodydev"
+        "|A:GarrisonTroops-Health:16:16|a Patreon link: " .. BBP.PATREON_LINK
     }, "\n"), true)
 end
 

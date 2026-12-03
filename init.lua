@@ -5,6 +5,9 @@ BBP = BBP or {}
 BBA = BBA or {}
 
 BBP.ICON_NAME = "|A:gmchat-icon-blizz:16:16|a Better|cff00c0ffBlizz|rPlates"
+BBP.DISCORD_LINK = "https://discord.gg/2srBGpKEsp"
+BBP.PATREON_LINK = "https://patreon.com/bodifydev"
+BBP.PAYPAL_LINK = "https://paypal.me/bodifydev"
 
 local gameVersion, _, _, interfaceVersion = GetBuildInfo()
 BBP.isForever = interfaceVersion >= 16000 and interfaceVersion < 17000

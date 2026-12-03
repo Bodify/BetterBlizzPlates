@@ -1,3 +1,19 @@
+# BetterBlizzPlates 2.2.6e
+## All versions
+### Tweak
+- Updated the Discord invite link.
+### Bugfix
+- Interrupt CD Color: Fix castbars flashing their default color when a cast ends while your interrupt is on cooldown.
+## Retail & Forever
+### Tweak
+- Totem Indicator: Turning off "Hide HP" now asks for a reload.
+### Bugfix
+- Interrupt CD Color: Fix uninterruptible casts changing to the interrupt color when they end.
+- Totem Indicator: Fix the healthbar color showing on totems with "Hide HP" on in bgs sometimes.
+## Retail
+### Bugfix
+- Fix Interrupt CD Color not working after 12.1.7.
+
 # BetterBlizzPlates 2.2.6d
 ## All versions
 ### Tweak

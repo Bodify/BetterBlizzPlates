@@ -261,7 +261,9 @@ local function RefreshTotemOverlayAnchor(frame)
     local anchor = frame.totemOverlayAnchor
     if not anchor then return end
 
-    local fill = BetterBlizzPlatesDB.totemIndicatorColorHealthBar and GetHealthbarFill(frame) or nil
+    local db = BetterBlizzPlatesDB
+    local showOverlay = db.totemIndicatorColorHealthBar and not db.totemIndicatorHideHealthBar
+    local fill = showOverlay and GetHealthbarFill(frame) or nil
 
     anchor:ClearAllPoints()
 
