@@ -70,6 +70,23 @@ local function ApplyPvPTaggedAlpha(texture, unit, enabled)
     end
 end
 
+function BBP.PlaceFactionIndicator(frame)
+    local config = frame.BetterBlizzPlates.config
+    local indicator = frame.factionIndicator
+    local anchor = config.factionIndicatorAnchor
+    local onName = (frame.name and (config.factionIndicatorAnchorToName or frame.bbpHideHp or frame:IsShowOnlyName())) and true or false
+    indicator.bbpOnName = onName
+    indicator:ClearAllPoints()
+    if onName then
+        local box = BBP.GetNameTextBox(frame)
+        indicator:SetParent(box:GetParent())
+        indicator:SetPoint(BBP.GetOppositeAnchor(anchor), box, anchor, config.factionIndicatorXPos, config.factionIndicatorYPos)
+    else
+        indicator:SetParent(frame.bbpOverlay)
+        indicator:SetPoint(BBP.GetOppositeAnchor(anchor), frame.healthBar, anchor, config.factionIndicatorXPos, config.factionIndicatorYPos)
+    end
+end
+
 -- Faction Indicator
 function BBP.FactionIndicator(frame)
     local config = frame.BetterBlizzPlates.config
@@ -82,6 +99,7 @@ function BBP.FactionIndicator(frame)
         config.factionIndicatorAnchor = BetterBlizzPlatesDB.factionIndicatorAnchor or "LEFT"
         config.factionIndicatorXPos = BetterBlizzPlatesDB.factionIndicatorXPos or 0
         config.factionIndicatorYPos = BetterBlizzPlatesDB.factionIndicatorYPos or 0
+        config.factionIndicatorAnchorToName = BetterBlizzPlatesDB.factionIndicatorAnchorToName
         config.factionIndicatorScale = BetterBlizzPlatesDB.factionIndicatorScale or 1
         config.factionIndicatorTestMode = BetterBlizzPlatesDB.factionIndicatorTestMode
         config.factionIndicatorIconSet = BetterBlizzPlatesDB.factionIndicatorIconSet or 1
@@ -139,15 +157,13 @@ function BBP.FactionIndicator(frame)
 
     local iconSet = factionIconSets[config.factionIndicatorIconSet] or factionIconSets[1]
     local iconData = unitFaction and iconSet[unitFaction]
-    local oppositeAnchor = BBP.GetOppositeAnchor(config.factionIndicatorAnchor)
 
     -- Test mode
     if config.factionIndicatorTestMode then
         local testFaction = (math.random(2) == 1) and "Horde" or "Alliance"
         local testData = iconSet[testFaction]
         ApplyFactionIcon(frame.factionIndicator, testData)
-        frame.factionIndicator:ClearAllPoints()
-        frame.factionIndicator:SetPoint(oppositeAnchor, frame.healthBar, config.factionIndicatorAnchor, config.factionIndicatorXPos, config.factionIndicatorYPos)
+        BBP.PlaceFactionIndicator(frame)
         frame.factionIndicator:SetScale(config.factionIndicatorScale or 1)
         frame.factionIndicator:SetAlpha(1)
         frame.factionIndicator:Show()
@@ -162,11 +178,10 @@ function BBP.FactionIndicator(frame)
     end
 
     ApplyFactionIcon(frame.factionIndicator, iconData)
-    frame.factionIndicator:ClearAllPoints()
-    frame.factionIndicator:SetPoint(oppositeAnchor, frame.healthBar, config.factionIndicatorAnchor, config.factionIndicatorXPos, config.factionIndicatorYPos)
+    BBP.PlaceFactionIndicator(frame)
     frame.factionIndicator:SetScale(config.factionIndicatorScale or 1)
     ApplyPvPTaggedAlpha(frame.factionIndicator, unit, config.factionIndicatorPvPTaggedOnly)
-    frame.factionIndicator:Show()
+    frame.factionIndicator:SetShown(not (frame.factionIndicator.bbpOnName and frame.nameHidden))
 end
 
 function BBP.ToggleFactionIndicator()

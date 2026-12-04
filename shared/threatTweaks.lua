@@ -21,7 +21,7 @@ end
 
 function BBP.IsThreatColorActive()
     local db = BetterBlizzPlatesDB
-    return db.enemyColorThreat and (BBP.isInPvE or (db.threatColorAlwaysOn and not BBP.isInPvP))
+    return db.enemyColorThreat and (BBP.isInPvE or BBP.isInAV or (db.threatColorAlwaysOn and not BBP.isInPvP))
 end
 
 local function ColorsName(db)

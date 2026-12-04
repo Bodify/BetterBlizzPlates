@@ -876,6 +876,15 @@ local popupOwners = {}
 
 local function SetPopupOwner(popup, owner)
     popupOwners[popup] = owner
+    if not owner.bbpPopups then
+        owner.bbpPopups = {}
+        owner:HookScript("OnHide", function(self)
+            for other in pairs(self.bbpPopups) do
+                other:Hide()
+            end
+        end)
+    end
+    owner.bbpPopups[popup] = true
 end
 
 local function GetSearchCategory(parent)
@@ -7848,8 +7857,12 @@ local function guiPositionAndScale()
     anchorSubFaction.factionIndicatorTestMode2 = CreateCheckbox("factionIndicatorTestMode", L["Test"], contentFrame)
     anchorSubFaction.factionIndicatorTestMode2:SetPoint("TOPLEFT", anchorSubFaction.factionIconSetDropdown, "BOTTOMLEFT", 16, pixelsBetweenBoxes)
 
+    anchorSubFaction.anchorToName = CreateCheckbox("factionIndicatorAnchorToName", L["Anchor_To_Name"], contentFrame)
+    anchorSubFaction.anchorToName:SetPoint("TOPLEFT", anchorSubFaction.factionIndicatorTestMode2, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+    CreateTooltipTwo(anchorSubFaction.anchorToName, L["Anchor_To_Name"], L["Tooltip_Faction_Anchor_To_Name_Desc"])
+
     CreateMoreOptionsPopup(anchorSubFaction, contentFrame, BetterBlizzPlatesSubPanel, L["Faction_Indicator"], nil, 220)
-    anchorSubFaction.extendedSettingsButton:SetPoint("TOPLEFT", anchorSubFaction.factionIndicatorTestMode2, "BOTTOMLEFT", 12, -8)
+    anchorSubFaction.extendedSettingsButton:SetPoint("TOPLEFT", anchorSubFaction.anchorToName, "BOTTOMLEFT", 12, -8)
 
     anchorSubFaction.factionIndicatorEnemy = CreateCheckbox("factionIndicatorEnemy", L["Enemy"], anchorSubFaction.extendedSettings)
     CreateTooltipTwo(anchorSubFaction.factionIndicatorEnemy, L["Show_On_Enemies"], L["Tooltip_Show_On_Enemies_Desc"])

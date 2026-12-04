@@ -91,7 +91,7 @@ local function UpdateNameTextBox(frame)
     box:SetPoint(justify, name, justify)
 end
 
-local function GetNameTextBox(frame)
+function BBP.GetNameTextBox(frame)
     if not frame.bbpNameTextBox then
         local box = GetPlateOverlay(frame):CreateFontString(nil, "OVERLAY")
         box:SetAlpha(0)
@@ -110,7 +110,7 @@ end
 
 local function GetTargetIndicatorAnchor(frame, anchorPoint, onName)
     if onName then
-        return GetNameTextBox(frame)
+        return BBP.GetNameTextBox(frame)
     end
     if rightSideAnchors[anchorPoint] then
         return BBP.GetLevelRowAnchor(frame)

@@ -91,7 +91,7 @@ local function UpdateNameTextBox(frame)
     box:SetPoint(justify, name, justify)
 end
 
-local function GetNameTextBox(frame)
+function BBP.GetNameTextBox(frame)
     if not frame.bbpNameTextBox then
         local box = GetPlateOverlay(frame):CreateFontString(nil, "OVERLAY")
         box:SetAlpha(0)
@@ -106,7 +106,7 @@ end
 
 local function GetTargetIndicatorAnchor(frame, config)
     if frame.name and (config.targetIndicatorAnchorToName or frame.bbpHideHp or frame:IsShowOnlyName()) then
-        return GetNameTextBox(frame), true
+        return BBP.GetNameTextBox(frame), true
     end
     return frame.healthBar, false
 end

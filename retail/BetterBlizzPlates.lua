@@ -4882,7 +4882,7 @@ hooksecurefunc("CompactUnitFrame_UpdateHealthColor", function(frame)
         BBP.ColorNpcHealthbar(frame)
     end
 
-    if ( BetterBlizzPlatesDB.enemyColorThreat and (BBP.isInPvE or (BetterBlizzPlatesDB.threatColorAlwaysOn and not BBP.isInPvP)) ) then
+    if ( BetterBlizzPlatesDB.enemyColorThreat and (BBP.isInPvE or BBP.isInAV or (BetterBlizzPlatesDB.threatColorAlwaysOn and not BBP.isInPvP)) ) then
         BBP.ColorThreat(frame)
     end
 
@@ -5041,7 +5041,7 @@ function BBP.CompactUnitFrame_UpdateHealthColor(frame, exitLoop)
         BBP.ColorNpcHealthbar(frame)
     end
 
-    if ( BetterBlizzPlatesDB.enemyColorThreat and (BBP.isInPvE or (BetterBlizzPlatesDB.threatColorAlwaysOn and not BBP.isInPvP)) ) then
+    if ( BetterBlizzPlatesDB.enemyColorThreat and (BBP.isInPvE or BBP.isInAV or (BetterBlizzPlatesDB.threatColorAlwaysOn and not BBP.isInPvP)) ) then
         BBP.ColorThreat(frame)
     end
 
@@ -6050,6 +6050,7 @@ local function HideFriendlyHealthbar(frame)
     BBP.PlaceLevelFrame(frame)
     if frame.questIndicator then BBP.PositionQuestIndicator(frame) end
     if frame.friendIndicator then BBP.PositionFriendIndicator(frame) end
+    if frame.factionIndicator and (BetterBlizzPlatesDB.factionIndicator or BetterBlizzPlatesDB.factionIndicatorTestMode) then BBP.FactionIndicator(frame) end
     if frame.targetIndicator then
         BBP.PlaceTargetIndicator(frame)
         BBP.RefreshTargetIndicatorShown(frame)
@@ -7911,7 +7912,7 @@ local function HandleNamePlateAdded(unit)
     -- Color NPC
     if config.colorNPC then BBP.ColorNpcHealthbar(frame) end
 
-    if ( BetterBlizzPlatesDB.enemyColorThreat and (BBP.isInPvE or (BetterBlizzPlatesDB.threatColorAlwaysOn and not BBP.isInPvP)) ) then
+    if ( BetterBlizzPlatesDB.enemyColorThreat and (BBP.isInPvE or BBP.isInAV or (BetterBlizzPlatesDB.threatColorAlwaysOn and not BBP.isInPvP)) ) then
         BBP.ColorThreat(frame)
     end
 
@@ -8576,7 +8577,7 @@ local function UpdateInstanceStatus()
     BBP.IsInCompStomp = IsInBrawlCompStomp()
 
     local _, _, _, _, _, _, _, instanceMapID, _, lfgDungeonID = GetInstanceInfo()
-    BBP.isInAV = instanceMapID == 30 -- Alterac Valley
+    BBP.isInAV = instanceMapID == 30 or instanceMapID == 2197 -- Alterac Valley, Korrak's Revenge
     BBP.npcInstanceLevel = lfgDungeonID and GetMaxLevelForExpansionLevel(GetMaximumExpansionLevel()) or UnitEffectiveLevel("player")
     BBP.npcLieutenantLevel = nil
 end
@@ -8600,7 +8601,7 @@ ClassRoleChecker:RegisterEvent("GROUP_ROSTER_UPDATE")
 ClassRoleChecker:SetScript("OnEvent", UpdateClassRoleStatus)
 
 local function ThreatSituationUpdate(self, event, unit)
-    if BetterBlizzPlatesDB.enemyColorThreat and (BBP.isInPvE or (BetterBlizzPlatesDB.threatColorAlwaysOn and (not BBP.isInPvP or BBP.isInAV))) then
+    if BetterBlizzPlatesDB.enemyColorThreat and (BBP.isInPvE or BBP.isInAV or (BetterBlizzPlatesDB.threatColorAlwaysOn and not BBP.isInPvP)) then
         if event == "UNIT_THREAT_SITUATION_UPDATE" then
             if UnitIsPlayer(unit) then return end
             for _, nameplate in pairs(C_NamePlate.GetNamePlates(issecure())) do
