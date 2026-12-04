@@ -1,3 +1,12 @@
+# BetterBlizzPlates 2.2.6f
+## All versions
+### Tweak
+- Target Text and castbar target names now follow your Color Name settings.
+## Forever
+### Bugfix
+- Fix a lua error when opening class options on Forever due to attempting to make classes not on Forever (DK, Monk, etc)
+
+
 # BetterBlizzPlates 2.2.6e
 ## All versions
 ### Tweak
