@@ -762,27 +762,38 @@ local function CreateAnchorDropdown(name, parent, defaultText, settingKey, toggl
     return dropdown
 end
 
+local popupOwners = {}
+
+local function SetPopupOwner(popup, owner)
+    popupOwners[popup] = owner
+end
+
 local function GetSearchCategory(parent)
-    local category
+    local category, popupFrom, viaButton
     local frame = parent
     while frame and frame ~= UIParent do
-        if frame.name then
+        local owner = popupOwners[frame]
+        if owner then
+            if not popupFrom then
+                viaButton = owner:GetObjectType() ~= "CheckButton"
+                popupFrom = viaButton and frame.TitleContainer.TitleText:GetText() or owner.Text:GetText()
+            end
+            frame = owner:GetParent()
+        elseif frame.name then
             category = frame.name
             break
+        else
+            frame = settingsPopups[frame] or frame:GetParent()
         end
-        frame = settingsPopups[frame] or frame:GetParent()
     end
     if category == "Better|cff00c0ffBlizz|rPlates |A:gmchat-icon-blizz:16:16|a" then
         category = L["Search_Name_General"]
     end
-    return category
+    return category, popupFrom, viaButton
 end
 
 local function SearchCategoryOf(widget)
-    if not widget.searchCategory then
-        widget.searchCategory = GetSearchCategory(widget:GetParent())
-    end
-    return widget.searchCategory
+    return GetSearchCategory(widget:GetParent())
 end
 
 local function SliderRightClick(slider, onRightClick, holder)
@@ -832,10 +843,6 @@ local function CreateSlider(parent, label, minValue, maxValue, stepValue, elemen
         label = label,
         element = element
     })
-
-    local category = GetSearchCategory(parent)
-
-    slider.searchCategory = category
 
     if width then
         slider:SetWidth(width)
@@ -1727,7 +1734,7 @@ local function CreateTooltip(widget, tooltipText, anchor, cvarName)
     end)
 end
 
-local function CreateTooltipTwo(widget, title, mainText, subText, anchor, cvarName, cvarName2, category)
+local function CreateTooltipTwo(widget, title, mainText, subText, anchor, cvarName, cvarName2, category, popupFrom, viaButton)
     widget:SetScript("OnEnter", function(self)
         -- Clear the tooltip before showing new information
         GameTooltip:ClearLines()
@@ -1847,7 +1854,13 @@ local function CreateTooltipTwo(widget, title, mainText, subText, anchor, cvarNa
 
         if category then
             GameTooltip:AddLine("")
-            GameTooltip:AddLine("|A:shop-games-magnifyingglass:17:17|a " .. string.format(L["Tooltip_Setting_Located_In_Section"], category), 0.4, 0.8, 1, true)
+            local located
+            if popupFrom then
+                located = string.format(viaButton and L["Tooltip_Setting_Located_In_More_Options"] or L["Tooltip_Setting_Located_In_Popup"], category, popupFrom)
+            else
+                located = string.format(L["Tooltip_Setting_Located_In_Section"], category)
+            end
+            GameTooltip:AddLine("|A:shop-games-magnifyingglass:17:17|a " .. located, 0.4, 0.8, 1, true)
         end
         GameTooltip:Show()
         ApplyGuiFontToTooltip()
@@ -2269,10 +2282,6 @@ local function CreateCheckbox(option, label, parent, cvar, extraFunc)
         checkBox.cvar = true
     end
 
-    local category = GetSearchCategory(parent)
-
-    checkBox.searchCategory = category
-
     local function UpdateCheckboxState()
         if cvar and not BBP.variablesLoaded then
             C_Timer.After(0.1, function() UpdateCheckboxState() end)
@@ -2508,9 +2517,6 @@ local function CreateMultiSelectDropdown(label, parent, options, width, onChange
     local dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
     dropdown:SetWidth(width or 120)
     dropdown.options = options
-
-    local category = GetSearchCategory(parent)
-    dropdown.searchCategory = category
 
     function dropdown:IsOptionOn(option)
         if option.get then return option.get(option) end
@@ -5857,10 +5863,10 @@ local function guiGeneralTab()
     CreateTooltipTwo(smallPetsInPvP, L["Small_Pets_In_PvP"], L["Tooltip_Small_Pets_In_PvP_Desc"])
 
     local smallPetsOptionsFrame
-    local function OpenSmallPetsOptionsWindow()
+    local function OpenSmallPetsOptionsWindow(owner)
         if not smallPetsOptionsFrame then
             smallPetsOptionsFrame = CreateFrame("Frame", "BBPSmallPetsOptionsFrame", UIParent, "BasicFrameTemplateWithInset")
-            smallPetsOptionsFrame.name = L["Search_Name_General"]
+            SetPopupOwner(smallPetsOptionsFrame, owner)
             smallPetsOptionsFrame:SetSize(192, 220)
             smallPetsOptionsFrame:SetPoint("CENTER")
             smallPetsOptionsFrame:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -5929,7 +5935,7 @@ local function guiGeneralTab()
     smallPetsInPvP:SetScript("OnMouseDown", function(self, button)
         if button == "RightButton" then
             GameTooltip:Hide()
-            OpenSmallPetsOptionsWindow()
+            OpenSmallPetsOptionsWindow(self)
         end
     end)
 
@@ -6880,7 +6886,7 @@ local function CreateMoreOptionsPopup(owner, contentFrame, subPanel, title, tool
     popup:SetIgnoreParentAlpha(true)
     popup:EnableMouse(true)
     popup:Hide()
-    popup.name = L["Module_Name_Advanced"]
+    SetPopupOwner(popup, owner.extendedSettingsButton)
     popup:SetTitle(title)
     popup:SetMovable(true)
     popup:SetClampedToScreen(true)
@@ -7586,7 +7592,7 @@ local function guiPositionAndScale()
     anchorSubTarget.extendedSettings:SetIgnoreParentAlpha(true)
     anchorSubTarget.extendedSettings:EnableMouse(true)
     anchorSubTarget.extendedSettings:Hide()
-    anchorSubTarget.extendedSettings.name = L["Module_Name_Advanced"]
+    SetPopupOwner(anchorSubTarget.extendedSettings, anchorSubTarget.extendedSettingsButton)
     anchorSubTarget.extendedSettings:SetTitle(L["Target_Indicator"])
 
     anchorSubTarget.closeButton = CreateFrame("Button", nil, anchorSubTarget.extendedSettings, "UIPanelCloseButton")
@@ -8849,7 +8855,7 @@ local function guiPositionAndScale()
     anchorSubHealthNumbers.extendedSettings:SetIgnoreParentAlpha(true)
     anchorSubHealthNumbers.extendedSettings:EnableMouse(true)
     anchorSubHealthNumbers.extendedSettings:Hide()
-    anchorSubHealthNumbers.extendedSettings.name = L["Module_Name_Advanced"]
+    SetPopupOwner(anchorSubHealthNumbers.extendedSettings, anchorSubHealthNumbers.extendedSettingsButton)
     anchorSubHealthNumbers.extendedSettings:SetTitle(L["Health_Numbers"])
 
     anchorSubHealthNumbers.closeButton = CreateFrame("Button", nil, anchorSubHealthNumbers.extendedSettings, "UIPanelCloseButton")
@@ -9038,7 +9044,7 @@ local function guiPositionAndScale()
             return
         end
         window = CreateFrame("Frame", "BBPThreatColorRoleFrame", UIParent, "DefaultPanelFlatTemplate")
-        window.name = L["Module_Name_Advanced"]
+        SetPopupOwner(window, self)
         anchorThreatColor.roleWindow = window
         window:SetSize(190, 120)
         window:SetPoint("CENTER")
@@ -12958,10 +12964,10 @@ local function guiMisc()
     CreateTooltipTwo(showGuildNames, L["Show_Guild_Names_On_Nameplates"], L["Tooltip_Show_Guild_Names_Desc"])
 
     local guildNameOptionsFrame
-    local function OpenGuildNameOptionsWindow()
+    local function OpenGuildNameOptionsWindow(owner)
         if not guildNameOptionsFrame then
             guildNameOptionsFrame = CreateFrame("Frame", "BBPGuildNameOptionsFrame", UIParent, "BasicFrameTemplateWithInset")
-            guildNameOptionsFrame.name = guiMisc.name
+            SetPopupOwner(guildNameOptionsFrame, owner)
             guildNameOptionsFrame:SetSize(250, 370)
             guildNameOptionsFrame:SetPoint("CENTER")
             guildNameOptionsFrame:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -13088,7 +13094,7 @@ local function guiMisc()
     showGuildNames:SetScript("OnMouseDown", function(self, button)
         if button == "RightButton" then
             GameTooltip:Hide()
-            OpenGuildNameOptionsWindow()
+            OpenGuildNameOptionsWindow(self)
         end
     end)
 
@@ -13097,13 +13103,13 @@ local function guiMisc()
     CreateTooltipTwo(showNpcTitle, L["Show_NPC_Titles_On_Friendly_NPCs"], L["Tooltip_Show_NPC_Titles_Under_Name_Healthbar"] .. "\n\n|cff32f795" .. L["Right_Click_For_Options"] .. "|r")
 
     local npcTitleOptionsFrame
-    local function OpenNpcTitleOptionsWindow()
+    local function OpenNpcTitleOptionsWindow(owner)
         if npcTitleOptionsFrame then
             npcTitleOptionsFrame:SetShown(not npcTitleOptionsFrame:IsShown())
             return
         end
         npcTitleOptionsFrame = CreateFrame("Frame", "BBPNpcTitleOptionsFrame", UIParent, "DefaultPanelFlatTemplate")
-        npcTitleOptionsFrame.name = guiMisc.name
+        SetPopupOwner(npcTitleOptionsFrame, owner)
         npcTitleOptionsFrame:SetSize(250, 150)
         npcTitleOptionsFrame:SetPoint("CENTER")
         npcTitleOptionsFrame:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -13153,7 +13159,7 @@ local function guiMisc()
     showNpcTitle:SetScript("OnMouseDown", function(self, button)
         if button == "RightButton" then
             GameTooltip:Hide()
-            OpenNpcTitleOptionsWindow()
+            OpenNpcTitleOptionsWindow(self)
         end
     end)
 
@@ -13188,10 +13194,10 @@ local function guiMisc()
     npcTitleColorButton:SetScript("OnClick", OpenColorPicker)
 
     local friendIndicatorOptionsFrame
-    local function OpenFriendIndicatorOptionsWindow()
+    local function OpenFriendIndicatorOptionsWindow(owner)
         if not friendIndicatorOptionsFrame then
             friendIndicatorOptionsFrame = CreateFrame("Frame", "BBPFriendIndicatorOptionsFrame", UIParent, "DefaultPanelFlatTemplate")
-            friendIndicatorOptionsFrame.name = guiMisc.name
+            SetPopupOwner(friendIndicatorOptionsFrame, owner)
             friendIndicatorOptionsFrame:SetSize(220, 211)
             friendIndicatorOptionsFrame:SetPoint("CENTER")
             friendIndicatorOptionsFrame:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -13253,7 +13259,7 @@ local function guiMisc()
     friendIndicator:HookScript("OnMouseDown", function(self, button)
         if button == "RightButton" then
             GameTooltip:Hide()
-            OpenFriendIndicatorOptionsWindow()
+            OpenFriendIndicatorOptionsWindow(self)
         end
     end)
 
