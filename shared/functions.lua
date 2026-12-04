@@ -107,6 +107,8 @@ function BBP.GetEnemyNameColor(db, isEnemy, unit)
 	return db.enemyColorNameNeutral and db.enemyNeutralColorNameRGB
 end
 
+local targetNameColor = CreateColor(1, 1, 1)
+
 -- Color Name setting for a unit; nil falls back to class colour.
 function BBP.GetTargetNameColor(unit)
 	if not UnitExists(unit) then return end
@@ -135,7 +137,8 @@ function BBP.GetTargetNameColor(unit)
 		end
 	end
 	if rgb then
-		return CreateColor(rgb[1], rgb[2], rgb[3])
+		targetNameColor:SetRGB(rgb[1], rgb[2], rgb[3])
+		return targetNameColor
 	end
 end
 
