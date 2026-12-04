@@ -525,6 +525,8 @@ function BBP.UpdateUserAuraSettings()
     S.combinedAnchor = db.combinedBigIconAnchor or "RIGHT"
     S.moveBuffRow = db.moveNormalBuffs and true or false
     S.buffRowAnchor = db.moveNormalBuffsAnchor or "LEFT"
+    S.buffRowX = db.moveNormalBuffsXPos or 0
+    S.buffRowY = db.moveNormalBuffsYPos or 0
     S.showCdText = db.showDefaultCooldownNumbersOnNpAuras ~= false
     S.cdTextScale = db.defaultNpAuraCdSize or 0.6
     S.cdTextScaleBig = db.bigNpAuraCdSize or 0.6
@@ -2852,11 +2854,11 @@ function BBP.BindNameplateAuras(unit, frame, info)
                 if S.moveBuffRow then
                     local tail = SideChainTail(set, profile, S.buffRowAnchor)
                     if tail then
-                        AnchorChainedContainer(container, frame, tail, S.buffRowAnchor, 0, 0,
+                        AnchorChainedContainer(container, frame, tail, S.buffRowAnchor, S.buffRowX, S.buffRowY,
                             ContainerScale(tail.bbpKind, isTarget)
                                 / ContainerScale(BUFFROW, isTarget))
                     else
-                        AnchorSideContainer(container, frame, S.buffRowAnchor, 0, 0)
+                        AnchorSideContainer(container, frame, S.buffRowAnchor, S.buffRowX, S.buffRowY)
                     end
                 else
                     local buffScale = ContainerScale(BUFFROW, isTarget)
@@ -3526,7 +3528,7 @@ local function UpdatePreviewFor(frame, info)
                     point, relTo, relPoint, x, y = GetDebuffAnchor(frame, centered)
                 elseif kind == BUFFROW and S.moveBuffRow then
                     sideAnchor = S.buffRowAnchor
-                    point, relTo, relPoint, x, y = GetSideAnchor(frame, BUFFROW, sideAnchor, 0, 0)
+                    point, relTo, relPoint, x, y = GetSideAnchor(frame, BUFFROW, sideAnchor, S.buffRowX, S.buffRowY)
                     if relTo then
                         x = x + MockChainOffset(BUFFROW, sideAnchor, set, profile, info.isTarget)
                     end

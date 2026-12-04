@@ -1140,6 +1140,9 @@ local function CreateSlider(parent, label, minValue, maxValue, stepValue, elemen
                 elseif element == "buffIconYPos" then
                     BetterBlizzPlatesDB.buffIconYPos = value
                     BBP.UpdateAllNameplatesAuras()
+                elseif element == "moveNormalBuffsXPos" or element == "moveNormalBuffsYPos" then
+                    BetterBlizzPlatesDB[element] = value
+                    BBP.UpdateAllNameplatesAuras()
                 elseif element == "nameplateVerticalPosition" then
                     BetterBlizzPlatesDB.nameplateVerticalPosition = value
                     BBP.AdjustAllCickAndStackAreas()
@@ -12325,20 +12328,67 @@ local function guiNameplateAuras()
 
     local moveNormalBuffs = Check(mid, "moveNormalBuffs", L["Move_Normal_Buffs"], nil, 0,
         L["Move_Normal_Buffs"],
-        L["Tooltip_Move_Normal_Buffs_Desc"],
+        L["Tooltip_Move_Normal_Buffs_Desc"] .. "\n\n|cff32f795" .. L["Right_Click_For_Options"] .. "|r",
         L["Tooltip_Move_Normal_Buffs_SubText"])
-    moveNormalBuffs:HookScript("OnClick", function()
-        UpdatePanelState()
+
+    local buffRowOptionsFrame
+    local function OpenBuffRowOptionsWindow(owner)
+        if not buffRowOptionsFrame then
+            buffRowOptionsFrame = CreateFrame("Frame", "BBPMoveNormalBuffsOptionsFrame", UIParent, "DefaultPanelFlatTemplate")
+            SetPopupOwner(buffRowOptionsFrame, owner)
+            buffRowOptionsFrame:SetSize(220, 170)
+            buffRowOptionsFrame:SetPoint("CENTER")
+            buffRowOptionsFrame:SetFrameStrata("FULLSCREEN_DIALOG")
+            buffRowOptionsFrame:SetFrameLevel(550)
+            buffRowOptionsFrame:SetIgnoreParentAlpha(true)
+            buffRowOptionsFrame:SetTitle(L["Move_Normal_Buffs"])
+            buffRowOptionsFrame:EnableMouse(true)
+            buffRowOptionsFrame:SetMovable(true)
+            buffRowOptionsFrame:SetClampedToScreen(true)
+            buffRowOptionsFrame:RegisterForDrag("LeftButton")
+            buffRowOptionsFrame:SetScript("OnDragStart", function(self) self:StartMoving() end)
+            buffRowOptionsFrame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
+
+            buffRowOptionsFrame.closeButton = CreateFrame("Button", nil, buffRowOptionsFrame, "UIPanelCloseButton")
+            buffRowOptionsFrame.closeButton:SetFrameLevel((buffRowOptionsFrame.TitleContainer or buffRowOptionsFrame):GetFrameLevel() + 10)
+            buffRowOptionsFrame.closeButton:SetPoint("TOPRIGHT", buffRowOptionsFrame, "TOPRIGHT", 0, 0)
+            buffRowOptionsFrame.closeButton:SetScript("OnClick", function()
+                buffRowOptionsFrame:Hide()
+            end)
+
+            buffRowOptionsFrame.bg = buffRowOptionsFrame:CreateTexture(nil, "BACKGROUND")
+            buffRowOptionsFrame.bg:SetPoint("TOPLEFT", buffRowOptionsFrame, "TOPLEFT", 7, -3)
+            buffRowOptionsFrame.bg:SetPoint("BOTTOMRIGHT", buffRowOptionsFrame, "BOTTOMRIGHT", -3, 3)
+            buffRowOptionsFrame.bg:SetColorTexture(0.08, 0.08, 0.08, 1)
+
+            local anchorDropdown = CreateAnchorDropdown("moveNormalBuffsAnchorDropdown", buffRowOptionsFrame, "LEFT",
+                "moveNormalBuffsAnchor", Refresh,
+                { anchorFrame = buffRowOptionsFrame, x = 78, y = -40, label = L["Anchor"] },
+                100, nil, { "LEFT", "RIGHT", "TOP" })
+            anchorDropdown.label:ClearAllPoints()
+            anchorDropdown.label:SetPoint("LEFT", anchorDropdown.Background, "LEFT", -63, 0)
+            anchorDropdown.label:SetWidth(57)
+            anchorDropdown.label:SetJustifyH("LEFT")
+            CreateTooltipTwo(anchorDropdown, L["Normal_Buffs_Anchor"], L["Tooltip_Normal_Buffs_Anchor_Desc"])
+
+            local xPos = CreateSlider(buffRowOptionsFrame, L["X_Offset"], -100, 100, 1, "moveNormalBuffsXPos", nil, 150)
+            xPos:SetPoint("TOPLEFT", buffRowOptionsFrame, "TOPLEFT", 35, -92)
+
+            local yPos = CreateSlider(buffRowOptionsFrame, L["Y_Offset"], -100, 100, 1, "moveNormalBuffsYPos", nil, 150)
+            yPos:SetPoint("TOPLEFT", xPos, "BOTTOMLEFT", 0, -26)
+
+            buffRowOptionsFrame:Show()
+        else
+            buffRowOptionsFrame:SetShown(not buffRowOptionsFrame:IsShown())
+        end
+    end
+
+    moveNormalBuffs:HookScript("OnMouseDown", function(self, button)
+        if button == "RightButton" then
+            GameTooltip:Hide()
+            OpenBuffRowOptionsWindow(self)
+        end
     end)
-    local buffRowAnchor = CreateAnchorDropdown("moveNormalBuffsAnchor", contentFrame, "LEFT",
-        "moveNormalBuffsAnchor", Refresh,
-        { label = L["Normal_Buffs_Anchor"], anchorFrame = moveNormalBuffs, x = -17, y = -34 }, 140, nil,
-        { "LEFT", "RIGHT", "TOP" })
-    CreateTooltipTwo(buffRowAnchor, L["Normal_Buffs_Anchor"],
-        L["Tooltip_Normal_Buffs_Anchor_Desc"])
-    buffRowAnchor.bbpShowWhen = "moveNormalBuffs"
-    table.insert(dropdowns, buffRowAnchor)
-    mid.y = mid.y - 60
 
     Header(right, L["Aura_Glows"], nil, 18, 18, "Interface\\Icons\\Spell_Holy_SurgeOfLight")
 

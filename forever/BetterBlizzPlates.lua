@@ -948,6 +948,8 @@ local defaultSettings = {
     combinedBigIconAnchor = "RIGHT",
     moveNormalBuffs = false,
     moveNormalBuffsAnchor = "LEFT",
+    moveNormalBuffsXPos = 0,
+    moveNormalBuffsYPos = 0,
     nameplateAuraGrowDownwards = false,
     nameplateAuraCenterAlign = false,
 
@@ -1315,7 +1317,7 @@ local NAMEPLATE_AURA_SETTINGS = {
     "nameplateAuraBuffsOnNpcs", "nameplateAuraBuffsBlizzardInPvE",
     "buffIconScale", "buffIconXPos", "buffIconYPos", "buffIconAnchor",
     "combineBigAuraIcons", "combinedBigIconAnchor",
-    "moveNormalBuffs", "moveNormalBuffsAnchor",
+    "moveNormalBuffs", "moveNormalBuffsAnchor", "moveNormalBuffsXPos", "moveNormalBuffsYPos",
 
     "showDefaultCooldownNumbersOnNpAuras", "hideNpAuraSwipe",
     "nameplateAuraHideLongDurationText", "nameplateAuraUseBlizzardCdText",
