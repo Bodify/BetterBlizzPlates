@@ -358,10 +358,10 @@ local function RefreshFill(frame)
     end
     fill.on = on
     PlaceRightMask(healthBar)
-    local slices = healthBar.bbpBorderSlices
-    if slices and slices[1].tex == healthBar.bgTexture then
-        slices[1].rightPad = on and 0 or BBP.borderCustomRightPad
-        PlaceCorners(slices[1])
+    local first = healthBar.bbpBorderSlices and healthBar.bbpBorderSlices[1]
+    if first and first.tex == healthBar.bgTexture then
+        first.rightPad = on and 0 or BBP.borderCustomRightPad
+        PlaceCorners(first)
     end
 end
 

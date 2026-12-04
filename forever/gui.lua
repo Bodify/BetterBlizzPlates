@@ -2593,7 +2593,7 @@ local function CreateCheckbox(option, label, parent, cvar, extraFunc, bitCVar)
             newValue = isChecked and "1" or "0"
             BBP.RunAfterCombat(function()
                 BBP.CVarTrackingDisabled = true
-                C_CVar.SetCVar(option, newValue)
+                C_CVar.SetCVar(self.option, newValue)
                 BBP.CVarTrackingDisabled = nil
                 BetterBlizzPlatesDB[option] = newValue
             end)
@@ -11550,6 +11550,12 @@ local function guiClickingAndStacking()
     BBP.SyncStackingCheckboxes = function()
         if BBP.variablesLoaded then InitStackingSliders() end
     end
+    function BBP.SyncStackingFromCVar()
+        nameplateStackingEnemy:SetChecked(C_CVar.GetCVarBitfield("nameplateStackingTypes", Enum.NamePlateStackType.Enemy) and true or false)
+        nameplateStackingFriendly:SetChecked(C_CVar.GetCVarBitfield("nameplateStackingTypes", Enum.NamePlateStackType.Friendly) and true or false)
+        ToggleStackingSliders()
+    end
+    BBP.StackingOverlapSliders = { nameplateOverlapH = nameplateOverlapH, nameplateOverlapV = nameplateOverlapV }
 
     nameplateStackingEnemy:HookScript("OnClick", function(self)
         local isChecked = self:GetChecked()
@@ -13178,29 +13184,34 @@ local function guiCVarControl()
             }
 
             local previousCheckbox
-            for i, classData in ipairs(classes) do
-                local classCheckbox = CreateFrame("CheckButton", nil, classOptionsFrame, "UICheckButtonTemplate")
-                classCheckbox:SetSize(24, 24)
-                classCheckbox.Text:SetText(string.format(L["Ignore_Class"], classData.class))
+            local shownClasses = 0
+            for _, classData in ipairs(classes) do
+                if classData.color then
+                    local classCheckbox = CreateFrame("CheckButton", nil, classOptionsFrame, "UICheckButtonTemplate")
+                    classCheckbox:SetSize(24, 24)
+                    classCheckbox.Text:SetText(string.format(L["Ignore_Class"], classData.class))
 
-                local r, g, b = classData.color.r, classData.color.g, classData.color.b
-                classCheckbox.Text:SetTextColor(r, g, b)
+                    local r, g, b = classData.color.r, classData.color.g, classData.color.b
+                    classCheckbox.Text:SetTextColor(r, g, b)
 
-                if i == 1 then
-                    classCheckbox:SetPoint("TOPLEFT", classOptionsFrame, "TOPLEFT", 10, -30)
-                else
-                    classCheckbox:SetPoint("TOPLEFT", previousCheckbox, "BOTTOMLEFT", 0, 3)
+                    if not previousCheckbox then
+                        classCheckbox:SetPoint("TOPLEFT", classOptionsFrame, "TOPLEFT", 10, -30)
+                    else
+                        classCheckbox:SetPoint("TOPLEFT", previousCheckbox, "BOTTOMLEFT", 0, 3)
+                    end
+
+                    classCheckbox:SetChecked(BetterBlizzPlatesDB[classData.var])
+
+                    classCheckbox:SetScript("OnClick", function(self)
+                        BetterBlizzPlatesDB[classData.var] = self:GetChecked() or nil
+                        BBP.HideResourceFrames()
+                    end)
+
+                    previousCheckbox = classCheckbox
+                    shownClasses = shownClasses + 1
                 end
-
-                classCheckbox:SetChecked(BetterBlizzPlatesDB[classData.var])
-
-                classCheckbox:SetScript("OnClick", function(self)
-                    BetterBlizzPlatesDB[classData.var] = self:GetChecked() or nil
-                    BBP.HideResourceFrames()
-                end)
-
-                previousCheckbox = classCheckbox
             end
+            classOptionsFrame:SetHeight(42 + shownClasses * 21)
             classOptionsFrame:Show()
         else
             if classOptionsFrame:IsShown() then
@@ -13544,8 +13555,8 @@ local function guiCVarControl()
     cbCVars["nameplateShowAll"] = nameplateShowAll
 
     local sliderCVars = {}
-    sliderCVars["nameplateOverlapH"] = nameplateOverlapH
-    sliderCVars["nameplateOverlapV"] = nameplateOverlapV
+    sliderCVars["nameplateOverlapH"] = BBP.StackingOverlapSliders.nameplateOverlapH
+    sliderCVars["nameplateOverlapV"] = BBP.StackingOverlapSliders.nameplateOverlapV
     --sliderCVars["nameplateMotionSpeed"] = nameplateMotionSpeed
     sliderCVars["nameplateMinAlpha"] = nameplateMinAlpha
     sliderCVars["nameplateMinAlphaDistance"] = nameplateMinAlphaDistance
@@ -13569,12 +13580,7 @@ local function guiCVarControl()
                     --BetterBlizzPlatesDB[cvarName] = tonumber(cvarValue)
                     sliderCVars[cvarName]:SetValue(tonumber(cvarValue))
                 elseif cvarName == "nameplateStackingTypes" then
-                    -- Sync bitfield checkbox UI
-                    local enemyVal = C_CVar.GetCVarBitfield("nameplateStackingTypes", Enum.NamePlateStackType.Enemy)
-                    local friendlyVal = C_CVar.GetCVarBitfield("nameplateStackingTypes", Enum.NamePlateStackType.Friendly)
-                    nameplateStackingEnemy:SetChecked(enemyVal and true or false)
-                    nameplateStackingFriendly:SetChecked(friendlyVal and true or false)
-                    CheckAndToggleCheckboxes(nameplateStackingEnemy)
+                    BBP.SyncStackingFromCVar()
                 end
             end
         end)

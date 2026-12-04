@@ -2324,7 +2324,7 @@ local function CreateCheckbox(option, label, parent, cvar, extraFunc)
         if cvar then
             newValue = isChecked and "1" or "0"
             BBP.RunAfterCombat(function()
-                C_CVar.SetCVar(option, newValue)
+                C_CVar.SetCVar(self.option, newValue)
                 BetterBlizzPlatesDB[option] = newValue
             end)
         else

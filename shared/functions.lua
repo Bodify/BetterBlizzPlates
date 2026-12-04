@@ -100,6 +100,45 @@ function BBP.GetFriendlyPetColor(unit, prefix)
 	end
 end
 
+function BBP.GetEnemyNameColor(db, isEnemy, unit)
+	if isEnemy or UnitAffectingCombat(unit) then
+		return db.enemyColorNameHostile and db.enemyColorNameRGB
+	end
+	return db.enemyColorNameNeutral and db.enemyNeutralColorNameRGB
+end
+
+-- Color Name setting for a unit; nil falls back to class colour.
+function BBP.GetTargetNameColor(unit)
+	if not UnitExists(unit) then return end
+	local db = BetterBlizzPlatesDB
+	local isPlayer = UnitIsPlayer(unit)
+	local isEnemy, isFriend, isNeutral = BBP.GetUnitReaction(unit)
+	local rgb
+	if isFriend then
+		if not db.friendlyColorName or db.friendlyColorNameFollowHealthbar then return end
+		rgb = db.friendlyColorNameOne and db.friendlyColorNameOneRGB
+			or (isPlayer and BBP.GetFriendlyPlayerColor(unit, "friendlyColorName"))
+			or (not isPlayer and BBP.GetFriendlyPetColor(unit, "friendlyColorName"))
+		if not rgb then
+			if isPlayer then
+				rgb = not db.friendlyClassColorName and db.friendlyColorNamePlayer and db.friendlyColorNameRGB
+			else
+				rgb = db.friendlyColorNameNpc and db.friendlyColorNameNpcRGB
+			end
+		end
+	elseif isEnemy or isNeutral then
+		if not db.enemyColorName or db.enemyColorNameFollowHealthbar then return end
+		if not isPlayer and db.enemyColorNamePet and UnitIsOtherPlayersPet(unit) then
+			rgb = db.enemyColorNamePetRGB
+		elseif not (isPlayer and db.enemyClassColorName) then
+			rgb = BBP.GetEnemyNameColor(db, isEnemy, unit)
+		end
+	end
+	if rgb then
+		return CreateColor(rgb[1], rgb[2], rgb[3])
+	end
+end
+
 function BBP.CopyHealthColorToName(frame)
 	local config = frame.BetterBlizzPlates and frame.BetterBlizzPlates.config
 	local uninterruptible = config and config.totemUninterruptible

@@ -3509,13 +3509,6 @@ end)
 
 --#################################################################################################
 -- Class color and scale names
-local function EnemyNameColor(db, isEnemy, unit)
-    if isEnemy or UnitAffectingCombat(unit) then
-        return db.enemyColorNameHostile and db.enemyColorNameRGB
-    end
-    return db.enemyColorNameNeutral and db.enemyNeutralColorNameRGB
-end
-
 function BBP.ClassColorAndScaleNames(frame)
     if not frame.unit then return end
     local isPlayer = UnitIsPlayer(frame.unit)
@@ -3544,13 +3537,13 @@ function BBP.ClassColorAndScaleNames(frame)
             local classColor = C_ClassColor.GetClassColor(class)
             frame.name:SetVertexColor(classColor.r, classColor.g, classColor.b)
         elseif (isEnemy or isNeutral) and enemyColorName then
-            local color = EnemyNameColor(db, isEnemy, frame.unit)
+            local color = BBP.GetEnemyNameColor(db, isEnemy, frame.unit)
             if color then frame.name:SetVertexColor(unpack(color)) end
         elseif isFriend and friendlyColorName and db.friendlyColorNamePlayer then
             frame.name:SetVertexColor(unpack(db.friendlyColorNameRGB))
         end
     elseif (isEnemy or isNeutral) and enemyColorName then
-        local color = EnemyNameColor(db, isEnemy, frame.unit)
+        local color = BBP.GetEnemyNameColor(db, isEnemy, frame.unit)
         if color then frame.name:SetVertexColor(unpack(color)) end
     elseif isFriend and friendlyColorName and db.friendlyColorNameNpc then
         frame.name:SetVertexColor(unpack(db.friendlyColorNameNpcRGB))

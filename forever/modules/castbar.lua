@@ -820,13 +820,14 @@ local function GetCastbarTargetName(unit)
     return name, class
 end
 
-local function GetColoredTargetString(name, class)
+local function GetColoredTargetString(name, class, unit)
     if not name then return nil end
-    if class then
-        local color = C_ClassColor.GetClassColor(class)
-        if color then
-            return color:WrapTextInColorCode(name)
-        end
+    local color = BBP.GetTargetNameColor(unit)
+    if not color and class then
+        color = C_ClassColor.GetClassColor(class)
+    end
+    if color then
+        return color:WrapTextInColorCode(name)
     end
     return name
 end
@@ -835,7 +836,7 @@ local function GetCastbarTargetSuffix(unit)
     if not unit then return end
     if BetterBlizzPlatesDB.targetTextTestMode then
         local class = UnitClassBase("player")
-        return GetColoredTargetString(GetUnitName("player"), class)
+        return GetColoredTargetString(GetUnitName("player"), class, "player")
     end
     if BetterBlizzPlatesDB.npTargetTextHideOnNpcs and not UnitIsPlayer(unit) then
         return
@@ -850,7 +851,7 @@ local function GetCastbarTargetSuffix(unit)
             end
         end
     end
-    return GetColoredTargetString(name, class)
+    return GetColoredTargetString(name, class, unit .. "target")
 end
 
 function BBP.UpdateCastbarSpellText(castBar, unit)
@@ -922,14 +923,7 @@ function BBP.UpdateNameplateTargetText(frame, unit)
         local anchorTo = (useCastbarAnchor and castBarVisible) and frame.castBar or BBP.GetLevelSpanAnchor(frame, relativeAnchor)
         frame.TargetText:SetParent((useCastbarAnchor and castBarVisible) and frame.castBar or (frame.bbpOverlay or frame.healthBar))
 
-        local name = GetUnitName("player")
-        local class = UnitClassBase("player")
-        if class then
-            local color = C_ClassColor.GetClassColor(class)
-            if color then
-                name = color:WrapTextInColorCode(name)
-            end
-        end
+        local name = GetColoredTargetString(GetUnitName("player"), UnitClassBase("player"), "player")
 
         frame.TargetText:SetText(name)
         frame.TargetText:ClearAllPoints()
@@ -964,15 +958,9 @@ function BBP.UpdateNameplateTargetText(frame, unit)
     local castBarVisible = isCasting and frame.castBar:IsShown() and not frame.hideCastInfo
 
     if castBarVisible then
-        local name = UnitSpellTargetName(unit)
+        local name, class = GetCastbarTargetName(unit)
         if name then
-            local class = UnitIsPlayer(unit .. "target") and UnitSpellTargetClass(unit)
-            if class then
-                local color = C_ClassColor.GetClassColor(class)
-                if color then
-                    name = color:WrapTextInColorCode(name)
-                end
-            end
+            name = GetColoredTargetString(name, class, unit .. "target")
 
             local anchorTo = useCastbarAnchor and frame.castBar or BBP.GetLevelSpanAnchor(frame, relativeAnchor)
             frame.TargetText:SetParent(useCastbarAnchor and frame.castBar or (frame.bbpOverlay or frame.healthBar))
@@ -990,16 +978,7 @@ function BBP.UpdateNameplateTargetText(frame, unit)
         if UnitExists(targetUnit) then
             local name = UnitName(targetUnit)
             if name then
-                local class
-                if UnitIsPlayer(targetUnit) then
-                    class = UnitClassBase(targetUnit)
-                end
-                if class then
-                    local color = C_ClassColor.GetClassColor(class)
-                    if color then
-                        name = color:WrapTextInColorCode(name)
-                    end
-                end
+                name = GetColoredTargetString(name, UnitIsPlayer(targetUnit) and UnitClassBase(targetUnit), targetUnit)
                 local anchorTo = (useCastbarAnchor and castBarVisible) and frame.castBar or BBP.GetLevelSpanAnchor(frame, relativeAnchor)
                 frame.TargetText:SetParent((useCastbarAnchor and castBarVisible) and frame.castBar or (frame.bbpOverlay or frame.healthBar))
                 frame.TargetText:SetText(name)
