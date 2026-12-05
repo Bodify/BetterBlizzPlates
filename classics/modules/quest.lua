@@ -2,6 +2,28 @@
 ---- Quest Function Copied From TPTP(Threat Plates)
 ----------------------------------------------------
 
+local function SetQuestColor(frame, isQuest)
+    if isQuest and BetterBlizzPlatesDB.questIndicatorColorNpc then
+        local color = BetterBlizzPlatesDB.questIndicatorColorNpcRGB
+        if not UnitIsTapDenied(frame.unit) then
+            frame.healthBar:SetStatusBarColor(unpack(color))
+        end
+        frame.needsRecolor = true
+        frame.isQuestNpc = color
+    elseif frame.needsRecolor then
+        frame.needsRecolor = nil
+        frame.isQuestNpc = nil
+        BBP.CompactUnitFrame_UpdateHealthColor(frame)
+    end
+end
+
+local function SetQuestNameColor(frame, isQuest)
+    local color = isQuest and BetterBlizzPlatesDB.questIndicatorColorName and BetterBlizzPlatesDB.questIndicatorColorNpcRGB or nil
+    if frame.isQuestName == color then return end
+    frame.isQuestName = color
+    BBP.ConsolidatedUpdateName(frame)
+end
+
 local hasTurnInAtlas = C_Texture.GetAtlasInfo("QuestTurnin") ~= nil
 
 function BBP.PositionQuestIndicator(frame)
@@ -42,53 +64,13 @@ function BBP.QuestIndicator(frame)
         frame.questIndicator.bbpAtlas = atlas
     end
 
-    local testMode = BetterBlizzPlatesDB.questIndicatorTestMode
-    local questIndicator = BetterBlizzPlatesDB.questIndicator
-    local colorQuestNpc = BetterBlizzPlatesDB.questIndicatorColorNpc
-
     BBP.PositionQuestIndicator(frame)
 
-    -- Test mode
-    if testMode then
-        frame.questIndicator:Show()
-        if colorQuestNpc then
-            local color = BetterBlizzPlatesDB.questIndicatorColorNpcRGB
-            if not UnitIsTapDenied(frame.unit) then
-                frame.healthBar:SetStatusBarColor(unpack(color))
-            end
-            frame.needsRecolor = true
-            frame.isQuestNpc = color
-        elseif frame.needsRecolor then
-            frame.needsRecolor = nil
-            frame.isQuestNpc = nil
-            BBP.CompactUnitFrame_UpdateHealthColor(frame)
-        end
-        return
-    end
-
-    local inInstance, instanceType = IsInInstance()
-    if not inInstance and BBP.IsQuestUnit(frame.unit) and questIndicator then
-        frame.questIndicator:Show()
-        if colorQuestNpc then
-            local color = BetterBlizzPlatesDB.questIndicatorColorNpcRGB
-            if not UnitIsTapDenied(frame.unit) then
-                frame.healthBar:SetStatusBarColor(unpack(color))
-            end
-            frame.needsRecolor = true
-            frame.isQuestNpc = color
-        elseif frame.needsRecolor then
-            frame.needsRecolor = nil
-            frame.isQuestNpc = nil
-            BBP.CompactUnitFrame_UpdateHealthColor(frame)
-        end
-        return
-    end
-    frame.questIndicator:Hide()
-    if frame.needsRecolor then
-        frame.needsRecolor = nil
-        frame.isQuestNpc = nil
-        BBP.CompactUnitFrame_UpdateHealthColor(frame)
-    end
+    local db = BetterBlizzPlatesDB
+    local isQuest = db.questIndicatorTestMode or (db.questIndicator and not IsInInstance() and BBP.IsQuestUnit(frame.unit))
+    frame.questIndicator:SetShown(isQuest)
+    SetQuestColor(frame, isQuest)
+    SetQuestNameColor(frame, isQuest)
 end
 
 

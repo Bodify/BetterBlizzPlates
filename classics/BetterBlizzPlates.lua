@@ -434,6 +434,7 @@ local defaultSettings = {
     questIndicatorAnchor = "LEFT",
     questIndicatorTestMode = false,
     questIndicatorColorNpc = false,
+    questIndicatorColorName = false,
     questIndicatorColorNpcRGB = {1, 0.502, 0, 1},
     -- Font and texture
     customFontSizeEnabled = false,
@@ -1444,6 +1445,7 @@ local function InitializeSavedVariables()
     end
 
     if isNewProfile then
+        BetterBlizzPlatesDB.arenaIndicatorModeOff = false
         BetterBlizzPlatesDB.arenaIndicatorModeFour = true
         BetterBlizzPlatesDB.partyIndicatorModeOff = true
     end
@@ -4103,7 +4105,7 @@ end
 
 function BBP.GetThreatColor(frame)
     if not frame or not frame.unit then return end
-    if UnitIsPlayer(frame.unit) then return end
+    if UnitPlayerControlled(frame.unit) then return end
     if UnitIsFriend(frame.unit, "player") then return end
     if UnitIsTapDenied(frame.unit) then
         frame.healthBar:SetStatusBarColor(0.9, 0.9, 0.9)
@@ -5993,6 +5995,7 @@ local function HandleNamePlateRemoved(unit)
     frame.bbpHiddenNPC = nil
     BBP.ClearThreatTweaks(frame)
     frame.isQuestNpc = nil
+    frame.isQuestName = nil
     frame.isSmallPet = nil
     frame.bbpAdjustingSmallPet = nil
     frame:SetAlpha(1)
@@ -6902,6 +6905,9 @@ function BBP.RefreshAllNameplates()
             end
             if BetterBlizzPlatesDB.questIndicator then
                 BBP.QuestIndicator(frame)
+            elseif frame.isQuestName then
+                frame.isQuestName = nil
+                BBP.ConsolidatedUpdateName(frame)
             end
         end
 
@@ -7154,6 +7160,10 @@ function BBP.ApplyNameColorLayers(frame, config, info)
 
     if config.colorTargetName and info.isTarget then
         frame.name:SetVertexColor(unpack(config.targetIndicatorColorNameplateRGB))
+    end
+
+    if frame.isQuestName and not UnitIsTapDenied(frame.unit) then
+        frame.name:SetVertexColor(unpack(frame.isQuestName))
     end
 end
 
@@ -7418,11 +7428,13 @@ local function ThreatSituationUpdate(self, event, unit)
         if event == "UNIT_THREAT_SITUATION_UPDATE" then
             for _, nameplate in pairs(C_NamePlate.GetNamePlates(issecure())) do
                 local frame = nameplate.UnitFrame
-                if UnitIsPlayer(frame.unit) then return end
-                local config = frame.BetterBlizzPlates and frame.BetterBlizzPlates.config or InitializeNameplateSettings(frame)
-                if config.totemColorRGB then return end
-                BBP.ColorThreat(frame)
-                BBP.FollowHealthName(frame)
+                if not UnitPlayerControlled(frame.unit) then
+                    local config = frame.BetterBlizzPlates and frame.BetterBlizzPlates.config or InitializeNameplateSettings(frame)
+                    if not config.totemColorRGB then
+                        BBP.ColorThreat(frame)
+                        BBP.FollowHealthName(frame)
+                    end
+                end
             end
         elseif event == "UNIT_TARGET" then
             if UnitIsPlayer(unit) then return end
@@ -7441,6 +7453,18 @@ local ThreatSitUpdate = CreateFrame("Frame")
 ThreatSitUpdate:RegisterEvent("UNIT_THREAT_SITUATION_UPDATE")
 ThreatSitUpdate:RegisterEvent("UNIT_TARGET")
 ThreatSitUpdate:SetScript("OnEvent", ThreatSituationUpdate)
+
+local ClassificationUpdate = CreateFrame("Frame")
+ClassificationUpdate:RegisterEvent("UNIT_CLASSIFICATION_CHANGED")
+ClassificationUpdate:SetScript("OnEvent", function(self, event, unit)
+    if not unit or not unit:find("nameplate") then return end
+    local np, frame = BBP.GetSafeNameplate(unit)
+    if not frame or not frame.HealthBarsContainer then return end
+    UpdateEliteIndicator(frame)
+    if BetterBlizzPlatesDB.levelFrameEliteIcon then
+        BBP.UpdateLevelFrame(frame)
+    end
+end)
 
 -- Function to set the nameplate behavior
 local InstanceChecker = CreateFrame("Frame")

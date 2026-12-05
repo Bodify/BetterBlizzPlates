@@ -167,7 +167,7 @@ local function RefreshOffensiveDispels()
     local own, parts = {}, {}
 
     for _, entry in ipairs(PURGE.dispels) do
-        if IsSpellKnownOrOverridesKnown(entry.spell, entry.pet) then
+        if C_SpellBook.IsSpellInSpellBook(entry.spell, entry.pet and Enum.SpellBookSpellBank.Pet or Enum.SpellBookSpellBank.Player, true) then
             for _, dispelType in ipairs(entry.types) do own[dispelType] = true end
         end
     end

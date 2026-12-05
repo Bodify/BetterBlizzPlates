@@ -8259,7 +8259,7 @@ local function guiPositionAndScale()
     CreateTooltipTwo(anchorSubFaction.anchorToName, L["Anchor_To_Name"], L["Tooltip_Faction_Anchor_To_Name_Desc"])
 
     CreateMoreOptionsPopup(anchorSubFaction, contentFrame, BetterBlizzPlatesSubPanel, L["Faction_Indicator"], nil, 220)
-    anchorSubFaction.extendedSettingsButton:SetPoint("TOPLEFT", anchorSubFaction.anchorToName, "BOTTOMLEFT", 12, -8)
+    anchorSubFaction.extendedSettingsButton:SetPoint("TOPLEFT", anchorSubFaction.anchorToName, "BOTTOMLEFT", 12, -2)
 
     anchorSubFaction.factionIndicatorEnemy = CreateCheckbox("factionIndicatorEnemy", L["Enemy"], anchorSubFaction.extendedSettings)
     CreateTooltipTwo(anchorSubFaction.factionIndicatorEnemy, L["Show_On_Enemies"], L["Tooltip_Show_On_Enemies_Desc"])
@@ -8748,6 +8748,10 @@ local function guiPositionAndScale()
     if BetterBlizzPlatesDB.questIndicatorColorNpc then
         anchorSubquest.questIndicatorColorNpc.Text:SetTextColor(unpack(BetterBlizzPlatesDB.questIndicatorColorNpcRGB or {1, 0.502, 0}))
     end
+
+    local questIndicatorColorName = CreateCheckbox("questIndicatorColorName", L["Color_Name"], contentFrame)
+    questIndicatorColorName:SetPoint("TOPLEFT", anchorSubquest.questIndicatorColorNpc, "BOTTOMLEFT", 0, pixelsBetweenBoxes)
+    CreateTooltipTwo(questIndicatorColorName, L["Color_Quest_Name"], L["Tooltip_Color_Quest_Name_Desc"])
 
     ----------------------
     -- Focus Target Indicator

@@ -91,6 +91,13 @@ local function SetQuestColor(frame, isQuest)
     end
 end
 
+local function SetQuestNameColor(frame, isQuest)
+    local color = isQuest and BetterBlizzPlatesDB.questIndicatorColorName and BetterBlizzPlatesDB.questIndicatorColorNpcRGB or nil
+    if frame.isQuestName == color then return end
+    frame.isQuestName = color
+    BBP.ConsolidatedUpdateName(frame)
+end
+
 local hasTurnInAtlas = C_Texture.GetAtlasInfo("QuestTurnin") ~= nil
 
 function BBP.PositionQuestIndicator(frame)
@@ -132,6 +139,7 @@ function BBP.QuestIndicator(frame)
     local isQuest = db.questIndicatorTestMode or (db.questIndicator and not InHiddenInstance() and BBP.IsQuestUnit(frame.unit))
     frame.questIndicator:SetShown(isQuest)
     SetQuestColor(frame, isQuest)
+    SetQuestNameColor(frame, isQuest)
 end
 
 local updatePending

@@ -799,7 +799,7 @@ local function PlaceLevelText(frame, overlay, db)
     overlay.skull:SetPoint(point, relTo, relPoint, x, y)
 end
 
-local CLASSIC_LEVEL_TEXT_SIZE = 11
+local CLASSIC_LEVEL_TEXT_SIZE = 10
 
 function BBP.PlaceClassicLevelText(frame)
     local classicLevel = frame and frame.ClassicLevelFrame
@@ -821,19 +821,36 @@ function BBP.PlaceClassicLevelText(frame)
         y = db.levelTextYPos or 0
     else
         textPoint, skullPoint, relPoint, y = "CENTER", "LEFT", "RIGHT", 0
-        textX = noBackground and 13 or 10
+        textX = noBackground and 13 or 9.5
         skullX = noBackground and 4 or 2
     end
     local font = BBP.LevelFont(LEVEL_TEXT_FONT)
     local layout = classicLevel.bbpLayout
     if layout and layout[1] == textPoint and layout[2] == relPoint and layout[3] == textX and layout[4] == skullX and layout[5] == y and layout[6] == size and layout[7] == font then return end
     classicLevel.bbpLayout = { textPoint, relPoint, textX, skullX, y, size, font }
-    classicLevel.text:SetFont(font, size, "OUTLINE")
+    classicLevel.text:SetFont(font, size, "OUTLINE, SLUG")
     classicLevel.text:ClearAllPoints()
     classicLevel.text:SetPoint(textPoint, relTo, relPoint, textX, y)
     classicLevel.skull:SetSize(skullSize, skullSize)
     classicLevel.skull:ClearAllPoints()
     classicLevel.skull:SetPoint(skullPoint, relTo, relPoint, skullX, y)
+end
+
+local function SyncBlizzardLevelFont(text, db)
+    local height = NamePlateSetupOptions.levelFontHeight or LEVEL_TEXT_SIZE
+    if db.levelFollowsNameFont then
+        local font = BBP.LevelFont(LEVEL_TEXT_FONT)
+        if text.bbpNameFont ~= font then
+            text.bbpNameFont = font
+            local _, _, flags = SystemFont_NamePlateLevel:GetFont()
+            text:SetFont(font, height, flags or "")
+            text:SetTextHeight(height)
+        end
+    elseif text.bbpNameFont then
+        text.bbpNameFont = nil
+        text:SetFontObject("SystemFont_NamePlateLevel")
+        text:SetTextHeight(height)
+    end
 end
 
 local function UpdateLevelOverlay(frame, levelFrame, db, levelHidden)
@@ -854,6 +871,7 @@ local function UpdateLevelOverlay(frame, levelFrame, db, levelHidden)
     if levelFrame.playerLevelDiffIcon then levelFrame.playerLevelDiffIcon:SetAlpha(blizzardAlpha) end
     if levelFrame.playerLevelDiffText then
         levelFrame.playerLevelDiffText:SetAlpha(blizzardAlpha)
+        SyncBlizzardLevelFont(levelFrame.playerLevelDiffText, db)
         if not levelFrame.bbpSmoothText then
             levelFrame.bbpSmoothText = true
             levelFrame.playerLevelDiffText:SetSmoothScaling(true)
@@ -935,6 +953,25 @@ function BBP.UpdateAllLevelOverlays()
     end
 end
 
+local function PlaceHealthText(frame)
+    local healthBar = frame.HealthBarsContainer and frame.HealthBarsContainer.healthBar
+    local leftText = healthBar and healthBar.LeftText
+    if not leftText then return end
+    if not healthBar.bbpSmoothText then
+        healthBar.bbpSmoothText = true
+        healthBar.Text:SetSmoothScaling(true)
+        leftText:SetSmoothScaling(true)
+        healthBar.RightText:SetSmoothScaling(true)
+    end
+    if frame:IsShowOnlyName() then return end
+    local setupOptions = NamePlateSetupOptions
+    local styles = NamePlateConstants.NAME_ANCHOR_STYLES
+    if setupOptions.unitNameAnchorStyle == styles.AboveHealthBar and not setupOptions.healthTextInsideBarWhenNameAboveHealthBar then return end
+    local y = (setupOptions.useClassicHealthBar and setupOptions.unitNameAnchorStyle == styles.CenteredAboveHealthBar) and -1 or -0.5
+    leftText:ClearAllPoints()
+    leftText:SetPoint("RIGHT", healthBar, "RIGHT", -4, y)
+end
+
 function BBP.UpdateBlizzardLevelFrame(frame)
     local levelFrame = frame and frame.PlayerLevelDiffFrame
     if not levelFrame or levelFrame:IsForbidden() then return end
@@ -950,6 +987,7 @@ function BBP.UpdateBlizzardLevelFrame(frame)
         HookLevelDiffUpdates()
         if frame.UpdateAnchors then
             hooksecurefunc(frame, "UpdateAnchors", function()
+                PlaceHealthText(frame)
                 RestoreBlizzardLevelBadgeLayout(frame)
                 if frame.bbpHiddenBarName then BBP.UpdateHiddenBarName(frame) end
             end)
@@ -961,6 +999,7 @@ function BBP.UpdateBlizzardLevelFrame(frame)
             end)
         end
     end
+    PlaceHealthText(frame)
     RestoreBlizzardLevelBadgeLayout(frame)
     RefreshLevelBadgeSpace(frame)
     UpdateLevelOverlay(frame, levelFrame, db, levelHidden)

@@ -517,6 +517,7 @@ local defaultSettings = {
     questIndicatorAnchor = "LEFT",
     questIndicatorTestMode = false,
     questIndicatorColorNpc = false,
+    questIndicatorColorName = false,
     questIndicatorColorNpcRGB = {1, 0.502, 0, 1},
     -- Font and texture
     customFontSizeEnabled = false,
@@ -1204,6 +1205,7 @@ local function InitializeSavedVariables()
     end
 
     if isNewProfile then
+        db.arenaIndicatorModeOff = false
         db.arenaIndicatorModeFour = true
         db.partyIndicatorModeOff = true
     end
@@ -6132,6 +6134,7 @@ local function HandleNamePlateRemoved(unit)
     end
     BBP.ClearThreatTweaks(frame)
     frame.isQuestNpc = nil
+    frame.isQuestName = nil
     frame.isSmallPet = nil
     frame.bbpAdjustingSmallPet = nil
     frame.ciChange = nil
@@ -6980,9 +6983,10 @@ local function CreateBetterClassicHealthbarBorder(frame)
             frame.ClassicLevelFrame = CreateFrame("Frame", nil, border)
             frame.ClassicLevelFrame.text = border:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             frame.ClassicLevelFrame.text:SetDrawLayer("OVERLAY", 7)
-            frame.ClassicLevelFrame.text:SetFont(BBP.LevelFont("Fonts\\FRIZQT__.TTF"), 11, "OUTLINE")
+            frame.ClassicLevelFrame.text:SetFont(BBP.LevelFont("Fonts\\FRIZQT__.TTF"), 10, "OUTLINE, SLUG")
+            frame.ClassicLevelFrame.text:SetSmoothScaling(true)
             frame.ClassicLevelFrame.text:SetJustifyH("CENTER")
-            frame.ClassicLevelFrame.text:SetPoint("CENTER", frame.HealthBarsContainer, "RIGHT", 10, 0)
+            frame.ClassicLevelFrame.text:SetPoint("CENTER", frame.HealthBarsContainer, "RIGHT", 9.5, 0)
             frame.ClassicLevelFrame.text:SetShadowColor(0, 0, 0, 1)
             frame.ClassicLevelFrame.text:SetShadowOffset(1, -1)
             frame.ClassicLevelFrame.skull = border:CreateTexture(nil, "OVERLAY")
@@ -7099,14 +7103,14 @@ function BBP.PlaceClassicLevelText(frame, noBackground)
     classicLevel.bbpNoBackground = noBackground
     classicLevel.bbpFont = font
     local onName = classicLevel.bbpOnName
-    classicLevel.text:SetFont(font, 11, "OUTLINE")
+    classicLevel.text:SetFont(font, 10, "OUTLINE, SLUG")
     classicLevel.text:ClearAllPoints()
     classicLevel.skull:ClearAllPoints()
     if onName then
         classicLevel.text:SetPoint("LEFT", frame.name, "RIGHT", 3, 0)
         classicLevel.skull:SetPoint("LEFT", frame.name, "RIGHT", 3, 0)
     else
-        classicLevel.text:SetPoint("CENTER", frame.HealthBarsContainer, "RIGHT", noBackground and 13 or 10, 0)
+        classicLevel.text:SetPoint("CENTER", frame.HealthBarsContainer, "RIGHT", noBackground and 13 or 9.5, 0)
         classicLevel.skull:SetPoint("LEFT", frame.HealthBarsContainer, "RIGHT", noBackground and 4 or 2, 0)
     end
 end
@@ -8179,6 +8183,9 @@ function BBP.RefreshAllNameplates()
                     end
                     if BetterBlizzPlatesDB.questIndicator then
                         BBP.QuestIndicator(frame)
+                    elseif frame.isQuestName then
+                        frame.isQuestName = nil
+                        BBP.ConsolidatedUpdateName(frame)
                     end
                 end
 
@@ -8368,6 +8375,10 @@ function BBP.ApplyNameColorLayers(frame, config, info)
 
     if config.colorTargetName and info.isTarget then
         frame.name:SetVertexColor(unpack(config.targetIndicatorColorNameplateRGB))
+    end
+
+    if frame.isQuestName and not UnitIsTapDenied(frame.unit) then
+        frame.name:SetVertexColor(unpack(frame.isQuestName))
     end
 
     if config.totemIndicator and config.totemColorRGB and not config.totemIndicatorHideNameAndShiftIconDown then
@@ -10169,6 +10180,7 @@ function CastTest.ApplyTestCast(frame, castBar, castType)
     local kickNotReady = db.castBarRecolorInterrupt and BBP.interruptReady == false and frame.unit and UnitCanAttack("player", frame.unit)
 
     castBar.BorderShield:SetShown(nonInt)
+    BBP.UpdateKickSoon(castBar)
     if nonInt then
         if customCastbar then
             BBP.UpdateCastbarBorderShieldTexture(castBar)
@@ -10275,7 +10287,7 @@ function CastTest.UpdateTestTargetText(frame)
         frame.dummyNameText:SetJustifyH("CENTER")
         frame.dummyNameText:SetIgnoreParentScale(true)
         local name = GetUnitName("player")
-        local color = C_ClassColor.GetClassColor(UnitClassBase("player"))
+        local color = C_ClassColor.GetClassColor((UnitClassBase("player")))
         frame.dummyNameText:SetText(color and color:WrapTextInColorCode(name) or name)
         frame.dummyNameText:SetTextColor(1, 1, 1)
         table.insert(ClickStackPreviews, frame.dummyNameText)

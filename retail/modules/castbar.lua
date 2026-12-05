@@ -41,7 +41,7 @@ local petSummonSpells = {
 
 local function GetInterruptSpell()
     for spellID, _ in pairs(interruptSpells) do
-        if IsSpellKnownOrOverridesKnown(spellID) or (UnitExists("pet") and IsSpellKnownOrOverridesKnown(spellID, true)) then
+        if C_SpellBook.IsSpellInSpellBook(spellID, Enum.SpellBookSpellBank.Player, true) or (UnitExists("pet") and C_SpellBook.IsSpellInSpellBook(spellID, Enum.SpellBookSpellBank.Pet, true)) then
             return spellID
         end
     end
@@ -87,7 +87,6 @@ local function UpdateInterruptTracking()
     end
 end
 
-local IsSpellKnownOrOverridesKnown = IsSpellKnownOrOverridesKnown
 local UnitCastingInfo = UnitCastingInfo
 local UnitChannelInfo = UnitChannelInfo
 local UnitIsFriend = UnitIsFriend
@@ -575,6 +574,7 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
     end
 
     BBP.UpdateCastbarNonIntOverlay(castBar, notInterruptible, castBar.casting or castBar.channeling)
+    BBP.UpdateKickSoon(castBar, kickNotReady and (castBar.casting or castBar.channeling), notInterruptible)
 
     local useCustomFont = BetterBlizzPlatesDB.useCustomFont
     if useCustomFont then
@@ -1653,4 +1653,168 @@ function BBP.HookCastbarOnEvent(frame)
     BBP.CastbarTargetText(frame.castBar)
     BBP.CastbarOnEvent(frame)
     frame.hookedCastbarOnEvent = true
+end
+
+-- Kick soon: purple fill plus a tick where the interrupt comes back, shown
+-- while the interrupt is on cooldown but will be ready before the cast ends.
+-- Cast and cooldown times can be secret, so Lua never compares them. The
+-- comparison happens in StatusBar fills and the anchors that follow them.
+do
+    local REACH = 10000 -- far wider than any castbar
+    local WHITE = "Interface\\Buttons\\WHITE8X8"
+    local CLAMP = "CLAMPTOBLACKADDITIVE"
+
+    local function InvisibleBar(parent)
+        local bar = CreateFrame("StatusBar", nil, parent)
+        bar:SetStatusBarTexture(WHITE)
+        bar:GetStatusBarTexture():SetAlpha(0)
+        return bar
+    end
+
+    local function NewMask(castBar)
+        local mask = castBar:CreateMaskTexture()
+        mask:SetTexture(WHITE, CLAMP, CLAMP)
+        return mask
+    end
+
+    local function Build(castBar)
+        local fill = castBar:GetStatusBarTexture()
+        local kick = {}
+
+        -- Purple sits on the castbar itself so the spell name, spark and borders
+        -- stay on top. It is cut to Blizzard's fill and to the purple window.
+        kick.purple = castBar:CreateTexture(nil, "ARTWORK", nil, 7)
+        kick.purple:SetAllPoints(castBar)
+        kick.purple:Hide()
+
+        local fillMask = NewMask(castBar)
+        fillMask:SetAllPoints(fill)
+        kick.purple:AddMaskTexture(fillMask)
+
+        -- magnifier runs from far left of the castbar to its right end. max = cast
+        -- remaining, value = cooldown remaining. A StatusBar caps its fill at max,
+        -- so the fill edge sits at the castbar's right end when the cooldown
+        -- outlasts the cast, and far left of the castbar when it doesn't. The
+        -- window runs from that edge to far right: it covers the whole castbar or
+        -- sits right of it. No sizes are read, nameplate sizes are secret.
+        kick.magnifier = InvisibleBar(castBar)
+        kick.magnifier:SetPoint("TOPLEFT", castBar, "TOPLEFT", -REACH, 0)
+        kick.magnifier:SetPoint("BOTTOMRIGHT", castBar, "BOTTOMRIGHT")
+
+        local windowMask = NewMask(castBar)
+        windowMask:SetPoint("TOPLEFT", kick.magnifier:GetStatusBarTexture(), "TOPRIGHT")
+        windowMask:SetPoint("BOTTOMRIGHT", castBar, "BOTTOMRIGHT", REACH, 0)
+        kick.purple:AddMaskTexture(windowMask)
+
+        -- Tick: elapsedBar fills up to now. chainBar spans now to the cast's end,
+        -- max = cast remaining, value = cooldown remaining, so its fill ends at
+        -- the moment the kick comes back.
+        kick.elapsedBar = InvisibleBar(castBar)
+        kick.elapsedBar:SetAllPoints(castBar)
+
+        kick.chainBar = InvisibleBar(castBar)
+
+        kick.tick = castBar:CreateTexture(nil, "ARTWORK", nil, 7)
+        kick.tick:SetColorTexture(0, 1, 0)
+        kick.tick:SetWidth(2)
+        kick.tick:Hide()
+
+        local barMask = NewMask(castBar)
+        barMask:SetAllPoints(castBar)
+        kick.tick:AddMaskTexture(barMask)
+
+        if castBar.MaskTexture then
+            kick.purple:AddMaskTexture(castBar.MaskTexture)
+            kick.tick:AddMaskTexture(castBar.MaskTexture)
+        end
+
+        castBar.bbpKickSoon = kick
+        return kick
+    end
+
+    local function Hide(castBar)
+        local kick = castBar.bbpKickSoon
+        if kick then
+            kick.purple:Hide()
+            kick.tick:Hide()
+        end
+    end
+
+    function BBP.UpdateKickSoon(castBar, kickNotReady, notInterruptible)
+        local unit = castBar.unit
+        -- Empowered casts fill differently, leave them red.
+        if not kickNotReady or notInterruptible == nil or not playerKick or not unit or castBar.reverseChanneling then
+            Hide(castBar)
+            return
+        end
+
+        local castDuration = UnitCastingDuration(unit)
+        local isChannel = false
+        if castDuration == nil then
+            castDuration = UnitChannelDuration(unit)
+            isChannel = true
+        end
+        local cd = C_Spell.GetSpellCooldownDuration(playerKick, true)
+        if castDuration == nil or cd == nil then
+            Hide(castBar)
+            return
+        end
+        -- Clients with secret tags only let bars take tagged secrets, and cast
+        -- and cooldown times aren't tagged. Secret times there leave it red.
+        if Enum.SecretTag and (castDuration:HasSecretValues() or cd:HasSecretValues()) then
+            Hide(castBar)
+            return
+        end
+
+        local kick = castBar.bbpKickSoon or Build(castBar)
+        local total = castDuration:GetTotalDuration()
+        local remaining = castDuration:GetRemainingDuration()
+        local cdRemaining = cd:GetRemainingDuration()
+
+        local fill = castBar:GetStatusBarTexture()
+        local atlas = fill:GetAtlas()
+        if atlas then
+            kick.purple:SetAtlas(atlas)
+        else
+            kick.purple:SetTexture(fill:GetTexture())
+        end
+        kick.purple:SetDesaturated(true)
+        local color = BetterBlizzPlatesDB.castBarDelayedInterruptColor
+        kick.purple:SetVertexColor(color[1], color[2], color[3])
+
+        kick.magnifier:SetMinMaxValues(0, remaining)
+        kick.magnifier:SetValue(cdRemaining)
+
+        -- Casts fill left to right (value = elapsed), channels shrink right to left
+        -- (value = remaining).
+        local elapsedFill = kick.elapsedBar:GetStatusBarTexture()
+        local chainBar = kick.chainBar
+        kick.elapsedBar:SetMinMaxValues(0, total)
+        chainBar:SetMinMaxValues(0, remaining)
+        chainBar:SetValue(cdRemaining)
+        chainBar:ClearAllPoints()
+        kick.tick:ClearAllPoints()
+
+        local chainFill = chainBar:GetStatusBarTexture()
+        if isChannel then
+            kick.elapsedBar:SetValue(remaining)
+            chainBar:SetReverseFill(true)
+            chainBar:SetPoint("TOPLEFT", castBar, "TOPLEFT")
+            chainBar:SetPoint("BOTTOMRIGHT", elapsedFill, "BOTTOMRIGHT")
+            kick.tick:SetPoint("TOPRIGHT", chainFill, "TOPLEFT")
+            kick.tick:SetPoint("BOTTOMRIGHT", chainFill, "BOTTOMLEFT")
+        else
+            kick.elapsedBar:SetValue(castDuration:GetElapsedDuration())
+            chainBar:SetReverseFill(false)
+            chainBar:SetPoint("TOPLEFT", elapsedFill, "TOPRIGHT")
+            chainBar:SetPoint("BOTTOMRIGHT", castBar, "BOTTOMRIGHT")
+            kick.tick:SetPoint("TOPLEFT", chainFill, "TOPRIGHT")
+            kick.tick:SetPoint("BOTTOMLEFT", chainFill, "BOTTOMRIGHT")
+        end
+
+        kick.purple:SetAlphaFromBoolean(notInterruptible, 0, 1)
+        kick.tick:SetAlphaFromBoolean(notInterruptible, 0, 1)
+        kick.purple:Show()
+        kick.tick:Show()
+    end
 end

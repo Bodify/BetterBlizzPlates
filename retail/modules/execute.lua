@@ -327,15 +327,15 @@ function BBP.ExecuteIndicator(frame)
             frame.executeColorOverlay = CreateFrame("StatusBar", nil, frame.healthBar)
             frame.executeColorOverlay:SetAllPoints(frame.healthBar)
             frame.executeColorOverlay:SetFrameLevel(frame.healthBar:GetFrameLevel() + 1)
-            frame.executeColorOverlay:SetMinMaxValues(frame.healthBar:GetMinMaxValues())
-            frame.executeColorOverlay:SetValue(frame.healthBar:GetValue())
-            frame.healthBar:HookScript("OnValueChanged", function(_, value)
+            frame.executeColorOverlay:SetMinMaxValues(0, UnitHealthMax(unit))
+            frame.executeColorOverlay:SetValue(UnitHealth(unit))
+            frame.healthBar:HookScript("OnValueChanged", function()
                 if frame:IsForbidden() then return end
-                frame.executeColorOverlay:SetValue(value)
+                frame.executeColorOverlay:SetValue(UnitHealth(frame.displayedUnit or frame.unit))
             end)
-            frame.healthBar:HookScript("OnMinMaxChanged", function(_, min, max)
+            frame.healthBar:HookScript("OnMinMaxChanged", function()
                 if frame:IsForbidden() then return end
-                frame.executeColorOverlay:SetMinMaxValues(min, max)
+                frame.executeColorOverlay:SetMinMaxValues(0, UnitHealthMax(frame.displayedUnit or frame.unit))
             end)
         end
         local db = BetterBlizzPlatesDB

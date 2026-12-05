@@ -583,11 +583,9 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
                             if cooldownRemaining < castRemaining then
                                 if not castBar.spark then
                                     castBar.spark = castBar:CreateTexture(nil, "OVERLAY")
-                                    castBar.spark:SetColorTexture(0, 1, 0, 1) -- Solid green color with full opacity
-                                    castBar.spark:SetSize(2, castBar:GetHeight())
-                                    --castBar.spark:SetBlendMode("ADD")
-                                    --castBar.spark:SetVertexColor(0, 1, 0)
+                                    castBar.spark:SetColorTexture(0, 1, 0, 1)
                                 end
+                                castBar.spark:SetSize(2, castBar:GetHeight())
 
                                 -- Calculate the interrupt percentage
                                 local interruptPercent = (totalCastTime - castRemaining + cooldownRemaining) / totalCastTime
@@ -605,6 +603,7 @@ function BBP.CustomizeCastbar(frame, unitToken, event)
                                     end
                                 end
 
+                                castBar.spark:ClearAllPoints()
                                 castBar.spark:SetPoint("CENTER", castBar, "LEFT", sparkPosition, 0)
                                 castBar.spark:Show()
 
